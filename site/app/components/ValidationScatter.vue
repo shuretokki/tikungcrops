@@ -22,8 +22,8 @@ const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
 </script>
 
 <template>
-  <figure class="flex flex-col gap-2">
-    <p class="text-sm text-muted">
+  <figure class="flex min-w-0 flex-col border border-default bg-default">
+    <p class="px-3 pt-3 text-sm text-muted sm:px-5">
       {{ t.hint }}
     </p>
     <ClientOnly>
@@ -33,7 +33,7 @@ const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
         :x-domain="[0, max]"
         :y-domain="[0, max]"
         :scale-by-domain="true"
-        class="vis-chart max-w-xl"
+        class="vis-chart w-full"
         role="img"
         :aria-label="`${t.y} / ${t.x}`"
       >
@@ -66,10 +66,10 @@ const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>
-        <div class="h-80 max-w-xl rounded-none border border-default bg-default" />
+        <div class="h-80 w-full bg-default" />
       </template>
     </ClientOnly>
-    <figcaption class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+    <figcaption class="flex flex-wrap gap-x-5 gap-y-2 border-t border-default px-3 py-3 text-sm text-muted sm:px-5">
       <span class="flex items-center gap-1.5"><span class="size-2.5 shrink-0 rounded-full bg-(--viz-1)" />{{ t.y }}</span>
       <span class="flex items-center gap-1.5"><span class="w-4 shrink-0 border-t-2 border-dashed border-(color:--viz-outline)" />{{ t.equalNote }}</span>
     </figcaption>

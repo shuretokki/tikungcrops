@@ -21,22 +21,23 @@ defineProps<{
     />
     <template #body>
       <div
-        class="overflow-x-auto"
+        class="max-w-full overflow-x-auto border border-default focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--focus-ring)"
         role="region"
         :aria-label="caption"
         tabindex="0"
       >
-        <table class="w-full text-left text-sm tabular-nums">
+        <table class="w-full text-left text-sm">
           <caption class="sr-only">
             {{ caption }}
           </caption>
-          <thead class="border-b border-default text-muted">
+          <thead class="border-b border-default bg-muted">
             <tr>
               <th
-                v-for="c in columns"
+                v-for="(c, j) in columns"
                 :key="c"
                 scope="col"
-                class="py-2 pr-3 font-semibold sm:pr-4"
+                class="px-3 py-2 font-semibold sm:px-5"
+                :class="j > 0 ? 'text-right' : ''"
               >
                 {{ c }}
               </th>
@@ -46,12 +47,19 @@ defineProps<{
             <tr
               v-for="(r, i) in rows"
               :key="i"
-              class="border-b border-default"
+              class="border-b border-default last:border-b-0"
             >
+              <th
+                v-if="r.length"
+                scope="row"
+                class="px-3 py-2 font-medium tabular-nums sm:px-5"
+              >
+                {{ r[0] }}
+              </th>
               <td
-                v-for="(v, j) in r"
+                v-for="(v, j) in r.slice(1)"
                 :key="j"
-                class="py-2 pr-3 sm:pr-4"
+                class="px-3 py-2 text-right tabular-nums sm:px-5"
               >
                 {{ v }}
               </td>

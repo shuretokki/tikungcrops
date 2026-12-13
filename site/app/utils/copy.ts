@@ -53,6 +53,7 @@ export const COPY = {
 
   nav: {
     beranda: 'Beranda',
+    desa: 'Desa',
     kalender: 'Kalender Tanam',
     bandingkan: 'Perbandingan Wilayah',
     tentang: 'Tentang',
@@ -101,6 +102,7 @@ export const COPY = {
     seoTitle: 'Tentang Situs - tikungcrops',
     eyebrow: 'Tentang',
     title: 'Untuk Apa Situs Ini?',
+    sectionNav: 'Bagian tentang situs',
     purpose: [
       'tikungcrops menampilkan kondisi sawah, jadwal tanam, dan perkiraan panen dari foto satelit, sampai tingkat desa. Informasi ini membantu petani, penyuluh pertanian, dan dinas merencanakan tanam, menyiapkan benih dan pupuk, serta memperkirakan kapan panen datang.',
       'Situs ini dibuat sebagai penelitian mahasiswa dan belum menggantikan layanan resmi dari Kementerian Pertanian.'
@@ -205,6 +207,13 @@ export const COPY = {
   faq: {
     seoTitle: 'Tanya Jawab - tikungcrops',
     title: 'Tanya Jawab',
+    sectionNav: 'Bagian tanya jawab',
+    topics: {
+      site: 'Tentang Situs',
+      data: 'Sumber dan Ketepatan Data',
+      reading: 'Membaca Angka Tanam',
+      use: 'Pemakaian Data dan Kontak'
+    },
     description:
       'Jawaban singkat untuk pertanyaan yang sering muncul tentang tikungcrops.',
     items: [
@@ -395,6 +404,16 @@ export const COPY = {
       `Padi menjadi tanaman pertama yang tersedia, lengkap dengan jadwal tanam, kondisi sawah, dan perkiraan panen ${units} desa di Kecamatan Tikung dari foto satelit. Jagung, kedelai, tebu, dan singkong menyusul.`,
     primaryCta: 'Cari Desa',
     secondaryCta: 'Lihat Kalender Tanam',
+    proof: 'Citra satelit Copernicus Sentinel, data hujan CHIRPS, dan peta Lahan Baku Sawah.',
+    promotions: {
+      title: 'Jelajahi Informasi Pertanian',
+      faq: 'Jawaban tentang jadwal tanam, tahap sawah, dan cara memakai data.',
+      about: 'Sumber data, cakupan wilayah, dan cara membaca perkiraan dari satelit.'
+    },
+    stageGuide: {
+      title: 'Cara Membaca Tahap Sawah',
+      body: 'Tahap sawah menunjukkan kondisi lahan saat satelit mengambil gambar. Satu desa dapat memiliki beberapa tahap sekaligus.'
+    },
     tableToggle: 'Lihat Tabel',
     mapLoading: 'Memuat peta…',
     mapLabel: 'Peta petak sawah dan batas wilayah',
@@ -583,6 +602,32 @@ export const COPY = {
     }
   },
 
+  desaIndex: {
+    seoTitle: 'Daftar Desa Kecamatan Tikung - tikungcrops',
+    title: 'Daftar Desa di Kecamatan Tikung',
+    description: 'Cari desa untuk melihat kondisi sawah padi, jadwal tanam, dan perkiraan panen. Daftar dikelompokkan menurut tahap yang menempati luas sawah terbesar dari bagian yang dapat dibaca satelit.',
+    breadcrumb: 'Jejak navigasi daftar desa',
+    resources: {
+      title: 'Informasi Pendukung',
+      map: { title: 'Peta Sawah', description: 'Lihat batas desa dan kondisi petak sawah di Kecamatan Tikung.' },
+      snapshot: { title: 'Kondisi Terkini', description: 'Lihat ringkasan musim tanam, kondisi sawah, dan curah hujan kecamatan.' },
+      compare: { title: 'Perbandingan Wilayah', description: 'Bandingkan luas sawah, kondisi sawah, dan berapa kali tanam antardesa.' },
+      sources: { title: 'Sumber Data', description: 'Lihat asal citra satelit, data hujan, dan peta sawah.' }
+    },
+    search: 'Cari Desa dalam Daftar',
+    clear: 'Hapus Pencarian',
+    categories: 'Kelompok Desa Menurut Tahap Sawah',
+    all: 'Semua Desa',
+    count: (count: number) => `${count.toLocaleString('id-ID')} desa ditemukan.`,
+    entry: (ha: string, stage: string) => `Luas sawah ${ha}. Tahap utama: ${stage}.`,
+    entryUnknown: (ha: string) => `Luas sawah ${ha}. Tahap sawah belum diketahui.`,
+    groupEmpty: 'Tidak ada desa dalam kelompok ini.',
+    empty: 'Belum ada desa dalam daftar.',
+    loading: 'Memuat daftar desa…',
+    failed: 'Data daftar desa tidak dapat dimuat.',
+    retry: 'Muat Ulang Data'
+  },
+
   kalender: {
     map: {
       label: 'Peta desa di Kecamatan Tikung menurut waktu mulai tanam',
@@ -592,6 +637,8 @@ export const COPY = {
     },
     seoTitle: 'Jadwal Tanam dan Panen Desa - tikungcrops',
     title: 'Kalender Tanam',
+    sectionNav: 'Bagian kalender tanam',
+    scheduleSection: 'Jadwal Tanam dan Panen',
     description:
       'Jadwal tanam dan panen setiap desa di Kecamatan Tikung, disertai mulai tanam dan curah hujan.',
     views: { kalender: 'Kalender', peta: 'Peta', tabel: 'Tabel' },
@@ -612,6 +659,8 @@ export const COPY = {
   bandingkan: {
     seoTitle: 'Perbandingan Wilayah - tikungcrops',
     title: 'Perbandingan Wilayah',
+    sectionNav: 'Bagian perbandingan wilayah',
+    comparisonSection: 'Bandingkan Desa',
     description:
       'Perbandingan desa di Kecamatan Tikung menurut luas sawah, berapa kali tanam padi, dan sawah yang ada tanamannya.',
     map: {
@@ -669,6 +718,7 @@ export const COPY = {
     rank: (n: number) => `${n}.`,
     here: 'Tikung',
     empty: 'Data untuk perbandingan ini belum tersedia.',
+    noMatches: 'Tidak ada desa yang cocok dengan pencarian.',
 
     accuracy: {
       title: 'Ketepatan Data',
@@ -707,6 +757,19 @@ export const COPY = {
     title: (unit: string) => `Desa ${unit}`,
     description: (unit: string) =>
       `Kondisi sawah padi, jadwal tanam, dan perkiraan panen Desa ${unit}.`,
+    breadcrumbLabel: 'Jejak Halaman Desa',
+    breadcrumbDirectory: 'Desa',
+    sectionNavLabel: 'Bagian Halaman Desa',
+    sections: {
+      overview: 'Ringkasan',
+      schedule: 'Jadwal',
+      rainfall: 'Curah Hujan',
+      comparison: 'Perbandingan',
+      harvest: 'Panen'
+    },
+    overviewBody: 'Luas sawah dikelompokkan menurut tahap pertumbuhan padi pada pengamatan terbaru.',
+    rainfallEmpty: 'Data curah hujan belum tersedia untuk desa ini.',
+    comparisonEmpty: 'Data perbandingan belum tersedia untuk desa ini.',
     summary: {
       usual: (plant: string, harvest: string) =>
         `Biasanya mulai tanam sekitar ${plant} dan panen sekitar ${harvest}.`,

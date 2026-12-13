@@ -71,13 +71,13 @@ const legend = [
 </script>
 
 <template>
-  <figure class="flex flex-col gap-2">
+  <figure class="flex min-w-0 flex-col border border-default bg-default">
     <ClientOnly>
       <VisXYContainer
         :data="items"
         :height="height"
         :x-domain="[0, 365]"
-        class="vis-chart"
+        class="vis-chart w-full"
         role="img"
         :aria-label="t.body"
       >
@@ -101,12 +101,12 @@ const legend = [
       </VisXYContainer>
       <template #fallback>
         <div
-          class="rounded-none border border-default bg-default"
+          class="w-full bg-default"
           :style="{ height: `${height}px` }"
         />
       </template>
     </ClientOnly>
-    <figcaption class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+    <figcaption class="flex flex-wrap gap-x-5 gap-y-2 border-t border-default px-3 py-3 text-sm text-muted sm:px-5">
       <span
         v-for="l in legend"
         :key="l.key"

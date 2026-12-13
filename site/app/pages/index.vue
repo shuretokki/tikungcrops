@@ -30,20 +30,20 @@ const main = computed(() => bands.value.find(b => b.season === 'MT1'))
 const todayDay = useToday()
 const progress = computed(() => (main.value && todayDay.value !== null ? seasonProgress(main.value, todayDay.value) : null))
 
-// Each desa tile shows its stage mix today and its place in the kecamatan.
 const desaCards = computed(() => units.value.map((u) => {
   const own = stageTotals((current.value ?? []).filter(r => r.unit === u.unit))
   const sum = STAGE_ORDER.reduce((s, k) => s + own[k], 0) || 1
   const known = STAGE_ORDER.filter(k => k !== 'unknown')
   const top = known.reduce((best, k) => (own[k] > own[best] ? k : best), known[0]!)
-  return { unit: u.unit, paddy: u.paddy_ha, stage: top, mix: STAGE_ORDER.map(k => ({ key: k, share: own[k] / sum })) }
+  const stage: Stage = own[top] > 0 ? top : 'unknown'
+  return { unit: u.unit, paddy: u.paddy_ha, stage, mix: STAGE_ORDER.map(k => ({ key: k, share: own[k] / sum })) }
 }))
 const outlines = computed(() => desaOutlines(desa.value))
 const labels = computed(() => units.value.map(u => ({ name: u.unit, lon: u.lon, lat: u.lat })))
 const query = ref('')
 const shownDesa = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return q ? desaCards.value.filter(d => d.unit.toLowerCase().includes(q)) : desaCards.value
+  return q ? desaCards.value.filter(d => d.unit.toLowerCase().includes(q)) : desaCards.value.slice(0, 4)
 })
 const STAGE_FILL: Record<Stage, string> = {
   planted: 'var(--viz-3)',
@@ -51,6 +51,11 @@ const STAGE_FILL: Record<Stage, string> = {
   fallow: 'var(--viz-neutral)',
   unknown: 'repeating-linear-gradient(45deg, var(--viz-neutral) 0 2px, transparent 2px 5px)'
 }
+const promotions = [
+  ...t.more.items,
+  { to: '/faq', title: COPY.faq.title, description: t.promotions.faq },
+  { to: '/tentang', title: COPY.nav.tentang, description: t.promotions.about }
+]
 
 // Three headlines in the shape of a FAO GIEWS country brief: season, land, rain.
 // Each has one large figure, so the tile reads at a glance.
@@ -99,11 +104,8 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
 
 <template>
   <div class="flex flex-col">
-    <section class="tile">
+    <section class="tile grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <div class="flex max-w-[675px] flex-col gap-4">
-        <p class="text-sm font-semibold text-muted">
-          {{ t.eyebrow }}
-        </p>
         <h1 class="font-normal">
           {{ t.headline }}
         </h1>
@@ -113,7 +115,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
         <div class="mt-2 flex flex-wrap items-center gap-3">
           <UButton
             :label="t.primaryCta"
-            to="#desa"
+            to="/desa"
             icon="i-lucide-search"
             size="sm"
             class="min-h-9 px-8"
@@ -140,22 +142,38 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           </ClientOnly>
         </div>
       </div>
+      <div
+        id="peta-beranda"
+        class="h-[22rem] min-w-0 scroll-mt-20 overflow-hidden border border-default lg:h-[30rem]"
+        data-figure="peta-beranda"
+      >
+        <ClientOnly>
+          <AreaMap
+            :outer="null"
+            :inner="desa"
+            :cells="cells"
+            :labels="labels"
+            :selected="null"
+            @select="(u: string) => navigateTo(`/desa/${encodeURIComponent(u)}`)"
+          />
+          <template #fallback>
+            <div class="flex h-full items-center justify-center bg-muted text-sm text-muted">
+              {{ t.mapLoading }}
+            </div>
+          </template>
+        </ClientOnly>
+      </div>
     </section>
 
     <section
-      class="tile tile-parchment flex flex-col gap-8"
+      id="ringkasan"
+      class="tile tile-parchment flex scroll-mt-20 flex-col gap-8"
       data-figure="ringkasan-singkat"
     >
       <header class="flex max-w-[675px] flex-col gap-2">
-        <p class="text-sm font-semibold text-muted">
-          {{ t.snapshot.eyebrow }}
-        </p>
         <h2>
           {{ t.snapshot.title }}
         </h2>
-        <p class="text-sm text-muted">
-          {{ COPY.desa.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}
-        </p>
       </header>
       <ol class="grid grid-cols-1 gap-6 border-t border-default pt-6 md:grid-cols-3 md:gap-0">
         <li
@@ -186,19 +204,101 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
             :aria-label="t.progress.label(pct(progress))"
             :ui="{ base: 'rounded-none', indicator: 'rounded-none' }"
           />
-          <template v-if="item.key === 'fallow'">
-            <StageBar :totals="stages" />
-            <ChartTable
-              :caption="item.title"
-              :columns="[t.now.columns.stage, t.now.columns.ha, t.now.columns.share]"
-              :rows="stageRows"
-            />
-          </template>
         </li>
       </ol>
     </section>
 
-    <section class="tile">
+    <div class="tile tile-slim flex flex-wrap items-baseline gap-x-6 gap-y-2 border-b border-default text-sm">
+      <NuxtLink
+        to="/tentang#sumber"
+        class="font-semibold hover:underline"
+      >{{ COPY.tentang.sources.title }}</NuxtLink>
+      <p class="text-muted">
+        {{ t.proof }}
+      </p>
+      <p class="text-muted tabular-nums">
+        {{ COPY.desa.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}
+      </p>
+    </div>
+
+    <section class="tile flex flex-col gap-8">
+      <h2>{{ t.promotions.title }}</h2>
+      <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <li
+          v-for="promo in promotions"
+          :key="promo.to"
+          class="min-w-0"
+        >
+          <NuxtLink
+            :to="promo.to"
+            class="group flex h-full flex-col gap-2 border border-default p-4 hover:border-(--focus-ring) active:bg-elevated"
+          >
+            <h3 class="text-card text-default group-hover:underline group-active:underline">
+              {{ promo.title }}
+            </h3>
+            <p class="text-sm text-muted">
+              {{ promo.description }}
+            </p>
+          </NuxtLink>
+        </li>
+      </ul>
+    </section>
+
+    <section class="tile tile-cool">
+      <div class="mx-auto flex max-w-[1140px] flex-col gap-8">
+        <header class="flex max-w-[675px] flex-col gap-2">
+          <h2>{{ t.stageGuide.title }}</h2>
+          <p class="text-muted">
+            {{ t.stageGuide.body }}
+          </p>
+        </header>
+        <template v-if="stageSum > 0">
+          <StageBar :totals="stages" />
+          <ChartTable
+            :caption="snapshot.find(item => item.key === 'fallow')?.title ?? t.stageGuide.title"
+            :columns="[t.now.columns.stage, t.now.columns.ha, t.now.columns.share]"
+            :rows="stageRows"
+          />
+        </template>
+        <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div
+            v-for="stage in STAGE_ORDER"
+            :key="stage"
+            class="border-t border-default pt-4"
+          >
+            <dt class="font-semibold">
+              {{ STAGES[stage].label }}
+            </dt>
+            <dd class="mt-2 text-sm text-muted">
+              {{ COPY.stageHelp[stage] }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="tile flex flex-col gap-8">
+      <template v-if="main">
+        <header class="flex max-w-[675px] flex-col gap-3">
+          <h2>{{ t.calendar.title(monthName(main.start)) }}</h2>
+          <p class="text-muted">
+            {{ t.calendar.body }}
+          </p>
+        </header>
+        <SeasonCalendar
+          :bands="bands"
+          :today="todayDay"
+        />
+        <UButton
+          :label="t.calendar.link"
+          to="/kalender"
+          trailing-icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="outline"
+          size="sm"
+          class="min-h-9 self-start px-7"
+        />
+      </template>
       <div class="mx-auto flex max-w-[1140px] flex-col gap-8">
         <ScopePicker class="[&_button[role=radio]]:rounded-none" />
         <ol class="grid gap-6 sm:grid-cols-3">
@@ -216,37 +316,9 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
     </section>
 
     <section
-      v-if="main"
-      class="tile tile-parchment flex flex-col gap-8"
-    >
-      <header class="flex max-w-[675px] flex-col gap-3">
-        <h2>
-          {{ t.calendar.title(monthName(main.start)) }}
-        </h2>
-        <p class="text-muted">
-          {{ t.calendar.body }}
-        </p>
-      </header>
-      <SeasonCalendar
-        :bands="bands"
-        :today="todayDay"
-      />
-      <UButton
-        :label="t.calendar.link"
-        to="/kalender"
-        trailing-icon="i-lucide-arrow-right"
-        color="neutral"
-        variant="outline"
-        size="sm"
-        class="min-h-9 self-start px-7"
-      />
-    </section>
-
-    <section
       id="desa"
       data-figure="cari-desamu"
-      class="tile flex scroll-mt-20 flex-col gap-6"
-      :class="{ 'tile-parchment': !main }"
+      class="tile tile-parchment flex scroll-mt-20 flex-col gap-6"
     >
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-2">
@@ -269,26 +341,6 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           class="w-full sm:w-72"
         />
       </header>
-      <div
-        class="h-[26rem] overflow-hidden rounded-none border border-default lg:h-[32rem]"
-        data-figure="peta-beranda"
-      >
-        <ClientOnly>
-          <AreaMap
-            :outer="null"
-            :inner="desa"
-            :cells="cells"
-            :labels="labels"
-            :selected="null"
-            @select="(u: string) => navigateTo(`/desa/${encodeURIComponent(u)}`)"
-          />
-          <template #fallback>
-            <div class="flex h-full items-center justify-center bg-muted text-sm text-muted">
-              {{ t.mapLoading }}
-            </div>
-          </template>
-        </ClientOnly>
-      </div>
       <ul
         v-if="shownDesa.length"
         class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
@@ -316,14 +368,14 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
                 stroke-width="0.6"
               />
             </svg>
-            <span class="flex flex-1 flex-col gap-2 p-4">
-              <span class="flex items-center justify-between gap-2 text-feature font-semibold group-hover:underline">
-                {{ d.unit }}
+            <div class="flex flex-1 flex-col gap-2 p-4">
+              <h3 class="flex items-center justify-between gap-2 text-default group-hover:underline">
+                <span class="min-w-0 wrap-break-word">{{ d.unit }}</span>
                 <UIcon
                   name="i-lucide-arrow-right"
                   class="size-4 shrink-0 text-muted group-hover:text-(--focus-ring)"
                 />
-              </span>
+              </h3>
               <span class="text-sm text-muted tabular-nums">{{ t.desa.paddy(formatHa(d.paddy)) }}</span>
               <span
                 class="flex h-1.5 w-full gap-px overflow-hidden"
@@ -343,7 +395,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
                 />
                 {{ STAGES[d.stage].label }}
               </span>
-            </span>
+            </div>
           </NuxtLink>
         </li>
       </ul>
@@ -353,6 +405,15 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       >
         {{ t.desa.empty }}
       </p>
+      <UButton
+        :label="COPY.desa.back"
+        to="/desa"
+        trailing-icon="i-lucide-arrow-right"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        class="min-h-9 self-start px-7"
+      />
     </section>
   </div>
 </template>

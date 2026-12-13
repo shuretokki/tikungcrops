@@ -6,12 +6,14 @@ const long = { day: 'numeric', month: 'long', year: 'numeric' } as const
 
 const footerLinks = [
   { label: COPY.nav.beranda, to: '/' },
+  { label: COPY.nav.desa, to: '/desa' },
   { label: COPY.nav.kalender, to: '/kalender' },
   { label: COPY.nav.bandingkan, to: '/perbandingan' },
   { label: COPY.site.search, to: '/#desa' }
 ]
 
 const links = [
+  { label: COPY.nav.desa, to: '/desa', icon: 'i-lucide-map-pin' },
   { label: COPY.nav.kalender, to: '/kalender', icon: 'i-lucide-calendar-days' },
   { label: COPY.nav.bandingkan, to: '/perbandingan', icon: 'i-lucide-chart-bar' },
   { label: COPY.nav.faq, to: '/faq', icon: 'i-lucide-circle-help' }

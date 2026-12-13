@@ -4,6 +4,13 @@ import { AREAS, formatDate, formatHa, useAreaClientFile, useAreaFile, useAreaRai
 import desaImages from '~/data/desa-images.json'
 
 const t = COPY.desa
+const sectionLinks = [
+  { href: '#ringkasan', label: t.sections.overview },
+  { href: '#jadwal', label: t.sections.schedule },
+  { href: '#curah-hujan', label: t.sections.rainfall },
+  { href: '#perbandingan', label: t.sections.comparison },
+  { href: '#panen', label: t.sections.harvest }
+]
 const route = useRoute()
 const unit = computed(() => String(route.params.unit))
 const area = AREAS.tikung
@@ -122,123 +129,213 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
 
 <template>
   <div>
-    <section class="tile tile-slim grid items-start gap-6 bg-default lg:grid-cols-2">
-      <div class="flex max-w-[675px] min-w-0 flex-col items-start gap-4">
-        <h1 class="font-normal">
-          {{ t.title(unit) }}
-        </h1>
-        <p class="text-muted">
-          {{ info ? t.description(unit) : t.notFound }}
-        </p>
-        <ScopeChip />
-        <p
-          v-if="summary"
-          class="text-feature font-semibold"
-        >
-          {{ summary }}
-        </p>
-        <p
-          v-if="timing"
-          class="text-muted"
-        >
-          {{ timing }}
-        </p>
-        <p
-          v-if="lastRain && adviceOn"
-          class="text-muted"
-        >
-          {{ rainAdvice(lastRain) }}
-        </p>
-        <div class="flex flex-wrap gap-3">
-          <UButton
-            :label="t.back"
-            to="/#desa"
-            icon="i-lucide-arrow-left"
-            color="neutral"
-            variant="outline"
-            class="min-h-9"
-          />
-          <ClientOnly>
-            <UButton
-              :label="isMine ? t.isMine : t.mine"
-              :icon="isMine ? 'i-lucide-map-pin-check' : 'i-lucide-map-pin-plus'"
-              :color="isMine ? 'primary' : 'neutral'"
-              :variant="isMine ? 'solid' : 'outline'"
-              class="min-h-9"
-              :aria-pressed="isMine"
-              @click="toggleMine"
+    <UContainer class="pb-12">
+      <nav :aria-label="t.breadcrumbLabel">
+        <ol class="flex flex-wrap items-center gap-x-2 gap-y-1 py-4 text-sm">
+          <li>
+            <NuxtLink
+              to="/"
+              class="hover:underline"
+            >{{ COPY.nav.beranda }}</NuxtLink>
+          </li>
+          <li class="flex items-center gap-2">
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-3 shrink-0 text-muted"
+              aria-hidden="true"
             />
-          </ClientOnly>
-          <UButton
-            :label="t.share"
-            icon="i-lucide-share-2"
-            color="neutral"
-            variant="outline"
-            class="min-h-9"
-            @click="share"
-          />
-        </div>
-        <p class="text-sm text-muted">
-          {{ t.mineHelp }}
-        </p>
-        <p class="text-sm text-muted">
-          {{ COPY.site.advice }}
-        </p>
-      </div>
-      <div
-        v-if="photo"
-        class="relative overflow-hidden rounded-none border border-default bg-muted"
+            <NuxtLink
+              to="/desa"
+              class="hover:underline"
+            >{{ t.breadcrumbDirectory }}</NuxtLink>
+          </li>
+          <li class="flex min-w-0 items-center gap-2">
+            <UIcon
+              name="i-lucide-chevron-right"
+              class="size-3 shrink-0 text-muted"
+              aria-hidden="true"
+            />
+            <span
+              aria-current="page"
+              class="wrap-anywhere text-muted"
+            >{{ unit }}</span>
+          </li>
+        </ol>
+      </nav>
+
+      <section
+        class="grid items-center gap-8 pt-6"
+        :class="photo ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-12' : ''"
       >
-        <NuxtImg
-          :src="photo.file"
-          format="webp"
-          :width="960"
-          :height="Math.round(960 * photo.height / photo.width)"
-          alt=""
-          fetchpriority="high"
-          class="block h-auto w-full"
-        />
-        <svg
-          :viewBox="`0 0 ${photo.width} ${photo.height}`"
-          class="absolute inset-0 size-full"
-          role="img"
-          :aria-label="t.photo.alt(unit)"
+        <div class="flex max-w-[675px] min-w-0 flex-col items-start gap-4">
+          <ScopeChip />
+          <h1 class="wrap-anywhere font-normal">
+            {{ t.title(unit) }}
+          </h1>
+          <p class="text-muted">
+            {{ info ? t.description(unit) : t.notFound }}
+          </p>
+          <p
+            v-if="summary"
+            class="text-feature"
+          >
+            {{ summary }}
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <ClientOnly>
+              <UButton
+                :label="isMine ? t.isMine : t.mine"
+                :icon="isMine ? 'i-lucide-map-pin-check' : 'i-lucide-map-pin-plus'"
+                :color="isMine ? 'neutral' : 'primary'"
+                :variant="isMine ? 'outline' : 'solid'"
+                class="min-h-9"
+                :aria-pressed="isMine"
+                @click="toggleMine"
+              />
+            </ClientOnly>
+            <UButton
+              :label="t.back"
+              to="/desa"
+              icon="i-lucide-arrow-left"
+              color="neutral"
+              variant="outline"
+              class="min-h-9"
+            />
+            <UButton
+              :label="t.share"
+              icon="i-lucide-share-2"
+              variant="link"
+              class="min-h-9 px-0 hover:underline"
+              @click="share"
+            />
+          </div>
+          <p class="text-sm text-muted">
+            {{ t.mineHelp }}
+          </p>
+        </div>
+        <div
+          v-if="photo"
+          class="relative w-full max-w-[520px] overflow-hidden border border-default bg-muted lg:justify-self-end"
         >
-          <path
-            :d="photo.outline"
-            fill="white"
-            fill-opacity="0.22"
-            stroke="white"
-            stroke-width="5"
-            stroke-linejoin="round"
+          <NuxtImg
+            :src="photo.file"
+            format="webp"
+            :width="960"
+            :height="Math.round(960 * photo.height / photo.width)"
+            alt=""
+            fetchpriority="high"
+            class="block h-auto w-full"
           />
-        </svg>
-      </div>
-    </section>
+          <svg
+            :viewBox="`0 0 ${photo.width} ${photo.height}`"
+            class="absolute inset-0 size-full"
+            role="img"
+            :aria-label="t.photo.alt(unit)"
+          >
+            <path
+              :d="photo.outline"
+              fill="white"
+              fill-opacity="0.22"
+              stroke="white"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </section>
+    </UContainer>
+
+    <div class="border-y border-default bg-(--ui-bg-cool)">
+      <UContainer>
+        <div class="flex items-start gap-3 py-4 text-sm">
+          <UIcon
+            name="i-lucide-info"
+            class="mt-0.5 size-4 shrink-0 text-(--ui-interactive)"
+            aria-hidden="true"
+          />
+          <p class="max-w-[675px] text-muted">
+            {{ COPY.site.advice }}
+          </p>
+        </div>
+      </UContainer>
+    </div>
 
     <template v-if="info">
-      <section class="tile tile-parchment flex flex-col gap-8">
-        <h2>
-          {{ t.groups.conditions }}
-        </h2>
-        <div class="grid gap-6 lg:grid-cols-2">
-          <div class="tile-box flex min-w-0 flex-col gap-6">
-            <h3 class="text-card font-semibold">
-              {{ t.now.title }}
-              <span class="block text-sm font-normal text-muted">{{ t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}</span>
-            </h3>
+      <nav
+        :aria-label="t.sectionNavLabel"
+        class="border-b border-default bg-default"
+      >
+        <UContainer>
+          <ul class="flex flex-wrap gap-x-6 py-1 text-sm font-medium">
+            <li
+              v-for="link in sectionLinks"
+              :key="link.href"
+            >
+              <a
+                :href="link.href"
+                class="flex min-h-(--ctl-default) items-center py-2 text-default underline-offset-4 hover:text-(--ui-interactive) hover:underline active:underline"
+              >{{ link.label }}</a>
+            </li>
+          </ul>
+        </UContainer>
+      </nav>
+
+      <section class="bg-default">
+        <UContainer class="grid gap-8 py-12 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+          <div class="space-y-3">
+            <h2
+              id="ringkasan"
+              tabindex="-1"
+              class="scroll-mt-20"
+            >
+              {{ t.sections.overview }}
+            </h2>
+            <p class="max-w-[675px] text-muted">
+              {{ t.overviewBody }}
+            </p>
+            <p
+              v-if="timing"
+              class="max-w-[675px] font-semibold"
+            >
+              {{ timing }}
+            </p>
+          </div>
+          <div class="flex min-w-0 flex-col gap-4 border-t border-default pt-4">
+            <div class="space-y-1">
+              <h3>{{ t.now.title }}</h3>
+              <p class="text-sm text-muted tabular-nums">
+                {{ t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}
+              </p>
+            </div>
             <StageBar :totals="stages" />
           </div>
-          <div class="tile-box flex min-w-0 flex-col gap-6">
-            <h3 class="text-card font-semibold">
+        </UContainer>
+      </section>
+
+      <section class="bg-muted">
+        <UContainer class="grid gap-8 py-12 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+          <div class="space-y-3">
+            <h2
+              id="jadwal"
+              tabindex="-1"
+              class="scroll-mt-20"
+            >
               {{ t.schedule.title }}
-            </h3>
-            <p class="text-muted">
+            </h2>
+            <p class="max-w-[675px] text-muted">
               {{ mt1 ? t.schedule.body : t.schedule.none }}
             </p>
-            <template v-if="mt1">
+          </div>
+          <div
+            v-if="mt1 || history.length"
+            class="flex min-w-0 flex-col gap-8"
+          >
+            <div
+              v-if="mt1"
+              class="space-y-6"
+            >
               <dl class="grid gap-6 sm:grid-cols-3">
-                <div class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4">
+                <div class="space-y-1 border-t border-default pt-3">
                   <dt class="text-sm text-muted">
                     {{ t.schedule.plant }}
                   </dt>
@@ -246,7 +343,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
                     {{ day(mt1.plant) }}
                   </dd>
                 </div>
-                <div class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4">
+                <div class="space-y-1 border-t border-default pt-3">
                   <dt class="text-sm text-muted">
                     {{ t.schedule.harvest }}
                   </dt>
@@ -256,7 +353,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
                 </div>
                 <div
                   v-if="onset"
-                  class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4"
+                  class="space-y-1 border-t border-default pt-3"
                 >
                   <dt class="text-sm text-muted">
                     {{ COPY.onset.card }}
@@ -271,63 +368,151 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
                 :rows="schedule"
                 :today="today"
               />
-            </template>
+            </div>
+            <div
+              v-if="history.length"
+              class="flex min-w-0 flex-col gap-4 border-t border-default pt-6"
+            >
+              <div class="space-y-2">
+                <h3>{{ COPY.history.title }}</h3>
+                <p class="max-w-[675px] text-muted">
+                  {{ COPY.history.body }}
+                </p>
+              </div>
+              <DesaSchedule
+                :rows="historyRows"
+                :today="today"
+                :show-today="false"
+                ordered
+                :note="COPY.history.note"
+              />
+              <ChartTable
+                :caption="COPY.history.title"
+                :columns="[COPY.history.columns.season, COPY.history.columns.plant, COPY.history.columns.harvest, COPY.history.columns.ha]"
+                :rows="history.map(h => [COPY.history.label(h.year), day(h.plant), day(h.harvest), formatHa(h.ha)])"
+              />
+            </div>
           </div>
-        </div>
+        </UContainer>
       </section>
 
-      <section class="tile flex flex-col gap-8 bg-default">
-        <h2>
-          {{ t.groups.history }}
-        </h2>
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div
-            v-if="history.length"
-            class="tile-box flex min-w-0 flex-col gap-6"
-          >
-            <div class="flex flex-col gap-2">
-              <h3 class="text-card font-semibold">
-                {{ COPY.history.title }}
-              </h3>
-              <p class="text-muted">
-                {{ COPY.history.body }}
+      <section class="bg-default">
+        <UContainer class="grid gap-8 py-12 xl:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+          <div class="space-y-3">
+            <h2
+              id="curah-hujan"
+              tabindex="-1"
+              class="scroll-mt-20"
+            >
+              {{ COPY.landing.rain.title }}
+            </h2>
+            <template v-if="lastRain">
+              <p class="max-w-[675px] font-semibold">
+                {{ rainPlain(lastRain) }}
               </p>
-            </div>
-            <DesaSchedule
-              :rows="historyRows"
-              :today="today"
-              :show-today="false"
-              ordered
-              :note="COPY.history.note"
-            />
+              <p class="text-sm text-muted tabular-nums">
+                {{ t.rainOwn(rainMm(rainBaseline(lastRain))) }}
+              </p>
+              <p
+                v-if="adviceOn"
+                class="max-w-[675px] text-muted"
+              >
+                {{ rainAdvice(lastRain) }}
+              </p>
+            </template>
+            <p
+              v-else
+              class="text-muted"
+            >
+              {{ t.rainfallEmpty }}
+            </p>
+          </div>
+          <div
+            v-if="rainMonths?.length"
+            class="flex min-w-0 flex-col gap-4 border-t border-default pt-4"
+          >
+            <RainBars :months="rainMonths" />
             <ChartTable
-              :caption="COPY.history.title"
-              :columns="[COPY.history.columns.season, COPY.history.columns.plant, COPY.history.columns.harvest, COPY.history.columns.ha]"
-              :rows="history.map(h => [COPY.history.label(h.year), day(h.plant), day(h.harvest), formatHa(h.ha)])"
+              :caption="COPY.landing.rain.title"
+              :columns="[COPY.landing.rain.columns.month, COPY.landing.rain.columns.mm, COPY.landing.rain.columns.normal, COPY.landing.rain.columns.lo, COPY.landing.rain.columns.hi]"
+              :rows="rainMonths.map(m => [monthLabel(m), rainMm(m.mm), rainMm(rainBaseline(m)), orDash(m.lo), orDash(m.hi)])"
             />
           </div>
-          <div class="tile-box flex min-w-0 flex-col gap-6">
-            <h3 class="text-card font-semibold">
-              {{ t.harvest.title }}
-            </h3>
-            <p
-              v-if="harvestLine"
-              class="font-semibold"
+        </UContainer>
+      </section>
+
+      <section class="bg-(--ui-bg-cool)">
+        <UContainer class="grid gap-8 py-12 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+          <div class="space-y-3">
+            <h2
+              id="perbandingan"
+              tabindex="-1"
+              class="scroll-mt-20"
             >
-              {{ harvestLine }}
+              {{ t.compare.title }}
+            </h2>
+            <p class="max-w-[675px] text-muted">
+              {{ places.length ? t.compare.body : t.comparisonEmpty }}
             </p>
+            <UButton
+              :label="t.compare.link"
+              to="/perbandingan"
+              trailing-icon="i-lucide-arrow-right"
+              color="neutral"
+              variant="outline"
+              class="mt-2 min-h-9"
+            />
+          </div>
+          <dl
+            v-if="places.length"
+            class="grid min-w-0 content-start gap-6 sm:grid-cols-2"
+          >
+            <div
+              v-for="p in places"
+              :key="p.key"
+              class="space-y-1 border-t border-default pt-3"
+            >
+              <dt class="text-sm text-muted tabular-nums">
+                {{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}
+              </dt>
+              <dd class="text-card font-semibold tabular-nums">
+                {{ t.compare.place(p.place, p.total) }}
+              </dd>
+            </div>
+          </dl>
+        </UContainer>
+      </section>
+
+      <section class="bg-default">
+        <UContainer class="py-12">
+          <div class="mx-auto grid max-w-[1140px] gap-8 lg:grid-cols-[minmax(0,480px)_minmax(0,1fr)]">
+            <div class="space-y-3">
+              <h2
+                id="panen"
+                tabindex="-1"
+                class="scroll-mt-20"
+              >
+                {{ t.harvest.title }}
+              </h2>
+              <p
+                v-if="harvestLine"
+                class="max-w-[675px] font-semibold"
+              >
+                {{ harvestLine }}
+              </p>
+            </div>
             <ul
               v-if="weeks.length"
-              class="flex flex-col gap-3"
+              class="flex min-w-0 flex-col gap-3 border-t border-default pt-4"
             >
               <li
                 v-for="w in weeks"
                 :key="w.week"
                 class="grid grid-cols-[minmax(0,1fr)_minmax(0,12rem)] items-center gap-3"
               >
-                <span class="h-3 rounded-none bg-muted">
+                <span class="h-3 bg-muted">
                   <span
-                    class="block h-full rounded-none bg-(--viz-2)"
+                    class="block h-full bg-(--viz-2)"
                     :style="{ width: `${(w.expected_ha / weekMax) * 100}%` }"
                   />
                 </span>
@@ -336,7 +521,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
             </ul>
             <p
               v-else
-              class="flex items-center gap-3 rounded-none border border-default bg-muted p-4 text-sm"
+              class="flex items-start gap-3 border border-default bg-muted p-4 text-sm"
             >
               <UIcon
                 name="i-lucide-calendar-clock"
@@ -345,99 +530,32 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               {{ t.harvest.empty(mt1 ? day(mt1.harvest) : null) }}
             </p>
           </div>
-        </div>
+        </UContainer>
       </section>
 
-      <section class="tile tile-parchment flex flex-col gap-8">
-        <h2>
-          {{ t.groups.context }}
-        </h2>
-        <div class="grid gap-6 lg:grid-cols-2">
-          <div
-            v-if="places.length"
-            class="tile-box flex min-w-0 flex-col gap-6"
-          >
-            <div class="flex flex-col gap-2">
-              <h3 class="text-card font-semibold">
-                {{ t.compare.title }}
-              </h3>
-              <p class="text-muted">
-                {{ t.compare.body }}
-              </p>
+      <section class="bg-muted">
+        <UContainer class="py-12">
+          <div class="mx-auto max-w-[1140px] space-y-8">
+            <h2>{{ t.map.title }}</h2>
+            <div class="h-[62svh] min-h-80 overflow-hidden border border-default">
+              <ClientOnly>
+                <AreaMap
+                  :outer="null"
+                  :inner="desa"
+                  :cells="cells"
+                  :labels="labels"
+                  :selected="unit"
+                  @select="(u: string) => navigateTo(`/desa/${encodeURIComponent(u)}`)"
+                />
+                <template #fallback>
+                  <div class="flex h-full items-center justify-center bg-muted text-sm text-muted">
+                    {{ COPY.landing.mapLoading }}
+                  </div>
+                </template>
+              </ClientOnly>
             </div>
-            <dl class="grid gap-6">
-              <div
-                v-for="p in places"
-                :key="p.key"
-                class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4"
-              >
-                <dt class="text-sm text-muted">
-                  {{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}
-                </dt>
-                <dd class="text-card font-semibold tabular-nums">
-                  {{ t.compare.place(p.place, p.total) }}
-                </dd>
-              </div>
-            </dl>
-            <UButton
-              :label="t.compare.link"
-              to="/perbandingan"
-              trailing-icon="i-lucide-arrow-right"
-              color="neutral"
-              variant="outline"
-              class="min-h-9 self-start"
-            />
           </div>
-          <div
-            v-if="rainMonths?.length"
-            class="tile-box flex min-w-0 flex-col gap-6"
-          >
-            <h3 class="text-card font-semibold">
-              {{ COPY.landing.rain.title }}
-            </h3>
-            <p
-              v-if="lastRain"
-              class="font-semibold"
-            >
-              {{ rainPlain(lastRain) }}
-            </p>
-            <p
-              v-if="lastRain"
-              class="text-sm text-muted"
-            >
-              {{ t.rainOwn(rainMm(rainBaseline(lastRain))) }}
-            </p>
-            <RainBars :months="rainMonths" />
-            <ChartTable
-              :caption="COPY.landing.rain.title"
-              :columns="[COPY.landing.rain.columns.month, COPY.landing.rain.columns.mm, COPY.landing.rain.columns.normal, COPY.landing.rain.columns.lo, COPY.landing.rain.columns.hi]"
-              :rows="rainMonths.map(m => [monthLabel(m), rainMm(m.mm), rainMm(rainBaseline(m)), orDash(m.lo), orDash(m.hi)])"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section class="tile flex flex-col gap-8 bg-default">
-        <h2>
-          {{ t.map.title }}
-        </h2>
-        <div class="h-[62svh] min-h-80 overflow-hidden rounded-none border border-default">
-          <ClientOnly>
-            <AreaMap
-              :outer="null"
-              :inner="desa"
-              :cells="cells"
-              :labels="labels"
-              :selected="unit"
-              @select="(u: string) => navigateTo(`/desa/${encodeURIComponent(u)}`)"
-            />
-            <template #fallback>
-              <div class="flex h-full items-center justify-center bg-muted text-sm text-muted">
-                {{ COPY.landing.mapLoading }}
-              </div>
-            </template>
-          </ClientOnly>
-        </div>
+        </UContainer>
       </section>
     </template>
   </div>
