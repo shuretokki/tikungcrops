@@ -99,75 +99,81 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
 
 <template>
   <div class="flex flex-col">
-    <section class="tile flex flex-col items-center justify-center gap-10 text-center">
-      <div class="flex max-w-3xl flex-col items-center gap-5">
-        <p class="text-sm font-semibold text-(--ui-primary)">
+    <section class="tile">
+      <div class="flex max-w-[675px] flex-col gap-4">
+        <p class="text-sm font-semibold text-muted">
           {{ t.eyebrow }}
         </p>
-        <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
+        <h1 class="font-normal">
           {{ t.headline }}
         </h1>
-        <p class="text-lg text-muted">
+        <p class="text-muted">
           {{ t.description(units.length) }}
         </p>
-        <ClientOnly>
+        <div class="mt-2 flex flex-wrap items-center gap-3">
           <UButton
-            v-if="mine"
-            :to="`/desa/${encodeURIComponent(mine)}`"
-            :label="COPY.desa.mineOpen(mine)"
-            icon="i-lucide-map-pin"
-            color="neutral"
-            variant="subtle"
-            size="lg"
+            :label="t.primaryCta"
+            to="#desa"
+            icon="i-lucide-search"
+            size="sm"
+            class="min-h-9 px-8"
           />
-        </ClientOnly>
+          <UButton
+            :label="t.secondaryCta"
+            to="/kalender"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            class="min-h-9 px-7"
+          />
+          <ClientOnly>
+            <UButton
+              v-if="mine"
+              :to="`/desa/${encodeURIComponent(mine)}`"
+              :label="COPY.desa.mineOpen(mine)"
+              icon="i-lucide-map-pin"
+              color="neutral"
+              variant="subtle"
+              size="sm"
+              class="min-h-9"
+            />
+          </ClientOnly>
+        </div>
       </div>
-      <ScopePicker class="w-full max-w-3xl text-left" />
-      <ol class="grid w-full max-w-5xl gap-4 text-left sm:grid-cols-3">
-        <li
-          v-for="(s, i) in t.steps"
-          :key="s.title"
-          class="flex flex-col gap-2 border-t border-default pt-5"
-        >
-          <span class="text-sm font-semibold text-(--ui-primary) tabular-nums">{{ i + 1 }}</span>
-          <span class="font-semibold">{{ s.title }}</span>
-          <span class="text-sm text-muted">{{ s.body }}</span>
-        </li>
-      </ol>
     </section>
 
     <section
-      class="tile tile-parchment flex flex-col gap-12"
+      class="tile tile-parchment flex flex-col gap-8"
       data-figure="ringkasan-singkat"
     >
-      <header class="flex max-w-2xl flex-col gap-3">
-        <p class="text-sm font-semibold text-(--ui-primary)">
+      <header class="flex max-w-[675px] flex-col gap-2">
+        <p class="text-sm font-semibold text-muted">
           {{ t.snapshot.eyebrow }}
         </p>
-        <h2 class="text-3xl/[1.1] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+        <h2>
           {{ t.snapshot.title }}
         </h2>
         <p class="text-sm text-muted">
           {{ COPY.desa.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}
         </p>
       </header>
-      <ol class="grid gap-12 lg:grid-cols-3 lg:gap-0">
+      <ol class="grid grid-cols-1 gap-6 border-t border-default pt-6 md:grid-cols-3 md:gap-0">
         <li
           v-for="item in snapshot"
           :key="item.key"
-          class="flex flex-col gap-5 border-t border-default pt-6 lg:border-t-0 lg:border-l lg:px-8 lg:first:border-l-0 lg:first:ps-0 lg:last:pe-0"
+          class="flex min-w-0 flex-col gap-4 border-t border-default pt-6 first:border-t-0 first:pt-0 md:border-t-0 md:border-l md:px-6 md:pt-0 md:first:border-l-0 md:first:ps-0 md:last:pe-0"
         >
           <div class="flex flex-col gap-2">
-            <p class="text-6xl/none font-bold tracking-tight text-(--ui-primary) tabular-nums sm:text-7xl/none">
+            <p class="text-[36px]/[1.2] font-bold tabular-nums">
               {{ item.value }}
             </p>
             <p class="text-sm text-muted">
               {{ item.valueLabel }}
             </p>
           </div>
-          <p class="text-xl/[1.3] font-semibold text-balance">
+          <h3>
             {{ item.title }}
-          </p>
+          </h3>
           <p class="text-muted">
             {{ item.body }}
           </p>
@@ -177,6 +183,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
             :max="100"
             size="lg"
             :aria-label="t.progress.label(pct(progress))"
+            :ui="{ base: 'rounded-none', indicator: 'rounded-none' }"
           />
           <template v-if="item.key === 'fallow'">
             <StageBar :totals="stages" />
@@ -190,19 +197,34 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       </ol>
     </section>
 
+    <section class="tile">
+      <div class="mx-auto flex max-w-[1140px] flex-col gap-8">
+        <ScopePicker class="[&_button[role=radio]]:rounded-none" />
+        <ol class="grid gap-6 sm:grid-cols-3">
+          <li
+            v-for="(step, i) in t.steps"
+            :key="step.title"
+            class="flex flex-col gap-2 border-t border-default pt-4"
+          >
+            <span class="text-sm font-semibold tabular-nums">{{ i + 1 }}</span>
+            <span class="text-feature font-semibold">{{ step.title }}</span>
+            <span class="text-sm text-muted">{{ step.body }}</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <section
       v-if="main"
-      class="tile flex flex-col gap-8"
+      class="tile tile-parchment flex flex-col gap-8"
     >
-      <header class="flex flex-wrap items-end justify-between gap-4">
-        <div class="flex max-w-2xl flex-col gap-3">
-          <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
-            {{ t.calendar.title(monthName(main.start)) }}
-          </h2>
-          <p class="text-muted">
-            {{ t.calendar.body }}
-          </p>
-        </div>
+      <header class="flex max-w-[675px] flex-col gap-3">
+        <h2>
+          {{ t.calendar.title(monthName(main.start)) }}
+        </h2>
+        <p class="text-muted">
+          {{ t.calendar.body }}
+        </p>
       </header>
       <SeasonCalendar
         :bands="bands"
@@ -212,20 +234,22 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
         :label="t.calendar.link"
         to="/kalender"
         trailing-icon="i-lucide-arrow-right"
+        color="neutral"
         variant="outline"
-        size="lg"
-        class="self-start"
+        size="sm"
+        class="min-h-9 self-start px-7"
       />
     </section>
 
     <section
       id="desa"
       data-figure="cari-desamu"
-      class="tile tile-parchment flex scroll-mt-20 flex-col gap-6"
+      class="tile flex scroll-mt-20 flex-col gap-6"
+      :class="{ 'tile-parchment': !main }"
     >
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-2">
-          <h2 class="text-3xl/[1.15] font-semibold sm:text-[2.5rem]/[1.1]">
+          <h2>
             {{ t.desa.title }}
           </h2>
           <p class="text-muted">
@@ -245,7 +269,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
         />
       </header>
       <div
-        class="h-[26rem] overflow-hidden rounded-[18px] lg:h-[32rem]"
+        class="h-[26rem] overflow-hidden rounded-none border border-default lg:h-[32rem]"
         data-figure="peta-beranda"
       >
         <ClientOnly>
@@ -258,7 +282,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
             @select="(u: string) => navigateTo(`/desa/${encodeURIComponent(u)}`)"
           />
           <template #fallback>
-            <div class="flex h-full items-center justify-center rounded-md bg-muted text-sm text-muted">
+            <div class="flex h-full items-center justify-center bg-muted text-sm text-muted">
               {{ t.mapLoading }}
             </div>
           </template>
@@ -266,7 +290,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       </div>
       <ul
         v-if="shownDesa.length"
-        class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+        class="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
       >
         <li
           v-for="d in shownDesa"
@@ -274,7 +298,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
         >
           <NuxtLink
             :to="`/desa/${encodeURIComponent(d.unit)}`"
-            class="group flex h-full flex-col overflow-hidden rounded-md bg-default ring ring-default transition hover:ring-2 hover:ring-(--ui-primary) focus-visible:outline-2"
+            class="group flex h-full flex-col overflow-hidden rounded-none border border-default bg-default hover:border-(--focus-ring) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
           >
             <svg
               v-if="outlines"
@@ -291,17 +315,17 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
                 stroke-width="0.6"
               />
             </svg>
-            <span class="flex flex-1 flex-col gap-2 p-3">
-              <span class="flex items-center justify-between gap-2 font-semibold">
+            <span class="flex flex-1 flex-col gap-2 p-4">
+              <span class="flex items-center justify-between gap-2 text-feature font-semibold group-hover:underline">
                 {{ d.unit }}
                 <UIcon
                   name="i-lucide-arrow-right"
-                  class="size-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-(--ui-primary)"
+                  class="size-4 shrink-0 text-muted group-hover:text-(--focus-ring)"
                 />
               </span>
               <span class="text-sm text-muted tabular-nums">{{ t.desa.paddy(formatHa(d.paddy)) }}</span>
               <span
-                class="flex h-1.5 w-full gap-px overflow-hidden rounded-full"
+                class="flex h-1.5 w-full gap-px overflow-hidden"
                 aria-hidden="true"
               >
                 <span
@@ -324,7 +348,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       </ul>
       <p
         v-else
-        class="rounded-md bg-muted p-4 text-sm text-muted"
+        class="border border-default bg-muted p-4 text-sm text-muted"
       >
         {{ t.desa.empty }}
       </p>

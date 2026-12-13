@@ -3,23 +3,19 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* Chart and map colors, validated with the dataviz palette checker on the design surfaces. */
-/* The first three reference slots pass all-pairs in both modes, so maps use no more than three hues. */
-/* Light aqua is below 3:1 on the cream surface, so every map and chart ships labels and a table. */
-
 :root {
-  --viz-1: #2a78d6;
-  --viz-2: #eb6834;
-  --viz-3: #1baf7a;
-  --viz-neutral: #a6b0a0;
+  --viz-1: #1366ec;
+  --viz-2: #c45000;
+  --viz-3: #008355;
+  --viz-neutral: #73767d;
   --viz-outline: #5c6a72;
 }
 
 .dark {
-  --viz-1: #3987e5;
-  --viz-2: #d95926;
-  --viz-3: #199e70;
-  --viz-neutral: #62746b;
+  --viz-1: #79afff;
+  --viz-2: #ff8734;
+  --viz-3: #45c99a;
+  --viz-neutral: #9599a2;
   --viz-outline: #aabdb4;
 }
 
@@ -35,14 +31,14 @@
   --vis-dark-axis-label-color: var(--ui-text-muted);
   --vis-dark-axis-tick-color: var(--ui-border);
   --vis-dark-axis-grid-color: var(--ui-border);
-  --vis-tooltip-background-color: color-mix(in srgb, var(--ui-bg) 82%, transparent);
+  --vis-tooltip-background-color: var(--ui-bg);
   --vis-tooltip-border-color: var(--ui-border);
   --vis-tooltip-text-color: var(--ui-text);
-  --vis-tooltip-backdrop-filter: blur(20px) saturate(1.8);
-  --vis-tooltip-border-radius: 11px;
+  --vis-tooltip-backdrop-filter: none;
+  --vis-tooltip-border-radius: 0;
   --vis-tooltip-padding: 12px 14px;
-  --vis-tooltip-box-shadow: 0 2px 3px rgb(0 0 0 / 0.12);
-  --vis-dark-tooltip-background-color: color-mix(in srgb, var(--ui-bg) 82%, transparent);
+  --vis-tooltip-box-shadow: none;
+  --vis-dark-tooltip-background-color: var(--ui-bg);
   --vis-dark-tooltip-border-color: var(--ui-border);
   --vis-dark-tooltip-text-color: var(--ui-text);
   --vis-timeline-line-hover-stroke-color: var(--ui-text);
@@ -57,8 +53,7 @@
   min-width: 11rem;
   max-width: 18rem;
   font-size: 14px;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  line-height: 1.5;
 }
 
 .tip-title {
@@ -107,11 +102,10 @@
 .map-tip .maplibregl-popup-content {
   padding: 12px 14px;
   border: 1px solid var(--ui-border);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--ui-bg) 82%, transparent);
+  border-radius: 0;
+  background: var(--ui-bg);
   color: var(--ui-text);
-  box-shadow: 0 2px 3px rgb(0 0 0 / 0.12);
-  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: none;
   pointer-events: none;
 }
 

@@ -9,7 +9,7 @@ export default withNuxt(
   ...vuejsAccessibility.configs['flat/recommended'],
   {
     rules: {
-      'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^vis-chart$', '^tile(-parchment|-slim|-box)?$', '^font-brand$'] }]
+      'better-tailwindcss/no-unknown-classes': ['error', { ignore: ['^vis-chart$', '^tile(-parchment|-cool|-slim|-box)?$', '^site-nav-link$'] }]
     },
     settings: {
       'better-tailwindcss': {

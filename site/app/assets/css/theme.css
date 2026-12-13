@@ -4,61 +4,59 @@
  * SPDX-License-Identifier: Apache-2.0 AND MIT
  */
 
-/* Surface, text, border and primary colors come from the Apple DESIGN.md on designmd.co. */
-/* That file defines no status colors, so success, info, warning and error keep the Everforest values. */
-
 @theme static {
-  /* Apple defines three blues, so shades 50-300 and 700-950 are mixed from them toward white and black. */
-  --color-action-50: #e6f0fa;
-  --color-action-100: #cce0f5;
-  --color-action-200: #99c2eb;
-  --color-action-300: #66a3e0;
-  --color-action-400: #2997ff;
-  --color-action-500: #0071e3;
-  --color-action-600: #0066cc;
-  --color-action-700: #0052a3;
-  --color-action-800: #003d7a;
-  --color-action-900: #002952;
-  --color-action-950: #001a33;
+  --color-action-50: #fff4eb;
+  --color-action-100: #ffe4d1;
+  --color-action-200: #ffc8a0;
+  --color-action-300: #ffab71;
+  --color-action-400: #ff8d3d;
+  --color-action-500: #ff6a00;
+  --color-action-600: #db5900;
+  --color-action-700: #b34a00;
+  --color-action-800: #853800;
+  --color-action-900: #602800;
+  --color-action-950: #361600;
 
-  --color-ink-50: #fafafc;
-  --color-ink-100: #f5f5f7;
-  --color-ink-200: #f0f0f0;
-  --color-ink-300: #e0e0e0;
-  --color-ink-400: #d2d2d7;
-  --color-ink-500: #cccccc;
-  --color-ink-600: #7a7a7a;
-  --color-ink-700: #333333;
-  --color-ink-800: #2a2a2c;
-  --color-ink-900: #1d1d1f;
-  --color-ink-950: #000000;
+  --color-ink-50: #f8faff;
+  --color-ink-100: #f6f6f6;
+  --color-ink-200: #f2f4f5;
+  --color-ink-300: #d7d8d9;
+  --color-ink-400: #aeb0b3;
+  --color-ink-500: #85878b;
+  --color-ink-600: #646464;
+  --color-ink-700: #3d3d3d;
+  --color-ink-800: #29292b;
+  --color-ink-900: #181818;
+  --color-ink-950: #0f0f10;
 }
 
 :root {
   --ui-bg: #ffffff;
-  --ui-bg-muted: #f5f5f7;
-  --ui-bg-elevated: #fafafc;
-  --ui-bg-accented: #f0f0f0;
-  --ui-bg-inverted: #1d1d1f;
-  --ui-border: #e0e0e0;
-  --ui-border-muted: #f0f0f0;
-  --ui-border-accented: #d2d2d7;
-  --ui-border-inverted: #1d1d1f;
-  /* Apple's lightest text gray fails 4.5:1 on white, so it is kept for dimmed text only. */
-  --ui-text-dimmed: #7a7a7a;
-  --ui-text-muted: #333333;
-  --ui-text-toned: #333333;
-  --ui-text: #1d1d1f;
-  --ui-text-highlighted: #1d1d1f;
+  --ui-bg-muted: var(--color-ink-100);
+  --ui-bg-elevated: var(--color-ink-50);
+  --ui-bg-accented: var(--color-ink-200);
+  --ui-bg-inverted: var(--color-ink-900);
+  --ui-bg-cool: var(--color-ink-50);
+  --ui-bg-search: var(--color-ink-200);
+  --ui-border: var(--color-ink-300);
+  --ui-border-muted: var(--color-ink-300);
+  --ui-border-accented: var(--color-ink-400);
+  --ui-border-inverted: var(--color-ink-900);
+  --ui-text-dimmed: var(--color-ink-600);
+  --ui-text-muted: var(--color-ink-700);
+  --ui-text-toned: var(--color-ink-700);
+  --ui-text: var(--color-ink-900);
+  --ui-text-highlighted: var(--color-ink-900);
   --ui-text-inverted: #ffffff;
-  --ui-primary: #0066cc;
+  --ui-primary: var(--color-action-500);
   --ui-success: #8da101;
   --ui-info: #3a94c5;
   --ui-warning: #dfa000;
   --ui-error: #f85552;
-  --ui-on-primary: #ffffff;
-  /* Focus Blue is for the keyboard focus ring and the hover fill of a blue pill. */
-  --focus-ring: #0071e3;
+  --ui-on-primary: var(--color-ink-900);
+  --ui-interactive: #1366ec;
+  --focus-ring: var(--ui-interactive);
+  --ui-radius: 0px;
   --ui-info-bg: #ecf5ed;
   --ui-info-border: #3a94c566;
   --ui-success-bg: #f3f5d9;
@@ -68,35 +66,34 @@
   --ui-error-bg: #ffe7de;
   --ui-error-border: #f8555266;
   --scrollbar-thumb: #7a7a7a4c;
-  --selection: #0066cc33;
-  --shadow-elev: 0 2px 3px rgb(0 0 0 / 0.12), 0 1px 0 rgb(0 0 0 / 0.03);
-  --shadow-modal: 0 2px 3px rgb(0 0 0 / 0.06), 0 3px 6px rgb(0 0 0 / 0.06), 0 6px 12px rgb(0 0 0 / 0.04), 0 1px 0 rgb(0 0 0 / 0.04);
+  --selection: #1366ec33;
+  --shadow-elev: 0 0 0 1px var(--ui-border);
+  --shadow-modal: var(--shadow-elev);
 }
 
 .dark {
-  --ui-bg: #000000;
-  --ui-bg-muted: #252527;
-  --ui-bg-elevated: #272729;
-  --ui-bg-accented: #2a2a2c;
+  --ui-bg: var(--color-ink-950);
+  --ui-bg-muted: #1b1b1e;
+  --ui-bg-elevated: #1b202b;
+  --ui-bg-accented: var(--color-ink-800);
   --ui-bg-inverted: #ffffff;
-  --ui-border: #2a2a2c;
-  --ui-border-muted: #252527;
-  --ui-border-accented: #333333;
+  --ui-bg-cool: #161b25;
+  --ui-bg-search: var(--color-ink-800);
+  --ui-border: #42434a;
+  --ui-border-muted: #35363b;
+  --ui-border-accented: #585961;
   --ui-border-inverted: #ffffff;
-  --ui-text-dimmed: #7a7a7a;
-  --ui-text-muted: #cccccc;
-  --ui-text-toned: #cccccc;
+  --ui-text-dimmed: var(--color-ink-400);
+  --ui-text-muted: var(--color-ink-300);
+  --ui-text-toned: var(--color-ink-300);
   --ui-text: #ffffff;
   --ui-text-highlighted: #ffffff;
-  --ui-text-inverted: #000000;
-  --ui-primary: #2997ff;
+  --ui-text-inverted: var(--color-ink-900);
   --ui-success: #a7c080;
   --ui-info: #7fbbb3;
   --ui-warning: #dbbc7f;
   --ui-error: #e67e80;
-  /* White on the dark-mode blue is only 3:1, black reaches 7:1. */
-  --ui-on-primary: #000000;
-  --focus-ring: #2997ff;
+  --ui-interactive: #79afff;
   --ui-info-bg: #384b55;
   --ui-info-border: #7fbbb366;
   --ui-success-bg: #3c4841;
@@ -106,7 +103,5 @@
   --ui-error-bg: #493b40;
   --ui-error-border: #e67e8066;
   --scrollbar-thumb: #7a7a7a4c;
-  --selection: #2997ff40;
-  --shadow-elev: 0 2px 3px rgb(0 0 0 / 0.12), 0 1px 0 rgb(0 0 0 / 0.06);
-  --shadow-modal: 0 2px 3px rgb(0 0 0 / 0.12), 0 3px 6px rgb(0 0 0 / 0.08), 0 6px 12px rgb(0 0 0 / 0.04), 0 1px 0 rgb(0 0 0 / 0.12);
+  --selection: #79afff40;
 }

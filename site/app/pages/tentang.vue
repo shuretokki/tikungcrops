@@ -22,39 +22,39 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
 
 <template>
   <div>
-    <section class="tile flex flex-col gap-10">
-      <header class="flex max-w-3xl flex-col gap-4">
-        <p class="text-sm font-semibold text-(--ui-primary)">
+    <section class="tile flex flex-col gap-8">
+      <header class="flex max-w-[675px] flex-col gap-4">
+        <p class="text-sm font-semibold text-muted">
           {{ t.eyebrow }}
         </p>
-        <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
+        <h1 class="font-normal">
           {{ t.title }}
         </h1>
         <p
           v-for="p in t.purpose"
           :key="p"
-          class="text-lg text-muted"
+          class="text-muted"
         >
           {{ p }}
         </p>
       </header>
-      <div class="flex flex-col gap-4">
-        <h2 class="text-xl font-semibold">
+      <div class="flex flex-col gap-6">
+        <h2>
           {{ t.helps.title }}
         </h2>
-        <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <li
             v-for="h in t.helps.items"
             :key="h.title"
-            class="flex flex-col gap-2 rounded-[18px] bg-muted p-5"
+            class="flex flex-col gap-2 rounded-none border border-default p-4"
           >
             <UIcon
               :name="h.icon"
-              class="size-6 text-(--ui-primary)"
+              class="size-6 text-(--focus-ring)"
             />
-            <p class="font-semibold">
+            <h3>
               {{ h.title }}
-            </p>
+            </h3>
             <p class="text-sm text-muted">
               {{ h.body }}
             </p>
@@ -63,9 +63,9 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
       </div>
     </section>
 
-    <section class="tile tile-parchment grid items-start gap-10 lg:grid-cols-2">
+    <section class="tile tile-parchment grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
       <div class="tile-box flex flex-col gap-6">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+        <h2>
           {{ t.how.title }}
         </h2>
         <ol class="flex flex-col gap-4">
@@ -74,7 +74,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
             :key="s"
             class="grid grid-cols-[2.5rem_1fr] items-start gap-4"
           >
-            <span class="flex size-10 items-center justify-center rounded-full bg-(--ui-primary) font-semibold text-(--ui-on-primary) tabular-nums">{{ i + 1 }}</span>
+            <span class="flex size-10 items-center justify-center rounded-none border border-default bg-default font-semibold tabular-nums">{{ i + 1 }}</span>
             <span class="pt-2">{{ s }}</span>
           </li>
         </ol>
@@ -82,12 +82,14 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
           :label="t.faqLink"
           to="/faq"
           trailing-icon="i-lucide-arrow-right"
+          color="neutral"
           variant="outline"
-          class="self-start"
+          size="sm"
+          class="min-h-9 self-start px-7"
         />
       </div>
       <div class="tile-box flex flex-col gap-6">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+        <h2>
           {{ t.coverage.title }}
         </h2>
         <ul class="flex flex-col divide-y divide-default">
@@ -102,6 +104,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
                 :label="r.ready ? t.coverage.ready : t.coverage.planned"
                 :color="r.ready ? 'success' : 'neutral'"
                 variant="subtle"
+                class="rounded-none"
               />
             </div>
             <span class="text-sm text-muted">{{ r.note }}</span>
@@ -112,14 +115,14 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
 
     <section
       id="sumber"
-      class="tile flex scroll-mt-20 flex-col gap-10"
+      class="tile flex scroll-mt-20 flex-col gap-8"
     >
-      <header class="flex max-w-3xl flex-col gap-3">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <header class="flex max-w-[675px] flex-col gap-3">
+        <h2>
           {{ t.sources.title }}
         </h2>
       </header>
-      <ul class="grid gap-4 sm:grid-cols-2">
+      <ul class="grid gap-6 sm:grid-cols-2">
         <li
           v-for="s in t.sources.items"
           :key="s.name"
@@ -127,7 +130,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
           <a
             :href="s.href"
             rel="noopener"
-            class="flex h-full items-center justify-between gap-3 rounded-[18px] bg-muted p-5 font-semibold transition hover:ring-2 hover:ring-(--ui-primary) focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+            class="flex h-full items-center justify-between gap-3 rounded-none border border-default p-4 font-semibold hover:border-(--focus-ring) hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
           >
             {{ s.name }}
             <UIcon
@@ -141,13 +144,13 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
 
     <section
       id="catatan"
-      class="tile tile-parchment grid scroll-mt-20 gap-10 lg:grid-cols-[2fr_3fr]"
+      class="tile tile-parchment grid scroll-mt-20 gap-8 lg:grid-cols-[2fr_3fr]"
     >
       <header class="flex flex-col gap-3">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+        <h2>
           {{ t.notes.title }}
         </h2>
-        <p class="text-lg text-muted">
+        <p class="max-w-[675px] text-muted">
           {{ t.notes.body }}
         </p>
       </header>
@@ -157,8 +160,8 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
           :key="item"
           class="grid grid-cols-[3rem_1fr] items-baseline gap-4 py-6"
         >
-          <span class="text-4xl/none font-bold text-(--ui-primary) tabular-nums">{{ i + 1 }}</span>
-          <p class="text-lg">
+          <span class="text-2xl font-semibold tabular-nums">{{ i + 1 }}</span>
+          <p class="max-w-[675px]">
             {{ item }}
           </p>
         </li>
@@ -169,14 +172,14 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
       v-if="summary.length && latestYear"
       id="ketepatan"
       data-figure="validasi-bps"
-      class="tile grid scroll-mt-20 gap-12 lg:grid-cols-[2fr_3fr]"
+      class="tile grid scroll-mt-20 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
     >
       <div class="flex flex-col gap-8">
         <header class="flex flex-col gap-2">
-          <p class="text-sm font-semibold text-(--ui-primary)">
+          <p class="text-sm font-semibold text-muted">
             {{ t.researcher }}
           </p>
-          <h2 class="text-3xl/[1.15] font-semibold sm:text-[2.5rem]/[1.1] text-balance">
+          <h2>
             {{ a.title }}
           </h2>
           <p class="flex items-center gap-1 text-muted">
@@ -192,7 +195,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
             <dt class="text-sm text-muted">
               {{ a.statRatio(headline.year) }}
             </dt>
-            <dd class="text-5xl/none font-bold tracking-tight text-(--ui-primary) tabular-nums">
+            <dd class="text-[36px]/[1.2] font-bold tabular-nums">
               {{ pctOf(headline.ratio) }}
             </dd>
           </div>
@@ -200,7 +203,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
             <dt class="text-sm text-muted">
               {{ a.statR }}
             </dt>
-            <dd class="text-5xl/none font-bold tracking-tight text-(--ui-primary) tabular-nums">
+            <dd class="text-[36px]/[1.2] font-bold tabular-nums">
               {{ num(headline.r) }}
             </dd>
           </div>

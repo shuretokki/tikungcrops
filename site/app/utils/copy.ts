@@ -18,6 +18,10 @@ export const COPY = {
     advice:
       'Untuk keputusan tanam, tanyakan juga kepada penyuluh pertanian di kantor kecamatan. Informasi dalam web ini merupakan perkiraan dari foto satelit.',
     search: 'Cari Desa',
+    cta: {
+      title: 'Kondisi Sawah per Desa',
+      lead: 'Lihat kondisi sawah, jadwal tanam, dan perkiraan panen di setiap desa.'
+    },
     download: {
       label: 'Unduh Data',
       files: [

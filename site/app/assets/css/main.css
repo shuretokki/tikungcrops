@@ -11,85 +11,79 @@
 @import "./theme.css";
 @import "./density.css";
 
-/* Lexend is self-hosted through Fontsource, so no request leaves the site. */
-/* Only the weights that the theme below uses are loaded. */
-@import "@fontsource/lexend/500.css";
-@import "@fontsource/lexend/600.css";
-@import "@fontsource/lexend/700.css";
-@import "@fontsource/open-runde/latin-700.css";
+@import "@fontsource/roboto/latin-400.css";
+@import "@fontsource/roboto/latin-500.css";
+@import "@fontsource/roboto/latin-600.css";
+@import "@fontsource/roboto/latin-700.css";
 
 @font-face { font-family: "Lilex"; font-weight: 400; font-display: swap; src: url("/fonts/Lilex-Regular.ttf") format("truetype"); }
 
-/* Each Tailwind weight step is moved one step up, because Lexend reads thin at body size. */
-/* To undo, delete the four --font-weight lines and the 500 import is no longer needed. */
 @theme {
-  --font-sans: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: Roboto, "Helvetica Neue", Helvetica, Tahoma, Arial, sans-serif;
   --font-mono: "Lilex", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
-  --font-weight-normal: 500;
-  --font-weight-medium: 600;
-  --font-weight-semibold: 700;
-  --font-weight-bold: 700;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-feature: 1.125rem;
+  --text-feature--line-height: 1.5;
+  --text-card: 1.375rem;
+  --text-card--line-height: 2rem;
+  --text-section: 2rem;
+  --text-section--line-height: 1.5;
+  --text-display: 2.625rem;
+  --text-display--line-height: 3.4375rem;
 
-  /* Radius steps from the Apple DESIGN.md: 5, 8, 11 and 18 pixels. Pills use rounded-full. */
-  --radius-xs: 5px;
-  --radius-sm: 8px;
-  --radius-md: 11px;
-  --radius-lg: 18px;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
 }
 
-/* A tile is a full-width band that is at least one screen tall, as on the Apple pages. */
-/* Its padding keeps the content in line with the 80rem container, so only the color runs edge to edge. */
-/* Content is centered in the screen, and a taller tile simply grows. */
+:root {
+  --frame-width: 1410px;
+  --frame-gutter: 24px;
+  --ui-container: calc(var(--frame-width) + 2 * var(--frame-gutter));
+}
+
 .tile {
-  min-height: calc(100svh - var(--ui-header-height));
-  align-content: center;
-  padding-block: 4rem;
-  padding-inline: max(1rem, calc((100% - 80rem) / 2 + 1rem));
-}
-
-.tile.flex-col {
-  justify-content: center;
+  padding-block: 3rem;
+  padding-inline: max(var(--frame-gutter), calc((100% - var(--frame-width)) / 2));
 }
 
 @media (min-width: 640px) {
+  :root {
+    --frame-gutter: 15px;
+  }
+}
+
+@media (min-width: 1024px) {
   .tile {
-    padding-block: 5rem;
-    padding-inline: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+    padding-block: 6rem;
   }
 }
 
 .tile-slim {
-  min-height: 0;
   padding-block: 3rem;
 }
 
-/* The one alternate color. Plain tiles are white. */
 .tile-parchment {
   background: var(--ui-bg-muted);
+}
+
+.tile-cool {
+  background: var(--ui-bg-cool);
 }
 
 /* On an alternate tile, content sits open under a hairline instead of in a card, so cards stay for the explorers only. */
 .tile-box {
   padding-top: 2rem;
-  border-top: 1px solid var(--ui-border-accented);
+  border-top: 1px solid var(--ui-border);
 }
 
-/* Apple tracks body text tighter by 0.374px at 17px, and headlines tighter still. */
 body {
   font-weight: var(--font-weight-normal);
-  letter-spacing: -0.01em;
-}
-
-h1,
-h2,
-h3 {
-  letter-spacing: -0.015em;
-}
-
-/* No radius setting is needed. */
-/* Nuxt UI's default --ui-radius already gives the DESIGN.md steps. */
-
-body {
+  letter-spacing: normal;
   font-size: var(--body-size);
   line-height: var(--body-lh);
 }
@@ -125,12 +119,39 @@ svg.iconify * {
   stroke-width: 1.8;
 }
 
-/* DESIGN.md requires instant state changes. */
-/* This also removes Nuxt's transition-colors. */
-*,
-::before,
-::after {
-  transition: none !important;
+:where([data-slot], .transition-opacity),
+:where([data-slot])::before,
+:where([data-slot])::after {
+  transition: none;
+}
+
+.site-navigation :where([data-slot="content"], [data-slot="viewport"], [data-slot="indicator"]) {
+  animation: none;
+}
+
+.site-nav-link {
+  color: var(--ui-text);
+}
+
+.site-nav-link [data-slot="linkLeadingIcon"] {
+  color: inherit;
+}
+
+.site-nav-link:is([aria-current="page"], [aria-expanded="true"], [data-state="open"], :active) {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+@media (hover: hover) {
+  .site-nav-link:hover:not([aria-disabled="true"], :disabled) {
+    color: var(--ui-interactive);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .site-nav-link:not(:focus-visible) {
+    transition: color 0.3s ease-in-out;
+  }
 }
 
 @layer base {
@@ -138,19 +159,45 @@ svg.iconify * {
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+
+  a[href] {
+    color: var(--ui-interactive);
+  }
+
+  h1 {
+    @apply text-section font-semibold;
+  }
+
+  h2 {
+    @apply text-card font-semibold;
+  }
+
+  h3 {
+    @apply text-feature font-semibold;
+  }
+
+  @media (min-width: 640px) {
+    h1 {
+      @apply text-display;
+    }
+
+    h2 {
+      @apply text-section;
+    }
+  }
+
+  table {
+    font-variant-numeric: tabular-nums;
+  }
 }
 
-/* One focus ring everywhere (Nuxt UI 4.9+). */
-/* These rules must stay outside any @layer. */
-*,
-::before,
-::after {
-  @apply outline-primary/25;
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
-*:focus-visible,
-*:has(> a:focus-visible) {
-  --tw-ring-color: var(--ui-primary);
+.site-nav-link:focus-visible {
+  outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -160,12 +207,4 @@ svg.iconify * {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
-}
-
-/* The site name uses Open Runde Bold, a rounded face, so it stands apart from the Lexend text. */
-/* To undo, remove the open-runde import and this rule, and the name falls back to Lexend. */
-.font-brand {
-  font-family: "Open Runde", var(--font-sans);
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }

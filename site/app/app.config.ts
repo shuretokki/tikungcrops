@@ -19,11 +19,11 @@
 const floating = 'bg-muted rounded-lg shadow-(--shadow-elev)'
 
 const field = {
-  xs: { base: 'min-h-(--ctl-default) px-(--px-field) py-0 text-(length:--field-text) gap-1.5', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
+  xs: { base: 'min-h-(--ctl-field-sm) px-(--px-field) py-0 text-(length:--field-text) gap-1.5', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
   sm: { base: 'min-h-(--ctl-field-sm) px-(--px-field) py-0 text-(length:--field-text) gap-1.5', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
   md: { base: 'min-h-(--ctl-large) px-(--px-field) py-0 text-(length:--field-text) gap-1.5', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
   lg: { base: 'min-h-(--ctl-large) px-(--px-field) py-0 text-(length:--field-text) gap-2', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
-  xl: { base: 'min-h-(--ctl-touch) px-(--px-field) py-0 text-base gap-2', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-5', trailingIcon: 'size-5' }
+  xl: { base: 'min-h-(--ctl-large) px-(--px-field) py-0 text-(length:--field-text) gap-2', leading: 'ps-(--px-field)', trailing: 'pe-(--px-field)', leadingIcon: 'size-5', trailingIcon: 'size-5' }
 }
 
 // Nuxt reserves more room than a 16px icon needs.
@@ -33,7 +33,7 @@ const fieldPadding = [
   { trailing: true, class: 'pe-(--ps-icon)' }
 ]
 
-const fieldOutline = 'bg-default hover:bg-default disabled:bg-default ring-default hover:ring-accented'
+const fieldOutline = 'bg-(--ui-bg-search) hover:bg-(--ui-bg-search) disabled:bg-muted ring-(color:--ui-text-dimmed) hover:ring-(color:--ui-interactive) focus-visible:ring-(color:--focus-ring)'
 
 const menuRow = {
   item: 'min-h-(--row-menu) px-(--px-field) py-0 text-sm gap-2 items-center',
@@ -89,46 +89,40 @@ export default defineAppConfig({
       neutral: 'ink'
     },
 
-    // Buttons are pills with a press scale of 0.95 and a 2px focus ring, as in the Apple DESIGN.md.
-    // Medium is the 44px primary pill, and Large is the 52px store hero pill.
-    // Small is the 36px utility button, and Extra small is the 32px compact button.
     button: {
-      slots: { base: 'rounded-full font-normal transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-(--focus-ring)' },
+      slots: { base: 'rounded-none font-normal focus-visible:outline-2 focus-visible:outline-(--focus-ring)', label: 'whitespace-normal' },
       variants: {
         size: {
           xs: { base: 'min-h-(--ctl-default) px-(--px-tight) py-0 text-xs gap-(--gap-ctl)', leadingIcon: 'size-(--icon-sm)', trailingIcon: 'size-(--icon-sm)' },
-          sm: { base: 'min-h-(--ctl-field-sm) px-[0.9375rem] py-0 text-sm gap-(--gap-ctl)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
-          md: { base: 'min-h-(--ctl-large) px-(--px-normal) py-0 text-(length:--body-size) gap-(--gap-ctl)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
-          lg: { base: 'min-h-(--ctl-touch) px-7 py-0 text-lg gap-(--gap-ctl)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
-          xl: { base: 'min-h-(--ctl-touch) px-7 py-0 text-lg gap-2', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' }
+          sm: { base: 'min-h-(--ctl-default) px-[0.9375rem] py-0 text-sm gap-(--gap-ctl)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
+          md: { base: 'min-h-(--ctl-default) px-(--px-normal) py-0 text-sm gap-(--gap-ctl)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
+          lg: { base: 'min-h-(--ctl-large) px-(--px-normal) py-0 text-sm gap-(--gap-ctl)', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' },
+          xl: { base: 'min-h-(--ctl-touch) px-(--px-normal) py-0 text-sm gap-2', leadingIcon: 'size-(--icon-ui)', trailingIcon: 'size-(--icon-ui)' }
         }
       },
       compoundVariants: [
         { size: 'xs', square: true, class: 'min-h-(--ctl-default) min-w-(--ctl-default) p-0 justify-center' },
-        { size: 'sm', square: true, class: 'min-h-(--ctl-field-sm) min-w-(--ctl-field-sm) p-0 justify-center' },
-        { size: 'md', square: true, class: 'min-h-(--ctl-large) min-w-(--ctl-large) p-0 justify-center' },
-        { size: 'lg', square: true, class: 'min-h-(--ctl-touch) min-w-(--ctl-touch) p-0 justify-center' },
+        { size: 'sm', square: true, class: 'min-h-(--ctl-default) min-w-(--ctl-default) p-0 justify-center' },
+        { size: 'md', square: true, class: 'min-h-(--ctl-default) min-w-(--ctl-default) p-0 justify-center' },
+        { size: 'lg', square: true, class: 'min-h-(--ctl-large) min-w-(--ctl-large) p-0 justify-center' },
         { size: 'xl', square: true, class: 'min-h-(--ctl-touch) min-w-(--ctl-touch) p-0 justify-center' },
         { color: 'neutral', variant: 'soft', class: 'bg-muted hover:bg-elevated active:bg-accented disabled:bg-muted aria-disabled:bg-muted' },
-        // A neutral solid button would be a bright inverted pill, which the design does not have.
-        // It takes the Filled style.
         { color: 'neutral', variant: 'solid', class: 'bg-muted text-default hover:bg-elevated active:bg-accented disabled:bg-muted aria-disabled:bg-muted' },
         { color: 'neutral', variant: 'ghost', class: 'active:bg-accented' },
-        { color: 'neutral', variant: 'outline', class: 'bg-transparent ring-default hover:ring-accented hover:bg-elevated active:bg-accented disabled:bg-transparent aria-disabled:bg-transparent' },
+        { color: ['neutral', 'primary'], variant: 'outline', class: 'bg-default text-default ring-(color:--ui-text) hover:ring-(color:--ui-text) hover:bg-elevated hover:underline active:bg-accented disabled:bg-muted aria-disabled:bg-muted' },
         { color: 'primary', variant: 'subtle', class: 'text-default' },
         { color: 'info', variant: 'subtle', class: 'text-default bg-(--ui-info-bg) ring-(color:--ui-info-border) hover:bg-(--ui-info-bg) active:bg-(--ui-info-bg) disabled:bg-(--ui-info-bg) aria-disabled:bg-(--ui-info-bg)' },
         { color: 'success', variant: 'subtle', class: 'text-default bg-(--ui-success-bg) ring-(color:--ui-success-border) hover:bg-(--ui-success-bg) active:bg-(--ui-success-bg) disabled:bg-(--ui-success-bg) aria-disabled:bg-(--ui-success-bg)' },
         { color: 'warning', variant: 'subtle', class: 'text-default bg-(--ui-warning-bg) ring-(color:--ui-warning-border) hover:bg-(--ui-warning-bg) active:bg-(--ui-warning-bg) disabled:bg-(--ui-warning-bg) aria-disabled:bg-(--ui-warning-bg)' },
         { color: 'error', variant: 'subtle', class: 'text-default bg-(--ui-error-bg) ring-(color:--ui-error-border) hover:bg-(--ui-error-bg) active:bg-(--ui-error-bg) disabled:bg-(--ui-error-bg) aria-disabled:bg-(--ui-error-bg)' },
-        { color: 'primary', variant: 'solid', class: 'text-(color:--ui-on-primary) hover:bg-(--focus-ring) active:bg-(--ui-primary)' },
-        // The second action beside a blue pill is a ghost pill: a blue outline and blue text.
-        { color: 'primary', variant: 'outline', class: 'bg-transparent ring-(--ui-primary) hover:bg-transparent active:bg-transparent' }
+        { color: 'primary', variant: 'solid', class: 'border border-primary bg-primary text-(color:--ui-on-primary) hover:bg-primary hover:underline active:bg-primary active:underline active:border-(color:--ui-on-primary) disabled:bg-muted disabled:border-default disabled:text-muted disabled:no-underline aria-disabled:bg-muted aria-disabled:border-default aria-disabled:text-muted aria-disabled:no-underline' },
+        { color: 'primary', variant: ['ghost', 'link', 'soft'], class: 'text-(color:--ui-interactive) hover:text-(color:--ui-interactive) active:text-(color:--ui-interactive)' }
       ],
       defaultVariants: { size: 'md' }
     },
 
     input: {
-      slots: { base: 'rounded-full' },
+      slots: { base: 'rounded-none' },
       variants: {
         size: field,
         variant: { outline: fieldOutline }
@@ -145,7 +139,7 @@ export default defineAppConfig({
 
     select: {
       slots: {
-        base: 'rounded-full',
+        base: 'rounded-none',
         content: floating,
         item: 'before:rounded-sm data-highlighted:not-data-disabled:before:bg-elevated',
         label: 'text-muted'
@@ -159,7 +153,7 @@ export default defineAppConfig({
     },
     selectMenu: {
       slots: {
-        base: 'rounded-full',
+        base: 'rounded-none',
         content: floating,
         item: 'before:rounded-sm data-highlighted:not-data-disabled:before:bg-elevated',
         label: 'text-muted'
@@ -216,13 +210,13 @@ export default defineAppConfig({
     },
 
     tabs: {
-      slots: { trigger: 'rounded-full hover:data-[state=inactive]:not-disabled:bg-elevated' },
+      slots: { trigger: 'rounded-none hover:data-[state=inactive]:not-disabled:bg-elevated' },
       variants: {
         variant: {
           pill: {
-            list: 'bg-muted rounded-full p-0 ring ring-default overflow-hidden',
-            indicator: 'rounded-full shadow-none',
-            trigger: 'rounded-full'
+            list: 'bg-muted rounded-none p-0 ring ring-default overflow-hidden',
+            indicator: 'rounded-none shadow-none',
+            trigger: 'rounded-none'
           }
         },
         size: {
@@ -239,7 +233,7 @@ export default defineAppConfig({
           class: {
             indicator: 'bg-default',
             // The last three classes style the active tab before the sliding indicator exists.
-            trigger: 'data-[state=active]:text-default in-[[data-slot=list]:not(:has([data-slot=indicator]))]:data-[state=active]:before:bg-default in-[[data-slot=list]:not(:has([data-slot=indicator]))]:data-[state=active]:before:rounded-full in-[[data-slot=list]:not(:has([data-slot=indicator]))]:data-[state=active]:before:shadow-none'
+            trigger: 'data-[state=active]:text-default data-[state=active]:underline in-[[data-slot=list]:not(:has([data-slot=indicator]))]:data-[state=active]:before:bg-default in-[[data-slot=list]:not(:has([data-slot=indicator]))]:data-[state=active]:before:rounded-none in-[[data-slot=list]:not(:has([data-slot=indicator]))]:data-[state=active]:before:shadow-none'
           }
         },
         { orientation: 'horizontal', variant: 'pill', class: { indicator: 'inset-y-0' } }
@@ -276,12 +270,12 @@ export default defineAppConfig({
 
     card: {
       slots: {
-        root: 'rounded-lg',
+        root: 'rounded-none border border-default shadow-none',
         header: 'p-(--pad-card) sm:px-(--pad-card)',
         body: 'p-(--pad-card) sm:p-(--pad-card)',
         footer: 'p-(--pad-card) sm:px-(--pad-card)'
       },
-      variants: { variant: { outline: { root: 'bg-default ring-default' } } }
+      variants: { variant: { outline: { root: 'bg-default ring-0' }, subtle: { root: 'ring-0' } } }
     },
 
     table: {
@@ -301,8 +295,6 @@ export default defineAppConfig({
       }
     },
     // Lets the left side shrink.
-    // A long logo and menu pill otherwise widen the page,
-    // and phones zoom out and leave a blank strip on the right.
     // The bar is solid, with a hairline below it, so content never shows through.
     header: {
       slots: {
@@ -342,7 +334,7 @@ export default defineAppConfig({
     },
 
     // Page chrome. These are the Nuxt UI page and content components.
-    container: { base: 'px-3 sm:px-4 lg:px-6' },
+    container: { base: 'max-w-(--ui-container) px-(--frame-gutter) sm:px-(--frame-gutter) lg:px-(--frame-gutter)' },
     page: { slots: { root: 'lg:gap-6' } },
     pageBody: { base: 'mt-4 pb-12 space-y-6' },
     pageAside: { slots: { root: 'py-4 lg:pe-4' } },
@@ -350,8 +342,8 @@ export default defineAppConfig({
       slots: {
         root: 'py-4',
         headline: 'mb-1 text-xs',
-        title: 'text-[2rem]/[1.1] sm:text-[2.5rem]/[1.1] font-semibold tracking-tight',
-        description: 'text-lg'
+        title: 'text-(length:--text-section) leading-(--text-section--line-height) sm:text-(length:--text-display) sm:leading-(--text-display--line-height) font-semibold tracking-normal',
+        description: 'max-w-[675px] text-base'
       },
       variants: { title: { true: { description: 'mt-2' } } }
     },
@@ -359,9 +351,9 @@ export default defineAppConfig({
     // items-center keeps each button at the size that its own size prop sets.
     pageHero: {
       slots: {
-        container: 'py-12 sm:py-16 lg:py-20 gap-8 sm:gap-y-12',
-        title: 'text-3xl sm:text-5xl font-semibold',
-        description: 'text-base sm:text-lg',
+        container: 'py-12 sm:py-12 lg:py-24 gap-8 sm:gap-y-8',
+        title: 'text-(length:--text-section) leading-(--text-section--line-height) sm:text-(length:--text-display) sm:leading-(--text-display--line-height) font-semibold tracking-normal',
+        description: 'max-w-[675px] text-base sm:text-base',
         body: 'mt-6',
         footer: 'mt-6',
         links: 'gap-x-3 gap-y-2 items-center'
@@ -369,27 +361,31 @@ export default defineAppConfig({
     },
     pageSection: {
       slots: {
-        container: 'py-10 sm:py-14 lg:py-16 gap-6 sm:gap-10',
+        container: 'py-12 sm:py-12 lg:py-24 gap-6 sm:gap-8',
         leading: 'mb-3',
         leadingIcon: 'size-6',
-        title: 'text-2xl sm:text-3xl lg:text-3xl font-semibold',
-        description: 'text-sm sm:text-base',
+        title: 'text-(length:--text-card) leading-(--text-card--line-height) sm:text-(length:--text-section) sm:leading-(--text-section--line-height) lg:text-(length:--text-section) font-semibold tracking-normal',
+        description: 'max-w-[675px] text-base sm:text-base',
         body: 'mt-6',
         links: 'gap-x-3 gap-y-2 items-center'
       }
     },
     pageCard: {
       slots: {
-        root: 'rounded-lg',
+        root: 'rounded-none border border-default shadow-none',
         container: 'p-(--pad-card) sm:p-(--pad-card) gap-y-2',
         header: 'mb-2',
         leading: 'mb-1.5',
         leadingIcon: 'size-(--icon-ui)',
-        title: 'text-(length:--body-size)',
+        title: 'text-(length:--text-card) leading-(--text-card--line-height) font-semibold',
         description: 'text-sm'
+      },
+      variants: {
+        variant: { outline: { root: 'ring-0' }, subtle: { root: 'ring-0' }, naked: { root: 'border-0' } },
+        to: { true: { root: 'outline-(--focus-ring) has-[>a:focus-visible]:outline-2' } }
       }
     },
-    pageFeature: { slots: { title: 'text-sm', description: 'text-sm', leadingIcon: 'size-(--icon-ui)' } },
+    pageFeature: { slots: { title: 'text-(length:--text-feature) leading-(--text-feature--line-height) font-semibold', description: 'text-sm', leadingIcon: 'size-(--icon-ui)' } },
     pageLinks: {
       slots: {
         list: 'gap-1',
@@ -407,18 +403,27 @@ export default defineAppConfig({
     },
     footer: {
       slots: {
-        root: 'bg-muted border-t-0',
+        root: 'bg-default border-t border-default',
         top: 'py-4 lg:py-6',
         bottom: 'py-4 lg:py-6',
         container: 'py-4 lg:py-2'
       }
     },
     navigationMenu: {
-      slots: { link: 'text-sm before:rounded-sm', linkLeadingIcon: 'size-(--icon-ui)' },
+      slots: {
+        root: 'site-navigation',
+        link: 'site-nav-link rounded-none text-sm font-medium before:hidden',
+        linkLeadingIcon: 'size-(--icon-ui)',
+        linkLabel: 'whitespace-normal',
+        viewport: 'rounded-none shadow-none'
+      },
       variants: {
+        active: {
+          true: { link: 'underline underline-offset-4' }
+        },
         orientation: {
-          horizontal: { link: 'min-h-(--row-menu) px-(--px-field) py-0' },
-          vertical: { link: 'min-h-(--row-menu) px-(--px-field) py-0' }
+          horizontal: { item: 'py-0', link: 'min-h-(--header-h) leading-(--header-h) px-(--px-nav) py-0' },
+          vertical: { link: 'min-h-(--row-menu) px-(--px-nav) py-0' }
         }
       }
     },
@@ -458,15 +463,15 @@ export default defineAppConfig({
 
     // Article text. The headlines follow the headline steps in DESIGN.md.
     prose: {
-      h1: { slots: { base: 'text-[1.43rem]/[1.6rem] font-semibold mb-4' } },
-      h2: { slots: { base: 'text-[1.27rem]/[1.6rem] font-semibold mt-8 mb-3' } },
-      h3: { slots: { base: 'text-[1.125rem]/[1.6rem] font-semibold mt-6 mb-2' } },
-      h4: { slots: { base: 'text-base/[1.6rem] font-semibold mt-4 mb-1.5' } },
-      p: { base: 'my-3 leading-[1.6]' },
-      li: { base: 'my-1 ps-1 leading-[1.6]' },
-      ul: { base: 'my-3 ps-5' },
-      ol: { base: 'my-3 ps-5' },
-      a: { base: 'font-normal' },
+      h1: { slots: { base: 'text-(length:--text-section) leading-(--text-section--line-height) sm:text-(length:--text-display) sm:leading-(--text-display--line-height) font-semibold tracking-normal mb-4' } },
+      h2: { slots: { base: 'text-(length:--text-card) leading-(--text-card--line-height) sm:text-(length:--text-section) sm:leading-(--text-section--line-height) font-semibold tracking-normal mt-8 mb-3' } },
+      h3: { slots: { base: 'text-(length:--text-feature) leading-(--text-feature--line-height) font-semibold tracking-normal mt-6 mb-2' } },
+      h4: { slots: { base: 'text-base font-semibold mt-4 mb-1.5' } },
+      p: { base: 'my-3 max-w-[675px] text-base' },
+      li: { base: 'my-1 ps-1 text-base' },
+      ul: { base: 'my-3 max-w-[675px] ps-5' },
+      ol: { base: 'my-3 max-w-[675px] ps-5' },
+      a: { base: 'font-normal text-(color:--ui-interactive) hover:text-(color:--ui-interactive)' },
       hr: { base: 'my-6' },
       blockquote: { base: 'border-s-2 ps-3 not-italic' },
       code: { base: 'px-1 py-0 text-[0.9em] font-normal rounded-sm' },
@@ -496,12 +501,12 @@ export default defineAppConfig({
       td: { base: 'h-(--row) py-1.5 px-(--px-field)' },
       card: {
         slots: {
-          base: 'my-3 p-(--pad-card) sm:p-(--pad-card) bg-muted',
+          base: 'my-3 p-(--pad-card) sm:p-(--pad-card) bg-muted rounded-none shadow-none',
           icon: 'size-(--icon-ui) mb-1.5',
           description: 'text-sm'
         }
       },
-      cardGroup: { base: 'gap-3 my-3' },
+      cardGroup: { base: 'gap-6 my-3' },
       accordion: { slots: { root: 'my-3', trigger: 'text-sm' } },
       accordionItem: { base: 'pb-3' },
       codeGroup: { slots: { root: 'my-3', list: 'p-1 gap-0.5', trigger: 'px-2 py-1 rounded-sm' } },

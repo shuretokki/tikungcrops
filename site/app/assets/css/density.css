@@ -3,38 +3,36 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/* Sizes follow the Apple DESIGN.md. */
-/* Body text is 17px, the primary button is 44px tall, and the hero button is 52px tall. */
 /* Sizes use rem, so they grow with the user's text size. */
-/* On touch devices the small controls also reach 44px. */
 /* To force the touch sizes, set data-density="touch" on <html>. */
 /* The two touch blocks are identical, so edit both. */
 
 :root {
-  --body-size: 1.0625rem;
-  --body-lh: 1.47;
-  --field-text: 1.0625rem;
+  --body-size: 1rem;
+  --body-lh: 1.5;
+  --field-text: 0.875rem;
 
   --ctl-compact: 1.75rem;
-  --ctl-default: 2rem;
-  --ctl-field-sm: 2.25rem;
+  --ctl-default: 2.25rem;
+  --ctl-field-sm: 2.5rem;
   --ctl-medium: 2.5rem;
-  --ctl-large: 2.75rem;
-  --ctl-touch: 3.25rem;
+  --ctl-large: 2.5rem;
+  --ctl-touch: 2.75rem;
 
   --row-head: 2.5rem;
   --row: 2.75rem;
   --row-menu: 2.25rem;
-  --header-h: 3.25rem;
+  --header-h: 4rem;
   --ui-header-height: var(--header-h);
 
   --px-tight: 0.75rem;
-  --px-normal: 1.375rem;
-  --px-field: 1.25rem;
+  --px-normal: 2rem;
+  --px-field: 1rem;
+  --px-nav: 0.625rem;
   --px-tab: 1rem;
   --gap-ctl: 0.5rem;
-  --ps-icon: 2.75rem;
-  --pad-card: 1.5rem;
+  --ps-icon: 2.5rem;
+  --pad-card: 1rem;
   --pad-modal: 1.5rem;
   --pad-alert-x: 1rem;
   --pad-alert-y: 0.75rem;
@@ -59,15 +57,19 @@
 @media (pointer: coarse) {
   :root:not([data-density="default"]) {
     --ctl-compact: 2.25rem;
-    --ctl-default: 2.5rem;
+    --ctl-default: 2.75rem;
     --ctl-field-sm: 2.75rem;
+    --ctl-medium: 2.75rem;
+    --ctl-large: 2.75rem;
     --row-menu: 2.75rem;
   }
 }
 
 :root[data-density="touch"] {
   --ctl-compact: 2.25rem;
-  --ctl-default: 2.5rem;
+  --ctl-default: 2.75rem;
   --ctl-field-sm: 2.75rem;
+  --ctl-medium: 2.75rem;
+  --ctl-large: 2.75rem;
   --row-menu: 2.75rem;
 }

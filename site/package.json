@@ -15,8 +15,7 @@
     "deploy": "nuxt generate && wrangler deploy"
   },
   "dependencies": {
-    "@fontsource/lexend": "^5.3.0",
-    "@fontsource/open-runde": "^5.3.0",
+    "@fontsource/roboto": "5.3.1",
     "@iconify-json/lucide": "^1.2.145",
     "@iconify-json/simple-icons": "^1.2.100",
     "@nuxt/image": "2.2.1",

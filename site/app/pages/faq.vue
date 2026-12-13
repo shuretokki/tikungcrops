@@ -14,23 +14,28 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
 
 <template>
   <div>
-    <section class="tile flex flex-col gap-10">
-      <header class="flex max-w-3xl flex-col gap-4">
-        <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
-          {{ t.title }}
-        </h1>
-        <p class="text-lg text-muted">
-          {{ t.description }}
-        </p>
-      </header>
+    <section class="tile">
+      <div class="mx-auto max-w-[1140px]">
+        <header class="flex max-w-[675px] flex-col gap-4">
+          <h1 class="font-normal">
+            {{ t.title }}
+          </h1>
+          <p class="text-muted">
+            {{ t.description }}
+          </p>
+        </header>
+      </div>
+    </section>
+    <section class="tile tile-parchment">
       <UAccordion
         :items="items"
         type="multiple"
         :default-value="items.map(i => i.value)"
-        class="max-w-3xl"
+        class="mx-auto max-w-[1140px] border-t border-default"
+        :ui="{ trigger: 'rounded-none text-feature font-semibold focus-visible:outline-2 focus-visible:outline-(--focus-ring)' }"
       >
         <template #body="{ item }">
-          <div class="flex flex-col gap-3 pb-2 text-muted">
+          <div class="flex max-w-[675px] flex-col gap-3 pb-2 text-base text-muted">
             <p
               v-for="p in item.paragraphs"
               :key="p"

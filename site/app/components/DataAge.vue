@@ -11,16 +11,16 @@ const old = computed(() => days.value !== null && days.value > 30)
 
 <template>
   <div
-    v-if="old"
+    v-if="asOf"
     role="status"
-    class="border-b border-default bg-(--ui-warning)/15 py-2 text-sm"
+    class="flex min-h-10 items-center border-b border-default bg-muted py-2 text-sm lg:min-h-[60px]"
   >
-    <UContainer class="flex items-center gap-2">
+    <UContainer class="flex items-center gap-2 px-(--frame-gutter) sm:px-(--frame-gutter) lg:px-(--frame-gutter)">
       <UIcon
-        name="i-lucide-clock-alert"
-        class="size-4 shrink-0 text-(--ui-warning)"
+        :name="old ? 'i-lucide-clock-alert' : 'i-lucide-clock'"
+        class="size-4 shrink-0 text-muted"
       />
-      <span>{{ COPY.site.stale(label) }}</span>
+      <span>{{ old ? COPY.site.stale(label) : COPY.site.updated(label) }}</span>
     </UContainer>
   </div>
 </template>
