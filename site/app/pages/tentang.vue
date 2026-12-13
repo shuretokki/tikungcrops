@@ -21,13 +21,10 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
 </script>
 
 <template>
-  <div>
-    <section class="tile flex flex-col gap-8">
+  <div class="mx-auto max-w-[calc(675px+2*var(--frame-gutter))]">
+    <section class="tile flex flex-col gap-8 py-8!">
       <header class="flex max-w-[675px] flex-col gap-4">
-        <p class="text-sm font-semibold text-muted">
-          {{ t.eyebrow }}
-        </p>
-        <h1 class="font-normal">
+        <h1 class="text-section font-normal sm:text-section">
           {{ t.title }}
         </h1>
         <p
@@ -42,15 +39,15 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
         <h2>
           {{ t.helps.title }}
         </h2>
-        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <ul class="grid divide-y divide-default border-y border-default">
           <li
             v-for="h in t.helps.items"
             :key="h.title"
-            class="flex flex-col gap-2 rounded-none border border-default p-4"
+            class="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-4 gap-y-1 py-3"
           >
             <UIcon
               :name="h.icon"
-              class="size-6 text-(--focus-ring)"
+              class="row-span-2 size-6 text-(--focus-ring)"
             />
             <h3>
               {{ h.title }}
@@ -63,7 +60,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
       </div>
     </section>
 
-    <section class="tile tile-parchment grid items-start gap-8 lg:grid-cols-2 lg:gap-6">
+    <section class="tile tile-parchment grid gap-8 py-8!">
       <div class="tile-box flex flex-col gap-6">
         <h2>
           {{ t.how.title }}
@@ -115,14 +112,14 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
 
     <section
       id="sumber"
-      class="tile flex scroll-mt-20 flex-col gap-8"
+      class="tile flex scroll-mt-20 flex-col gap-4 py-8!"
     >
       <header class="flex max-w-[675px] flex-col gap-3">
         <h2>
           {{ t.sources.title }}
         </h2>
       </header>
-      <ul class="grid gap-6 sm:grid-cols-2">
+      <ul class="grid divide-y divide-default border-y border-default">
         <li
           v-for="s in t.sources.items"
           :key="s.name"
@@ -130,7 +127,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
           <a
             :href="s.href"
             rel="noopener"
-            class="flex h-full items-center justify-between gap-3 rounded-none border border-default p-4 font-semibold hover:border-(--focus-ring) hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+            class="flex min-h-11 items-center justify-between gap-3 py-2 font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
           >
             {{ s.name }}
             <UIcon
@@ -144,7 +141,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
 
     <section
       id="catatan"
-      class="tile tile-parchment grid scroll-mt-20 gap-8 lg:grid-cols-[2fr_3fr]"
+      class="tile tile-parchment grid scroll-mt-20 gap-6 py-8!"
     >
       <header class="flex flex-col gap-3">
         <h2>
@@ -172,7 +169,7 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
       v-if="summary.length && latestYear"
       id="ketepatan"
       data-figure="validasi-bps"
-      class="tile grid scroll-mt-20 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
+      class="tile grid scroll-mt-20 gap-8 py-8!"
     >
       <div class="flex flex-col gap-8">
         <header class="flex flex-col gap-2">

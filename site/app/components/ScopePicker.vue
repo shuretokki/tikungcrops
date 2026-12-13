@@ -1,80 +1,28 @@
 <script setup lang="ts">
 const t = COPY.scope
 const { crop } = useScope()
+const cropId = useId()
 </script>
 
 <template>
-  <div
-    id="pilih"
-    class="flex scroll-mt-24 flex-col gap-6 text-left"
+  <label
+    :for="cropId"
+    class="min-w-0"
   >
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      <div class="flex flex-col gap-1">
-        <p
-          id="scope-crop"
-          class="text-card font-semibold"
-        >
-          {{ t.title }}
-        </p>
-        <p class="text-sm text-muted">
-          {{ t.place }}
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-3">
-        <UButton
-          :label="COPY.site.search"
-          to="#desa"
-          icon="i-lucide-search"
-          color="neutral"
-          variant="outline"
-          size="lg"
-        />
-        <UButton
-          :label="t.go"
-          to="/kalender"
-          trailing-icon="i-lucide-arrow-right"
-          size="lg"
-        />
-      </div>
-    </div>
-    <div
-      role="radiogroup"
-      aria-labelledby="scope-crop"
-      class="grid grid-cols-2 gap-6 md:grid-cols-5"
+    <span class="sr-only">{{ t.title }}</span>
+    <select
+      :id="cropId"
+      v-model="crop"
+      class="min-h-11 w-24 max-w-full rounded-none border border-accented bg-(--ui-bg-search) px-2 text-base text-default sm:w-40"
     >
-      <button
+      <option
         v-for="o in t.crops"
         :key="o.value"
-        type="button"
-        role="radio"
-        :aria-checked="crop === o.value"
+        :value="o.value"
         :disabled="!o.ready"
-        class="group relative isolate flex aspect-[4/5] min-w-0 flex-col justify-end overflow-hidden rounded-none border border-default p-4 text-left text-white outline-offset-2 enabled:hover:border-(--focus-ring) focus-visible:outline-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed"
-        @click="crop = o.value"
       >
-        <NuxtImg
-          :src="o.image"
-          format="webp"
-          sizes="160px sm:240px lg:320px"
-          alt=""
-          width="320"
-          height="400"
-          loading="lazy"
-          class="absolute inset-0 -z-20 size-full object-cover"
-          :class="o.ready ? '' : 'grayscale'"
-        />
-        <span
-          class="absolute inset-0 -z-10 bg-linear-to-t from-black/85 via-black/35 to-black/5"
-          aria-hidden="true"
-        />
-        <UIcon
-          v-if="crop === o.value"
-          name="i-lucide-circle-check"
-          class="absolute top-3 right-3 size-6 text-white"
-        />
-        <span class="text-card font-semibold wrap-break-word group-enabled:group-hover:underline">{{ o.label }}</span>
-        <span class="min-h-5 text-xs text-white/80">{{ o.ready ? '' : t.soon }}</span>
-      </button>
-    </div>
-  </div>
+        {{ o.label }}{{ o.ready ? '' : ` (${t.soon})` }}
+      </option>
+    </select>
+  </label>
 </template>

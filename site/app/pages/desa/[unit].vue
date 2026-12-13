@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson'
-import { AREAS, formatDate, formatHa, useAreaClientFile, useAreaFile, useAreaRainMonths, useAreaSeasons, type Cell, type CurrentRow, type IntensityRow, type Meta, type OutlookRow } from '~/composables/useArea'
+import { AREAS, STAGES, formatDate, formatHa, useAreaClientFile, useAreaFile, useAreaRainMonths, useAreaSeasons, type Cell, type CurrentRow, type IntensityRow, type Meta, type OutlookRow, type Stage } from '~/composables/useArea'
 import desaImages from '~/data/desa-images.json'
 
 const t = COPY.desa
@@ -25,6 +25,11 @@ const today = useToday()
 const day = (d: number) => new Date(Date.UTC(2001, 0, 1 + d)).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
 const stages = computed(() => stageTotals((current.value ?? []).filter(r => r.unit === unit.value)))
+const leadingStage = computed(() => {
+  const totals = stages.value
+  const stage = (Object.keys(totals) as Stage[]).reduce((best, key) => totals[key] > totals[best] ? key : best, 'unknown')
+  return totals[stage] > 0 ? STAGES[stage].label : null
+})
 const mt1 = computed(() => mainSeasonDates((seasons.value ?? []).filter(s => s.unit === unit.value)))
 const schedule = computed(() => (mt1.value ? [{ unit: unit.value, plant: mt1.value.plant, harvest: mt1.value.harvest }] : []))
 const history = computed(() => seasonHistory((seasons.value ?? []).filter(s => s.unit === unit.value)))
@@ -122,15 +127,72 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
 
 <template>
   <div>
-    <section class="tile tile-slim grid items-start gap-6 bg-default lg:grid-cols-2">
-      <div class="flex max-w-[675px] min-w-0 flex-col items-start gap-4">
-        <h1 class="font-normal">
-          {{ t.title(unit) }}
-        </h1>
-        <p class="text-muted">
-          {{ info ? t.description(unit) : t.notFound }}
+    <header class="sticky top-(--header-h) z-20 border-y border-default bg-default py-2">
+      <UContainer>
+        <div class="mx-auto flex max-w-[58rem] flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h1 class="text-card font-semibold sm:text-section">
+            {{ t.title(unit) }}
+          </h1>
+          <p
+            v-if="info"
+            class="text-sm text-muted"
+          >
+            {{ leadingStage ? t.now.leading(leadingStage) : COPY.landing.village.stagesEmpty }}
+          </p>
+        </div>
+      </UContainer>
+    </header>
+
+    <UContainer class="py-4">
+      <div class="mx-auto grid max-w-[58rem] gap-2">
+        <p
+          v-if="!info"
+          class="text-muted"
+        >
+          {{ t.notFound }}
         </p>
-        <ScopeChip />
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            :label="t.back"
+            to="/#desa"
+            icon="i-lucide-arrow-left"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            class="min-h-11"
+          />
+          <template v-if="info">
+            <ClientOnly>
+              <UButton
+                :label="isMine ? t.isMine : t.mine"
+                :icon="isMine ? 'i-lucide-map-pin-check' : 'i-lucide-map-pin-plus'"
+                :color="isMine ? 'primary' : 'neutral'"
+                :variant="isMine ? 'solid' : 'outline'"
+                size="sm"
+                class="min-h-11"
+                :aria-pressed="isMine"
+                @click="toggleMine"
+              />
+            </ClientOnly>
+            <UButton
+              :label="t.share"
+              icon="i-lucide-share-2"
+              color="neutral"
+              variant="outline"
+              size="sm"
+              class="min-h-11"
+              @click="share"
+            />
+          </template>
+        </div>
+      </div>
+    </UContainer>
+
+    <template v-if="info">
+      <DesaBand
+        :title="t.schedule.title"
+        muted
+      >
         <p
           v-if="summary"
           class="text-feature font-semibold"
@@ -143,284 +205,185 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         >
           {{ timing }}
         </p>
+        <ScopeChip />
+        <p class="text-muted">
+          {{ mt1 ? t.schedule.body : t.schedule.none }}
+        </p>
+        <template v-if="mt1">
+          <dl class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="grid content-start gap-1 border border-default p-3">
+              <dt class="text-sm text-muted">
+                {{ t.schedule.plant }}
+              </dt>
+              <dd class="font-semibold tabular-nums">
+                {{ day(mt1.plant) }}
+              </dd>
+            </div>
+            <div class="grid content-start gap-1 border border-default p-3">
+              <dt class="text-sm text-muted">
+                {{ t.schedule.harvest }}
+              </dt>
+              <dd class="font-semibold tabular-nums">
+                {{ day(mt1.harvest) }}
+              </dd>
+            </div>
+            <div
+              v-if="onset"
+              class="col-span-2 grid content-start gap-1 border border-default p-3 sm:col-span-1"
+            >
+              <dt class="text-sm text-muted">
+                {{ COPY.onset.card }}
+              </dt>
+              <dd class="flex flex-wrap items-center gap-x-1 font-semibold tabular-nums">
+                {{ COPY.onset.short(onset.shift) }}
+                <InfoTip :text="COPY.onset.cardDetail(onset.year, onset.shift, day(onset.plant), day(onset.mean))" />
+              </dd>
+            </div>
+          </dl>
+          <DesaSchedule
+            :rows="schedule"
+            :today="today"
+          />
+        </template>
+        <div class="grid gap-2 border-t border-default pt-4">
+          <h3>{{ t.now.title }}</h3>
+          <p class="text-sm text-muted">
+            {{ t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}
+          </p>
+          <StageBar :totals="stages" />
+        </div>
+        <div
+          v-if="history.length"
+          class="tile-box flex min-w-0 flex-col gap-4"
+        >
+          <h3>{{ COPY.history.title }}</h3>
+          <p class="text-muted">
+            {{ COPY.history.body }}
+          </p>
+          <DesaSchedule
+            :rows="historyRows"
+            :today="today"
+            :show-today="false"
+            ordered
+            :note="COPY.history.note"
+          />
+          <ChartTable
+            :caption="COPY.history.title"
+            :columns="[COPY.history.columns.season, COPY.history.columns.plant, COPY.history.columns.harvest, COPY.history.columns.ha]"
+            :rows="history.map(h => [COPY.history.label(h.year), day(h.plant), day(h.harvest), formatHa(h.ha)])"
+          />
+        </div>
+      </DesaBand>
+
+      <DesaBand :title="COPY.landing.rain.title">
+        <template v-if="lastRain && rainMonths">
+          <p class="font-semibold">
+            {{ rainPlain(lastRain) }}
+          </p>
+          <p class="text-sm text-muted">
+            {{ t.rainOwn(rainMm(rainBaseline(lastRain))) }}
+          </p>
+          <p
+            v-if="adviceOn"
+            class="text-muted"
+          >
+            {{ rainAdvice(lastRain) }}
+          </p>
+          <RainBars :months="rainMonths" />
+          <ChartTable
+            :caption="COPY.landing.rain.title"
+            :columns="[COPY.landing.rain.columns.month, COPY.landing.rain.columns.mm, COPY.landing.rain.columns.normal, COPY.landing.rain.columns.lo, COPY.landing.rain.columns.hi]"
+            :rows="rainMonths.map(m => [monthLabel(m), rainMm(m.mm), rainMm(rainBaseline(m)), orDash(m.lo), orDash(m.hi)])"
+          />
+        </template>
         <p
-          v-if="lastRain && adviceOn"
+          v-else
           class="text-muted"
         >
-          {{ rainAdvice(lastRain) }}
+          {{ COPY.landing.village.rainEmpty }}
         </p>
-        <div class="flex flex-wrap gap-3">
-          <UButton
-            :label="t.back"
-            to="/#desa"
-            icon="i-lucide-arrow-left"
-            color="neutral"
-            variant="outline"
-            class="min-h-9"
-          />
-          <ClientOnly>
-            <UButton
-              :label="isMine ? t.isMine : t.mine"
-              :icon="isMine ? 'i-lucide-map-pin-check' : 'i-lucide-map-pin-plus'"
-              :color="isMine ? 'primary' : 'neutral'"
-              :variant="isMine ? 'solid' : 'outline'"
-              class="min-h-9"
-              :aria-pressed="isMine"
-              @click="toggleMine"
-            />
-          </ClientOnly>
-          <UButton
-            :label="t.share"
-            icon="i-lucide-share-2"
-            color="neutral"
-            variant="outline"
-            class="min-h-9"
-            @click="share"
-          />
-        </div>
-        <p class="text-sm text-muted">
-          {{ t.mineHelp }}
-        </p>
-        <p class="text-sm text-muted">
-          {{ COPY.site.advice }}
-        </p>
-      </div>
-      <div
-        v-if="photo"
-        class="relative overflow-hidden rounded-none border border-default bg-muted"
+      </DesaBand>
+
+      <DesaBand
+        :title="t.harvest.title"
+        muted
       >
-        <NuxtImg
-          :src="photo.file"
-          format="webp"
-          :width="960"
-          :height="Math.round(960 * photo.height / photo.width)"
-          alt=""
-          fetchpriority="high"
-          class="block h-auto w-full"
-        />
-        <svg
-          :viewBox="`0 0 ${photo.width} ${photo.height}`"
-          class="absolute inset-0 size-full"
-          role="img"
-          :aria-label="t.photo.alt(unit)"
+        <p
+          v-if="harvestLine"
+          class="font-semibold"
         >
-          <path
-            :d="photo.outline"
-            fill="white"
-            fill-opacity="0.22"
-            stroke="white"
-            stroke-width="5"
-            stroke-linejoin="round"
+          {{ harvestLine }}
+        </p>
+        <ul
+          v-if="weeks.length"
+          class="flex flex-col gap-3"
+        >
+          <li
+            v-for="w in weeks"
+            :key="w.week"
+            class="grid grid-cols-[minmax(0,1fr)_minmax(0,12rem)] items-center gap-3"
+          >
+            <span class="h-3 rounded-none bg-muted">
+              <span
+                class="block h-full rounded-none bg-(--viz-2)"
+                :style="{ width: `${(w.expected_ha / weekMax) * 100}%` }"
+              />
+            </span>
+            <span class="text-sm text-muted tabular-nums">{{ t.harvest.row(formatDate(w.week, { day: 'numeric', month: 'short' }), formatHa(w.expected_ha)) }}</span>
+          </li>
+        </ul>
+        <p
+          v-else
+          class="flex items-center gap-3 border border-default bg-muted p-4 text-sm"
+        >
+          <UIcon
+            name="i-lucide-calendar-clock"
+            class="size-5 shrink-0 text-muted"
           />
-        </svg>
-      </div>
-    </section>
+          {{ t.harvest.empty(mt1 ? day(mt1.harvest) : null) }}
+        </p>
+      </DesaBand>
 
-    <template v-if="info">
-      <section class="tile tile-parchment flex flex-col gap-8">
-        <h2>
-          {{ t.groups.conditions }}
-        </h2>
-        <div class="grid gap-6 lg:grid-cols-2">
-          <div class="tile-box flex min-w-0 flex-col gap-6">
-            <h3 class="text-card font-semibold">
-              {{ t.now.title }}
-              <span class="block text-sm font-normal text-muted">{{ t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}</span>
-            </h3>
-            <StageBar :totals="stages" />
-          </div>
-          <div class="tile-box flex min-w-0 flex-col gap-6">
-            <h3 class="text-card font-semibold">
-              {{ t.schedule.title }}
-            </h3>
-            <p class="text-muted">
-              {{ mt1 ? t.schedule.body : t.schedule.none }}
-            </p>
-            <template v-if="mt1">
-              <dl class="grid gap-6 sm:grid-cols-3">
-                <div class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4">
-                  <dt class="text-sm text-muted">
-                    {{ t.schedule.plant }}
-                  </dt>
-                  <dd class="text-card font-semibold tabular-nums">
-                    {{ day(mt1.plant) }}
-                  </dd>
-                </div>
-                <div class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4">
-                  <dt class="text-sm text-muted">
-                    {{ t.schedule.harvest }}
-                  </dt>
-                  <dd class="text-card font-semibold tabular-nums">
-                    {{ day(mt1.harvest) }}
-                  </dd>
-                </div>
-                <div
-                  v-if="onset"
-                  class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4"
-                >
-                  <dt class="text-sm text-muted">
-                    {{ COPY.onset.card }}
-                  </dt>
-                  <dd class="flex flex-wrap items-center gap-x-1 text-card font-semibold tabular-nums">
-                    {{ COPY.onset.short(onset.shift) }}
-                    <InfoTip :text="COPY.onset.cardDetail(onset.year, onset.shift, day(onset.plant), day(onset.mean))" />
-                  </dd>
-                </div>
-              </dl>
-              <DesaSchedule
-                :rows="schedule"
-                :today="today"
-              />
-            </template>
-          </div>
-        </div>
-      </section>
-
-      <section class="tile flex flex-col gap-8 bg-default">
-        <h2>
-          {{ t.groups.history }}
-        </h2>
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <div
-            v-if="history.length"
-            class="tile-box flex min-w-0 flex-col gap-6"
-          >
-            <div class="flex flex-col gap-2">
-              <h3 class="text-card font-semibold">
-                {{ COPY.history.title }}
-              </h3>
-              <p class="text-muted">
-                {{ COPY.history.body }}
-              </p>
+      <DesaBand :title="t.compare.title">
+        <template v-if="places.length">
+          <p class="text-muted">
+            {{ t.compare.body }}
+          </p>
+          <dl class="grid gap-3 sm:grid-cols-2">
+            <div
+              v-for="p in places"
+              :key="p.key"
+              class="grid content-start gap-1 border border-default p-3"
+            >
+              <dt class="text-sm text-muted">
+                {{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}
+              </dt>
+              <dd class="text-card font-semibold tabular-nums">
+                {{ t.compare.place(p.place, p.total) }}
+              </dd>
             </div>
-            <DesaSchedule
-              :rows="historyRows"
-              :today="today"
-              :show-today="false"
-              ordered
-              :note="COPY.history.note"
-            />
-            <ChartTable
-              :caption="COPY.history.title"
-              :columns="[COPY.history.columns.season, COPY.history.columns.plant, COPY.history.columns.harvest, COPY.history.columns.ha]"
-              :rows="history.map(h => [COPY.history.label(h.year), day(h.plant), day(h.harvest), formatHa(h.ha)])"
-            />
-          </div>
-          <div class="tile-box flex min-w-0 flex-col gap-6">
-            <h3 class="text-card font-semibold">
-              {{ t.harvest.title }}
-            </h3>
-            <p
-              v-if="harvestLine"
-              class="font-semibold"
-            >
-              {{ harvestLine }}
-            </p>
-            <ul
-              v-if="weeks.length"
-              class="flex flex-col gap-3"
-            >
-              <li
-                v-for="w in weeks"
-                :key="w.week"
-                class="grid grid-cols-[minmax(0,1fr)_minmax(0,12rem)] items-center gap-3"
-              >
-                <span class="h-3 rounded-none bg-muted">
-                  <span
-                    class="block h-full rounded-none bg-(--viz-2)"
-                    :style="{ width: `${(w.expected_ha / weekMax) * 100}%` }"
-                  />
-                </span>
-                <span class="text-sm text-muted tabular-nums">{{ t.harvest.row(formatDate(w.week, { day: 'numeric', month: 'short' }), formatHa(w.expected_ha)) }}</span>
-              </li>
-            </ul>
-            <p
-              v-else
-              class="flex items-center gap-3 rounded-none border border-default bg-muted p-4 text-sm"
-            >
-              <UIcon
-                name="i-lucide-calendar-clock"
-                class="size-5 shrink-0 text-muted"
-              />
-              {{ t.harvest.empty(mt1 ? day(mt1.harvest) : null) }}
-            </p>
-          </div>
-        </div>
-      </section>
+          </dl>
+        </template>
+        <p
+          v-else
+          class="text-muted"
+        >
+          {{ COPY.bandingkan.empty }}
+        </p>
+        <UButton
+          :label="t.compare.link"
+          to="/perbandingan"
+          trailing-icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="outline"
+          class="min-h-11 justify-self-start"
+        />
+      </DesaBand>
 
-      <section class="tile tile-parchment flex flex-col gap-8">
-        <h2>
-          {{ t.groups.context }}
-        </h2>
-        <div class="grid gap-6 lg:grid-cols-2">
-          <div
-            v-if="places.length"
-            class="tile-box flex min-w-0 flex-col gap-6"
-          >
-            <div class="flex flex-col gap-2">
-              <h3 class="text-card font-semibold">
-                {{ t.compare.title }}
-              </h3>
-              <p class="text-muted">
-                {{ t.compare.body }}
-              </p>
-            </div>
-            <dl class="grid gap-6">
-              <div
-                v-for="p in places"
-                :key="p.key"
-                class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4"
-              >
-                <dt class="text-sm text-muted">
-                  {{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}
-                </dt>
-                <dd class="text-card font-semibold tabular-nums">
-                  {{ t.compare.place(p.place, p.total) }}
-                </dd>
-              </div>
-            </dl>
-            <UButton
-              :label="t.compare.link"
-              to="/perbandingan"
-              trailing-icon="i-lucide-arrow-right"
-              color="neutral"
-              variant="outline"
-              class="min-h-9 self-start"
-            />
-          </div>
-          <div
-            v-if="rainMonths?.length"
-            class="tile-box flex min-w-0 flex-col gap-6"
-          >
-            <h3 class="text-card font-semibold">
-              {{ COPY.landing.rain.title }}
-            </h3>
-            <p
-              v-if="lastRain"
-              class="font-semibold"
-            >
-              {{ rainPlain(lastRain) }}
-            </p>
-            <p
-              v-if="lastRain"
-              class="text-sm text-muted"
-            >
-              {{ t.rainOwn(rainMm(rainBaseline(lastRain))) }}
-            </p>
-            <RainBars :months="rainMonths" />
-            <ChartTable
-              :caption="COPY.landing.rain.title"
-              :columns="[COPY.landing.rain.columns.month, COPY.landing.rain.columns.mm, COPY.landing.rain.columns.normal, COPY.landing.rain.columns.lo, COPY.landing.rain.columns.hi]"
-              :rows="rainMonths.map(m => [monthLabel(m), rainMm(m.mm), rainMm(rainBaseline(m)), orDash(m.lo), orDash(m.hi)])"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section class="tile flex flex-col gap-8 bg-default">
-        <h2>
-          {{ t.map.title }}
-        </h2>
+      <DesaBand
+        :title="t.map.title"
+        muted
+      >
         <div class="h-[62svh] min-h-80 overflow-hidden rounded-none border border-default">
           <ClientOnly>
             <AreaMap
@@ -438,7 +401,42 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
             </template>
           </ClientOnly>
         </div>
-      </section>
+        <div
+          v-if="photo"
+          class="relative overflow-hidden border border-default bg-muted"
+        >
+          <NuxtImg
+            :src="photo.file"
+            format="webp"
+            :width="960"
+            :height="Math.round(960 * photo.height / photo.width)"
+            alt=""
+            loading="lazy"
+            class="block h-auto w-full"
+          />
+          <svg
+            :viewBox="`0 0 ${photo.width} ${photo.height}`"
+            class="absolute inset-0 size-full"
+            role="img"
+            :aria-label="t.photo.alt(unit)"
+          >
+            <path
+              :d="photo.outline"
+              fill="white"
+              fill-opacity="0.22"
+              stroke="white"
+              stroke-width="5"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </DesaBand>
+      <UContainer class="py-6">
+        <div class="mx-auto grid max-w-[58rem] gap-2 text-sm text-muted">
+          <p>{{ t.mineHelp }}</p>
+          <p>{{ COPY.site.advice }}</p>
+        </div>
+      </UContainer>
     </template>
   </div>
 </template>

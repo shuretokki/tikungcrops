@@ -1,9 +1,8 @@
 <script setup lang="ts">
 const t = COPY.faq
 
-// Questions are numbered Q01, Q02 and so on, as on the FAQ page of ASEAN AFSIS.
 const items = t.items.map((it, i) => ({
-  label: `Q${String(i + 1).padStart(2, '0')}. ${it.q}`,
+  label: it.q,
   value: String(i),
   paragraphs: it.a
 }))
@@ -14,10 +13,10 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
 
 <template>
   <div>
-    <section class="tile">
-      <div class="mx-auto max-w-[1140px]">
+    <section class="tile py-8!">
+      <div class="mx-auto max-w-[675px]">
         <header class="flex max-w-[675px] flex-col gap-4">
-          <h1 class="font-normal">
+          <h1 class="text-section font-normal sm:text-section">
             {{ t.title }}
           </h1>
           <p class="text-muted">
@@ -26,12 +25,12 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
         </header>
       </div>
     </section>
-    <section class="tile tile-parchment">
+    <section class="tile tile-parchment py-8!">
       <UAccordion
         :items="items"
         type="multiple"
         :default-value="items.map(i => i.value)"
-        class="mx-auto max-w-[1140px] border-t border-default"
+        class="mx-auto max-w-[675px] border-t border-default"
         :ui="{ trigger: 'rounded-none text-feature font-semibold focus-visible:outline-2 focus-visible:outline-(--focus-ring)' }"
       >
         <template #body="{ item }">

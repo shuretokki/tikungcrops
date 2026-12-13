@@ -15,6 +15,7 @@ export const COPY = {
     detail: 'Lihat penjelasan',
     skip: 'Lewati ke Konten Utama',
     nav: 'Navigasi utama',
+    mobileNav: 'Navigasi bawah',
     stale: (date: string) => `Data per ${date}. Perkiraan dapat berubah.`,
     advice:
       'Untuk keputusan tanam, tanyakan juga kepada penyuluh pertanian di kantor kecamatan. Informasi dalam web ini merupakan perkiraan dari foto satelit.',
@@ -56,7 +57,8 @@ export const COPY = {
     kalender: 'Kalender Tanam',
     bandingkan: 'Perbandingan Wilayah',
     tentang: 'Tentang',
-    faq: 'FAQ'
+    faq: 'FAQ',
+    mobile: { kalender: 'Kalender', bandingkan: 'Bandingkan', faq: 'Tanya jawab' }
   },
 
   // The pick lists follow the entry steps of the FAO Crop Calendar: choose the place, choose the crop, then search.
@@ -133,7 +135,7 @@ export const COPY = {
     how: {
       title: 'Cara Memakai',
       steps: [
-        'Pilih wilayah dan tanaman pada halaman Beranda.',
+        'Pilih desa pada Beranda untuk melihat kondisi sawah, jadwal, dan curah hujan.',
         'Buka Kalender Tanam untuk melihat musim tanam utama, jadwal setiap desa, mulai tanam, dan curah hujan.',
         'Buka halaman desa untuk melihat kondisi, jadwal, riwayat musim, dan perkiraan panen desa tersebut.',
         'Bandingkan desa atau kecamatan pada halaman Perbandingan.',
@@ -375,6 +377,20 @@ export const COPY = {
 
   landing: {
     seoTitle: 'tikungcrops',
+    village: {
+      title: 'Desa Saya',
+      choose: 'Pilih desa',
+      stagesEmpty: 'Data kondisi sawah belum tersedia.',
+      dates: 'Perkiraan Musim Tanam Utama',
+      rain: 'Curah Hujan',
+      rainLoading: 'Memuat curah hujan…',
+      rainEmpty: 'Data curah hujan belum tersedia.',
+      directory: 'Daftar Desa',
+      guide: 'Cara Membaca Data',
+      guideStages: 'Tahap sawah berasal dari foto satelit. Awan dapat menutupi sebagian sawah.',
+      guideDates: 'Tanggal tanam dan panen mengikuti pola musim sebelumnya.',
+      guideRain: 'Curah hujan dibandingkan dengan rata-rata pada bulan yang sama.'
+    },
     eyebrow: 'Kabupaten Lamongan',
     steps: [
       {
@@ -746,6 +762,7 @@ export const COPY = {
     notFound: 'Desa tidak ditemukan.',
     now: {
       title: 'Kondisi Terkini',
+      leading: (stage: string) => `Tahap terbanyak: ${stage}`,
       asOf: (date: string) => `Data per ${date}`
     },
     schedule: {

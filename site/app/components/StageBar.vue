@@ -5,13 +5,14 @@ import { STAGES, formatHa, type Stage } from '~/composables/useArea'
 const props = defineProps<{ totals: Record<Stage, number> }>()
 
 const ORDER: Stage[] = ['planted', 'peaked', 'fallow', 'unknown']
+const hatchId = useId()
 
 // Cloud-hidden cells get a hatch so they never read as a fourth hue.
 const FILL: Record<Stage, string> = {
   planted: 'var(--viz-3)',
   peaked: 'var(--viz-2)',
   fallow: 'var(--viz-neutral)',
-  unknown: 'url(#stage-hatch)'
+  unknown: `url(#${hatchId})`
 }
 const SWATCH: Record<Stage, Record<string, string>> = {
   planted: { background: 'var(--viz-3)' },
@@ -41,7 +42,7 @@ const accessors = computed(() => ORDER.map(k => () => props.totals[k]))
     >
       <defs>
         <pattern
-          id="stage-hatch"
+          :id="hatchId"
           width="6"
           height="6"
           patternUnits="userSpaceOnUse"
@@ -114,7 +115,10 @@ const accessors = computed(() => ORDER.map(k => () => props.totals[k]))
         </UTooltip>
       </li>
     </ul>
-    <p class="text-sm text-muted">
+    <p
+      v-if="COPY.stageNote"
+      class="text-sm text-muted"
+    >
       {{ COPY.stageNote }}
     </p>
   </figure>

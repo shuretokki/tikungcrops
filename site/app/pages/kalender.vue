@@ -60,7 +60,7 @@ const mapValues = computed(() => Object.fromEntries(schedule.value.map(s => [s.u
 
 // The table sorts on the clicked column. The date columns sort from 1 September, the same order as the season.
 type SortKey = 'unit' | Measure
-const sortKey = ref<SortKey>('plant')
+const sortKey = ref<SortKey>(measure.value)
 const sortDesc = ref(false)
 function sortBy(key: SortKey) {
   if (sortKey.value === key) sortDesc.value = !sortDesc.value
@@ -105,23 +105,61 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
 
 <template>
   <div>
-    <section class="tile tile-slim bg-default">
-      <header class="flex max-w-[675px] flex-col gap-4">
-        <h1 class="font-normal">
+    <section class="tile bg-default py-6!">
+      <header class="flex max-w-[675px] flex-col gap-2">
+        <h1 class="text-section font-normal sm:text-section">
           {{ k.title }}
         </h1>
         <p class="text-muted">
           {{ k.description }}
         </p>
-        <ScopeChip />
       </header>
     </section>
 
+    <div class="sticky top-(--header-h) z-20 border-y border-default bg-default py-2">
+      <UContainer class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <UTabs
+          v-model="view"
+          :items="viewItems"
+          :content="false"
+          size="sm"
+          variant="link"
+          class="w-auto min-w-0"
+          :ui="{ list: 'flex-wrap', trigger: 'min-h-11 rounded-none underline-offset-4 data-[state=active]:underline max-sm:px-2' }"
+        />
+        <ScopePicker />
+        <div class="flex min-w-0 flex-wrap gap-2 max-sm:w-full">
+          <UInput
+            v-if="view === 'tabel'"
+            v-model="query"
+            icon="i-lucide-search"
+            name="cari-desa"
+            type="search"
+            autocomplete="off"
+            size="sm"
+            :placeholder="k.search"
+            :aria-label="k.search"
+            class="min-w-32 flex-1 sm:w-44"
+            :ui="{ base: 'min-h-11 text-base md:text-base' }"
+          />
+          <USelect
+            v-if="view !== 'kalender'"
+            v-model="measure"
+            :items="measureItems"
+            size="sm"
+            class="min-w-32 flex-1 sm:w-40"
+            :aria-label="k.measureLabel"
+            :ui="{ base: 'min-h-11 text-base', content: 'rounded-none border border-default bg-default ring-0 shadow-none' }"
+          />
+        </div>
+      </UContainer>
+    </div>
+
     <section
       data-figure="kalender-tanam"
-      class="tile tile-parchment"
+      class="tile tile-parchment py-8!"
     >
-      <div class="flex flex-col gap-8">
+      <div class="flex flex-col gap-6">
         <header class="flex max-w-[675px] flex-col gap-2">
           <h2>
             {{ view === 'kalender' && main ? t.calendar.title(monthName(main.start)) : view === 'peta' ? k.mapTitle(k.measures[measure]) : k.tableTitle }}
@@ -134,41 +172,6 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
             />
           </p>
         </header>
-
-        <div class="flex min-h-12 flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-default">
-          <UTabs
-            v-model="view"
-            :items="viewItems"
-            :content="false"
-            size="sm"
-            variant="link"
-            class="-mb-px w-auto min-w-0"
-            :ui="{ list: 'flex-wrap', trigger: 'rounded-none data-[state=active]:underline underline-offset-4' }"
-          />
-          <div class="mb-2 flex min-w-0 flex-wrap gap-2">
-            <UInput
-              v-if="view === 'tabel'"
-              v-model="query"
-              icon="i-lucide-search"
-              name="cari-desa"
-              type="search"
-              autocomplete="off"
-              size="sm"
-              :placeholder="k.search"
-              :aria-label="k.search"
-              class="w-52 max-w-full"
-            />
-            <USelect
-              v-if="view === 'peta'"
-              v-model="measure"
-              :items="measureItems"
-              size="sm"
-              class="w-52 max-w-full"
-              :aria-label="k.measureLabel"
-              :ui="{ content: 'rounded-none border border-default bg-default ring-0 shadow-none' }"
-            />
-          </div>
-        </div>
 
         <div class="min-w-0">
           <SeasonCalendar
