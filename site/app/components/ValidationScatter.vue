@@ -3,7 +3,7 @@ import { VisAxis, VisLine, VisScatter, VisTooltip, VisXYContainer } from '@unovi
 import { Scatter } from '@unovis/ts'
 import { formatHa } from '~/composables/useArea'
 
-const props = defineProps<{ points: ValidationUnit[] }>()
+const props = defineProps<{ points: ValidationUnit[], caption: string }>()
 const t = COPY.bandingkan.accuracy
 
 const max = computed(() => Math.ceil(Math.max(...props.points.flatMap(p => [p.reference_ha, p.satellite_ha])) / 500) * 500)
@@ -70,6 +70,9 @@ const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
       </template>
     </ClientOnly>
     <figcaption class="flex flex-wrap gap-x-5 gap-y-2 border-t border-default px-3 py-3 text-sm text-muted sm:px-5">
+      <p class="w-full">
+        {{ caption }}
+      </p>
       <span class="flex items-center gap-1.5"><span class="size-2.5 shrink-0 rounded-full bg-(--viz-1)" />{{ t.y }}</span>
       <span class="flex items-center gap-1.5"><span class="w-4 shrink-0 border-t-2 border-dashed border-(color:--viz-outline)" />{{ t.equalNote }}</span>
     </figcaption>

@@ -260,10 +260,10 @@ useSeoMeta({ title: t.seoTitle, description: t.purpose[0] })
           />
         </div>
         <div class="flex min-w-0 flex-col gap-3">
-          <p class="text-sm text-muted">
-            {{ a.scatterNote(latestYear) }}
-          </p>
-          <ValidationScatter :points="points" />
+          <ValidationScatter
+            :points="points"
+            :caption="a.scatterNote(latestYear)"
+          />
           <ChartTable
             :caption="a.title"
             :columns="[a.columns.unit, a.columns.reference, a.columns.satellite]"

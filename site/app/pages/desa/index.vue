@@ -161,7 +161,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
             aria-labelledby="cari-desa-judul"
             type="search"
             name="cari-desa"
-            :placeholder="COPY.landing.desa.search"
+            :placeholder="t.searchPlaceholder"
             autocomplete="off"
             class="min-h-10 w-full scroll-mt-24 border border-(color:--ui-text-dimmed) bg-(--ui-bg-search) py-1 pe-12 ps-10 text-sm leading-[30px] [&::-webkit-search-cancel-button]:appearance-none"
           >
@@ -240,7 +240,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
             class="flex flex-wrap items-center gap-3"
           >
             <p class="text-muted">
-              {{ query.trim() ? COPY.landing.desa.empty : t.empty }}
+              {{ query.trim() ? t.noMatches : t.empty }}
             </p>
             <UButton
               v-if="query.trim()"

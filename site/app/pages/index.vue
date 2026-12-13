@@ -18,6 +18,7 @@ const units = computed(() => meta.value?.units ?? [])
 
 const stages = computed(() => stageTotals(current.value ?? []))
 const stageSum = computed(() => Object.values(stages.value).reduce((s, v) => s + v, 0))
+const readableHa = computed(() => stageSum.value - stages.value.unknown)
 const STAGE_ORDER: Stage[] = ['planted', 'peaked', 'fallow', 'unknown']
 const stageRows = computed(() => STAGE_ORDER.map(k => [
   STAGES[k].label,
@@ -69,7 +70,7 @@ const snapshot = computed(() => {
   }
   // Cloud-hidden land is left out of the share, because a cloudy wet season would otherwise look greener or barer than it is.
   const hidden = stages.value.unknown
-  const readable = stageSum.value - hidden
+  const readable = readableHa.value
   if (readable > 0) {
     const share = pct(stages.value.fallow / readable)
     const offSeason = progress.value === null
@@ -252,7 +253,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
             {{ t.stageGuide.body }}
           </p>
         </header>
-        <template v-if="stageSum > 0">
+        <template v-if="readableHa > 0">
           <StageBar :totals="stages" />
           <ChartTable
             :caption="snapshot.find(item => item.key === 'fallow')?.title ?? t.stageGuide.title"
@@ -260,6 +261,12 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
             :rows="stageRows"
           />
         </template>
+        <p
+          v-else-if="stages.unknown > 0"
+          class="text-muted"
+        >
+          {{ t.allUnknown }}
+        </p>
         <dl class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           <div
             v-for="stage in STAGE_ORDER"

@@ -414,6 +414,7 @@ export const COPY = {
       title: 'Cara Membaca Tahap Sawah',
       body: 'Tahap sawah menunjukkan kondisi lahan saat satelit mengambil gambar. Satu desa dapat memiliki beberapa tahap sekaligus.'
     },
+    allUnknown: 'Kondisi seluruh sawah belum diketahui.',
     tableToggle: 'Lihat Tabel',
     mapLoading: 'Memuat peta…',
     mapLabel: 'Peta petak sawah dan batas wilayah',
@@ -605,7 +606,7 @@ export const COPY = {
   desaIndex: {
     seoTitle: 'Daftar Desa Kecamatan Tikung - tikungcrops',
     title: 'Daftar Desa di Kecamatan Tikung',
-    description: 'Cari desa untuk melihat kondisi sawah padi, jadwal tanam, dan perkiraan panen. Daftar dikelompokkan menurut tahap yang menempati luas sawah terbesar dari bagian yang dapat dibaca satelit.',
+    description: 'Cari desa untuk melihat kondisi sawah padi, jadwal tanam, dan perkiraan panen. Daftar dikelompokkan menurut kondisi yang paling luas di antara sawah yang bisa diamati satelit.',
     breadcrumb: 'Jejak navigasi daftar desa',
     resources: {
       title: 'Informasi Pendukung',
@@ -615,6 +616,7 @@ export const COPY = {
       sources: { title: 'Sumber Data', description: 'Lihat asal citra satelit, data hujan, dan peta sawah.' }
     },
     search: 'Cari Desa dalam Daftar',
+    searchPlaceholder: 'Misalnya Jotosanur atau Menjelang Panen',
     clear: 'Hapus Pencarian',
     categories: 'Kelompok Desa Menurut Tahap Sawah',
     all: 'Semua Desa',
@@ -622,6 +624,7 @@ export const COPY = {
     entry: (ha: string, stage: string) => `Luas sawah ${ha}. Tahap utama: ${stage}.`,
     entryUnknown: (ha: string) => `Luas sawah ${ha}. Tahap sawah belum diketahui.`,
     groupEmpty: 'Tidak ada desa dalam kelompok ini.',
+    noMatches: 'Tidak ada desa atau kondisi yang cocok.',
     empty: 'Belum ada desa dalam daftar.',
     loading: 'Memuat daftar desa…',
     failed: 'Data daftar desa tidak dapat dimuat.',
@@ -757,7 +760,7 @@ export const COPY = {
     title: (unit: string) => `Desa ${unit}`,
     description: (unit: string) =>
       `Kondisi sawah padi, jadwal tanam, dan perkiraan panen Desa ${unit}.`,
-    breadcrumbLabel: 'Jejak Halaman Desa',
+    breadcrumbLabel: 'Navigasi lokasi desa',
     breadcrumbDirectory: 'Desa',
     sectionNavLabel: 'Bagian Halaman Desa',
     sections: {
@@ -767,7 +770,7 @@ export const COPY = {
       comparison: 'Perbandingan',
       harvest: 'Panen'
     },
-    overviewBody: 'Luas sawah dikelompokkan menurut tahap pertumbuhan padi pada pengamatan terbaru.',
+    overviewBody: 'Luas sawah dikelompokkan menurut kondisi sawah pada pengamatan terbaru.',
     rainfallEmpty: 'Data curah hujan belum tersedia untuk desa ini.',
     comparisonEmpty: 'Data perbandingan belum tersedia untuk desa ini.',
     summary: {
