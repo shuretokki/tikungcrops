@@ -355,7 +355,7 @@ export default defineAppConfig({
     // items-center keeps each button at the size that its own size prop sets.
     pageHero: {
       slots: {
-        container: 'py-12 sm:py-12 lg:py-24 gap-8 sm:gap-y-8',
+        container: 'py-12 gap-8 sm:gap-y-8',
         title: 'text-(length:--text-section) leading-(--text-section--line-height) sm:text-(length:--text-display) sm:leading-(--text-display--line-height) font-semibold tracking-normal',
         description: 'max-w-[675px] text-base sm:text-base',
         body: 'mt-6',
@@ -365,7 +365,7 @@ export default defineAppConfig({
     },
     pageSection: {
       slots: {
-        container: 'py-12 sm:py-12 lg:py-24 gap-6 sm:gap-8',
+        container: 'py-12 gap-6 sm:gap-8',
         leading: 'mb-3',
         leadingIcon: 'size-6',
         title: 'text-(length:--text-card) leading-(--text-card--line-height) sm:text-(length:--text-section) sm:leading-(--text-section--line-height) lg:text-(length:--text-section) font-semibold sm:font-normal tracking-normal',
