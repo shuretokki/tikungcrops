@@ -14,6 +14,7 @@ export const COPY = {
     subtitle: 'Kalender Tanam Kecamatan Tikung',
     detail: 'Lihat penjelasan',
     skip: 'Lewati ke Konten Utama',
+    nav: 'Navigasi utama',
     stale: (date: string) => `Data per ${date}. Perkiraan dapat berubah.`,
     advice:
       'Untuk keputusan tanam, tanyakan juga kepada penyuluh pertanian di kantor kecamatan. Informasi dalam web ini merupakan perkiraan dari foto satelit.',

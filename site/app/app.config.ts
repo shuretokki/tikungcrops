@@ -146,7 +146,10 @@ export default defineAppConfig({
       },
       variants: {
         size: fieldMenuSizes,
-        variant: { outline: fieldOutline }
+        variant: { outline: fieldOutline },
+        position: {
+          popper: { content: 'data-[state=open]:animate-none data-[state=closed]:animate-none' }
+        }
       },
       compoundVariants: fieldPadding,
       defaultVariants: { size: 'md' }
@@ -304,7 +307,8 @@ export default defineAppConfig({
         title: 'text-base font-semibold'
       }
     },
-    popover: { slots: { content: floating } },
+    accordion: { slots: { content: 'data-[state=open]:animate-none data-[state=closed]:animate-none' } },
+    popover: { slots: { content: `${floating} data-[state=open]:animate-none data-[state=closed]:animate-none` } },
     tooltip: { slots: { content: 'bg-muted rounded-lg shadow-(--shadow-elev) px-2' } },
     toast: { slots: { root: 'bg-muted shadow-(--shadow-elev) p-1.5 ps-3 items-center', icon: 'size-(--icon-ui)' } },
 
@@ -364,7 +368,7 @@ export default defineAppConfig({
         container: 'py-12 sm:py-12 lg:py-24 gap-6 sm:gap-8',
         leading: 'mb-3',
         leadingIcon: 'size-6',
-        title: 'text-(length:--text-card) leading-(--text-card--line-height) sm:text-(length:--text-section) sm:leading-(--text-section--line-height) lg:text-(length:--text-section) font-semibold tracking-normal',
+        title: 'text-(length:--text-card) leading-(--text-card--line-height) sm:text-(length:--text-section) sm:leading-(--text-section--line-height) lg:text-(length:--text-section) font-semibold sm:font-normal tracking-normal',
         description: 'max-w-[675px] text-base sm:text-base',
         body: 'mt-6',
         links: 'gap-x-3 gap-y-2 items-center'

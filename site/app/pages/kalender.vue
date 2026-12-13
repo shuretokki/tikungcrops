@@ -123,7 +123,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
     >
       <div class="flex flex-col gap-8">
         <header class="flex max-w-[675px] flex-col gap-2">
-          <h2 class="text-[2rem]/[1.5] font-normal">
+          <h2>
             {{ view === 'kalender' && main ? t.calendar.title(monthName(main.start)) : view === 'peta' ? k.mapTitle(k.measures[measure]) : k.tableTitle }}
           </h2>
           <p class="text-sm text-muted">
@@ -300,7 +300,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
       class="tile flex flex-col gap-8 bg-default"
     >
       <header class="flex max-w-[675px] flex-col gap-3">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ COPY.onset.title }}
         </h2>
         <p class="text-muted">
@@ -358,7 +358,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
       :class="onsets.length ? 'tile-parchment' : 'bg-default'"
     >
       <header class="flex max-w-[675px] flex-col gap-3">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ t.rain.title }}
         </h2>
         <p class="text-muted">

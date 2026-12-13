@@ -218,7 +218,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
 
     <template v-if="info">
       <section class="tile tile-parchment flex flex-col gap-8">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ t.groups.conditions }}
         </h2>
         <div class="grid gap-6 lg:grid-cols-2">
@@ -277,7 +277,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
       </section>
 
       <section class="tile flex flex-col gap-8 bg-default">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ t.groups.history }}
         </h2>
         <div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -349,7 +349,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
       </section>
 
       <section class="tile tile-parchment flex flex-col gap-8">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ t.groups.context }}
         </h2>
         <div class="grid gap-6 lg:grid-cols-2">
@@ -418,7 +418,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
       </section>
 
       <section class="tile flex flex-col gap-8 bg-default">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ t.map.title }}
         </h2>
         <div class="h-[62svh] min-h-80 overflow-hidden rounded-none border border-default">

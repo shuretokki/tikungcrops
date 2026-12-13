@@ -182,7 +182,7 @@ svg.iconify * {
     }
 
     h2 {
-      @apply text-section;
+      @apply text-section font-normal;
     }
   }
 
@@ -204,7 +204,7 @@ svg.iconify * {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

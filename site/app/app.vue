@@ -54,7 +54,7 @@ const footerLinkClass = 'py-1 text-sm text-muted hover:text-(--focus-ring) hover
         </span>
       </template>
       <nav
-        :aria-label="COPY.site.footer.pages"
+        :aria-label="COPY.site.nav"
         class="hidden lg:flex"
       >
         <NuxtLink
@@ -90,7 +90,7 @@ const footerLinkClass = 'py-1 text-sm text-muted hover:text-(--focus-ring) hover
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>
-      <section class="tile tile-cool">
+      <section class="tile border-t border-default bg-default">
         <div class="mx-auto flex max-w-[1140px] flex-wrap items-center justify-between gap-6">
           <div class="flex max-w-[675px] flex-col gap-2">
             <h2>

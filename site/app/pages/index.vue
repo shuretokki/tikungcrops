@@ -181,6 +181,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
             v-if="item.key === 'season' && progress !== null"
             :model-value="progress * 100"
             :max="100"
+            color="neutral"
             size="lg"
             :aria-label="t.progress.label(pct(progress))"
             :ui="{ base: 'rounded-none', indicator: 'rounded-none' }"
@@ -310,7 +311,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
                 v-for="p in outlines.paths"
                 :key="p.unit"
                 :d="p.d"
-                :fill="p.unit === d.unit ? 'var(--ui-primary)' : 'var(--ui-bg-accented)'"
+                :fill="p.unit === d.unit ? 'var(--ui-interactive)' : 'var(--ui-bg-accented)'"
                 stroke="var(--ui-bg)"
                 stroke-width="0.6"
               />

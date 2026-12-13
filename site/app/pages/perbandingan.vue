@@ -129,7 +129,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
     <section class="tile tile-parchment">
       <div class="flex flex-col gap-8">
         <header class="flex max-w-[675px] flex-col gap-2">
-          <h2 class="text-[2rem]/[1.5] font-normal">
+          <h2>
             {{ view === 'tabel' ? t.tableTitle : heading }}
           </h2>
           <p class="text-sm text-muted">
@@ -293,7 +293,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
       class="tile flex flex-col gap-8 bg-default"
     >
       <header class="flex max-w-[675px] flex-col gap-3">
-        <h2 class="text-[2rem]/[1.5] font-normal">
+        <h2>
           {{ t.trend.title }}
         </h2>
         <p class="text-muted">
