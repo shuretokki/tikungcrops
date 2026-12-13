@@ -54,7 +54,7 @@ const items = computed<Item[]>(() => {
       })
     }
   })
-  if (props.today !== null && props.showToday) out.push({ row: t.today, start: rel(props.today), length: 3, color: 'var(--ui-primary)', tip: tip({ title: t.today, subtitle: date(props.today) }) })
+  if (props.today !== null && props.showToday) out.push({ row: t.today, start: rel(props.today), length: 3, color: 'var(--viz-1)', tip: tip({ title: t.today, subtitle: date(props.today) }) })
   return out
 })
 
@@ -98,13 +98,17 @@ const triggers = { [Timeline.selectors.line]: (d: Item) => d.tip }
       </VisXYContainer>
       <template #fallback>
         <div
-          class="rounded-md bg-muted"
+          class="rounded-none border border-default bg-default"
           :style="{ height: `${height}px` }"
         />
       </template>
     </ClientOnly>
-    <p class="flex items-center gap-1.5 text-xs text-muted">
-      <span class="size-3 rounded-sm bg-(--viz-3)" />{{ t.legend }}
-    </p>
+    <figcaption class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+      <span class="flex items-center gap-1.5"><span class="size-3 shrink-0 bg-(--viz-3)" />{{ t.legend }}</span>
+      <span
+        v-if="today !== null && showToday"
+        class="flex items-center gap-1.5"
+      ><span class="size-3 shrink-0 bg-(--viz-1)" />{{ t.today }}</span>
+    </figcaption>
   </figure>
 </template>

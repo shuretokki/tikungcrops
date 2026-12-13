@@ -47,7 +47,6 @@ const viewItems = [
   { label: k.views.kalender, value: 'kalender', icon: 'i-lucide-calendar-days' },
   { label: k.views.peta, value: 'peta', icon: 'i-lucide-map' }
 ]
-// A short line under the title, and the long explanation behind an info button, so the header keeps one height.
 const sub = computed(() => {
   if (view.value === 'kalender') return { short: t.calendar.short, detail: t.calendar.body }
   if (view.value === 'peta') return { short: k.map.hint, detail: null }
@@ -106,26 +105,28 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
 
 <template>
   <div>
-    <section
-      data-figure="kalender-tanam"
-      class="tile flex flex-col gap-8"
-    >
-      <header class="flex max-w-3xl flex-col gap-4">
-        <ScopeChip />
-        <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
+    <section class="tile tile-slim bg-default">
+      <header class="flex max-w-[675px] flex-col gap-4">
+        <h1 class="font-normal">
           {{ k.title }}
         </h1>
-        <p class="text-lg text-muted">
+        <p class="text-muted">
           {{ k.description }}
         </p>
+        <ScopeChip />
       </header>
+    </section>
 
-      <div class="flex flex-col gap-5">
-        <header class="flex max-w-3xl flex-col gap-1">
-          <h2 class="text-2xl/[1.2] font-bold text-balance">
+    <section
+      data-figure="kalender-tanam"
+      class="tile tile-parchment"
+    >
+      <div class="flex flex-col gap-8">
+        <header class="flex max-w-[675px] flex-col gap-2">
+          <h2 class="text-[2rem]/[1.5] font-normal">
             {{ view === 'kalender' && main ? t.calendar.title(monthName(main.start)) : view === 'peta' ? k.mapTitle(k.measures[measure]) : k.tableTitle }}
           </h2>
-          <p class="flex h-8 items-center gap-1 text-sm text-muted">
+          <p class="text-sm text-muted">
             {{ sub.short }}
             <InfoTip
               v-if="sub.detail"
@@ -141,9 +142,10 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
             :content="false"
             size="sm"
             variant="link"
-            class="-mb-px w-auto"
+            class="-mb-px w-auto min-w-0"
+            :ui="{ list: 'flex-wrap', trigger: 'rounded-none data-[state=active]:underline underline-offset-4' }"
           />
-          <div class="mb-2 flex flex-wrap gap-2">
+          <div class="mb-2 flex min-w-0 flex-wrap gap-2">
             <UInput
               v-if="view === 'tabel'"
               v-model="query"
@@ -154,20 +156,21 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
               size="sm"
               :placeholder="k.search"
               :aria-label="k.search"
-              class="w-52"
+              class="w-52 max-w-full"
             />
             <USelect
               v-if="view === 'peta'"
               v-model="measure"
               :items="measureItems"
               size="sm"
-              class="w-52"
+              class="w-52 max-w-full"
               :aria-label="k.measureLabel"
+              :ui="{ content: 'rounded-none border border-default bg-default ring-0 shadow-none' }"
             />
           </div>
         </div>
 
-        <div class="lg:min-h-[48rem]">
+        <div class="min-w-0">
           <SeasonCalendar
             v-if="view === 'kalender'"
             :bands="bands"
@@ -189,7 +192,10 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
 
           <div
             v-else
-            class="overflow-x-auto"
+            class="overflow-x-auto bg-default"
+            role="region"
+            :aria-label="k.tableTitle"
+            tabindex="0"
           >
             <table class="w-full text-left sm:min-w-[34rem]">
               <caption class="sr-only">
@@ -200,11 +206,11 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                   <th
                     scope="col"
                     :aria-sort="ariaSort('unit')"
-                    class="sticky left-0 z-10 bg-default py-2 pr-4 font-semibold"
+                    class="sticky left-0 z-10 bg-default py-2 pr-4 pl-2 font-semibold"
                   >
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
+                      class="inline-flex items-center gap-1 rounded-none hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
                       @click="sortBy('unit')"
                     >
                       {{ t.schedule.columns.unit }}
@@ -223,7 +229,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                   >
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
+                      class="inline-flex items-center gap-1 rounded-none hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
                       @click="sortBy(m)"
                     >
                       {{ k.measures[m] }}
@@ -249,11 +255,11 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                 >
                   <th
                     scope="row"
-                    class="sticky left-0 z-10 bg-default py-3 pr-4 font-semibold"
+                    class="sticky left-0 z-10 bg-default py-3 pr-4 pl-2 font-semibold"
                   >
                     <NuxtLink
                       :to="`/desa/${encodeURIComponent(r.unit)}`"
-                      class="rounded-sm hover:text-(--ui-primary) focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
+                      class="rounded-none hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
                     >
                       {{ r.unit }}
                     </NuxtLink>
@@ -268,9 +274,9 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                     class="hidden px-2 py-3 sm:table-cell"
                     aria-hidden="true"
                   >
-                    <span class="relative block h-2 rounded-full bg-muted">
+                    <span class="relative block h-2 rounded-none bg-muted">
                       <span
-                        class="absolute inset-y-0 rounded-full bg-(--viz-3)"
+                        class="absolute inset-y-0 rounded-none bg-(--viz-3)"
                         :style="barOf(r)"
                       />
                     </span>
@@ -280,7 +286,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
             </table>
             <p
               v-if="!tableShown.length"
-              class="py-6 text-sm text-muted"
+              class="px-2 py-6 text-sm text-muted"
             >
               {{ COPY.bandingkan.empty }}
             </p>
@@ -291,17 +297,17 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
 
     <section
       v-if="onsets.length"
-      class="tile tile-parchment flex flex-col gap-10"
+      class="tile flex flex-col gap-8 bg-default"
     >
-      <header class="flex max-w-2xl flex-col gap-3">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <header class="flex max-w-[675px] flex-col gap-3">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ COPY.onset.title }}
         </h2>
         <p class="text-muted">
           {{ COPY.onset.body }}
         </p>
       </header>
-      <div class="flex flex-col gap-8">
+      <div class="tile-box flex w-full max-w-[1140px] flex-col gap-8">
         <ul class="flex flex-col gap-4 sm:gap-2">
           <li
             v-for="o in onsets"
@@ -310,12 +316,12 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
           >
             <span class="font-semibold">{{ o.unit }}</span>
             <span
-              class="relative h-3 rounded-full bg-default"
+              class="relative h-3 rounded-none bg-muted"
               aria-hidden="true"
             >
               <span class="absolute inset-y-0 left-1/2 w-px bg-(--ui-border-accented)" />
               <span
-                class="absolute inset-y-0 rounded-full"
+                class="absolute inset-y-0 rounded-none"
                 :class="o.shift > 0 ? 'bg-(--viz-2)' : 'bg-(--viz-3)'"
                 :style="barStyle(o.shift)"
               />
@@ -348,17 +354,18 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
     <section
       v-if="lastMonth"
       data-figure="hujan-bulanan"
-      class="tile flex flex-col gap-10"
+      class="tile flex flex-col gap-8"
+      :class="onsets.length ? 'tile-parchment' : 'bg-default'"
     >
-      <header class="flex max-w-2xl flex-col gap-3">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <header class="flex max-w-[675px] flex-col gap-3">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ t.rain.title }}
         </h2>
         <p class="text-muted">
           {{ t.rain.body(monthLabel(lastMonth), mm(lastMonth.mm), mm(rainBaseline(lastMonth))) }}
         </p>
       </header>
-      <div class="flex flex-col gap-8">
+      <div class="tile-box flex w-full max-w-[1140px] flex-col gap-8">
         <p class="font-semibold">
           {{ rainPlain(lastMonth) }}
         </p>
@@ -372,7 +379,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
           {{ k.notesLink.text }}
           <NuxtLink
             to="/tentang#catatan"
-            class="font-semibold text-(--ui-primary) underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+            class="font-semibold underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
           >
             {{ k.notesLink.link }}
           </NuxtLink>

@@ -167,7 +167,7 @@ const legend = Object.entries(STAGES).filter(([k]) => k !== 'unknown')
 </script>
 
 <template>
-  <div class="relative h-full min-h-80 w-full overflow-hidden rounded-md ring ring-default">
+  <div class="relative h-full min-h-80 w-full overflow-hidden rounded-none">
     <p
       v-if="failed"
       class="flex h-full min-h-80 items-center justify-center bg-muted p-6 text-center text-sm text-muted"
@@ -177,13 +177,13 @@ const legend = Object.entries(STAGES).filter(([k]) => k !== 'unknown')
     <div
       v-show="!failed"
       ref="container"
-      class="h-full w-full"
+      class="h-full w-full [&_.maplibregl-ctrl-group]:rounded-none! [&_.maplibregl-ctrl-group]:border [&_.maplibregl-ctrl-group]:border-default [&_.maplibregl-ctrl-group]:shadow-none! [&_.maplibregl-ctrl-group_button]:rounded-none!"
       role="region"
       :aria-label="COPY.landing.mapLabel"
     />
     <ul
       v-show="!failed"
-      class="absolute bottom-2 left-2 flex flex-col gap-1 rounded-lg bg-muted px-2 py-1.5 text-xs shadow-(--shadow-elev)"
+      class="absolute bottom-2 left-2 flex flex-col gap-1 rounded-none border border-default bg-default px-2 py-1.5 text-xs"
     >
       <li
         v-for="[key, s] in legend"

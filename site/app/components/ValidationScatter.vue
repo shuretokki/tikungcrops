@@ -66,11 +66,12 @@ const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>
-        <div class="h-80 max-w-xl rounded-md bg-muted" />
+        <div class="h-80 max-w-xl rounded-none border border-default bg-default" />
       </template>
     </ClientOnly>
-    <p class="text-xs text-muted">
-      {{ t.equalNote }}
-    </p>
+    <figcaption class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
+      <span class="flex items-center gap-1.5"><span class="size-2.5 shrink-0 rounded-full bg-(--viz-1)" />{{ t.y }}</span>
+      <span class="flex items-center gap-1.5"><span class="w-4 shrink-0 border-t-2 border-dashed border-(color:--viz-outline)" />{{ t.equalNote }}</span>
+    </figcaption>
   </figure>
 </template>

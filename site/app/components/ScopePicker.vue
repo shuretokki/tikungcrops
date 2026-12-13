@@ -12,7 +12,7 @@ const { crop } = useScope()
       <div class="flex flex-col gap-1">
         <p
           id="scope-crop"
-          class="text-xl font-semibold"
+          class="text-card font-semibold"
         >
           {{ t.title }}
         </p>
@@ -25,6 +25,7 @@ const { crop } = useScope()
           :label="COPY.site.search"
           to="#desa"
           icon="i-lucide-search"
+          color="neutral"
           variant="outline"
           size="lg"
         />
@@ -39,7 +40,7 @@ const { crop } = useScope()
     <div
       role="radiogroup"
       aria-labelledby="scope-crop"
-      class="grid grid-cols-2 gap-3 sm:grid-cols-5"
+      class="grid grid-cols-2 gap-6 md:grid-cols-5"
     >
       <button
         v-for="o in t.crops"
@@ -48,8 +49,7 @@ const { crop } = useScope()
         role="radio"
         :aria-checked="crop === o.value"
         :disabled="!o.ready"
-        class="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[18px] p-4 text-left text-white outline-offset-2 transition focus-visible:outline-2 focus-visible:outline-(--ui-primary) disabled:cursor-not-allowed"
-        :class="crop === o.value ? 'ring-4 ring-(--ui-primary)' : ''"
+        class="group relative isolate flex aspect-[4/5] min-w-0 flex-col justify-end overflow-hidden rounded-none border border-default p-4 text-left text-white outline-offset-2 enabled:hover:border-(--focus-ring) focus-visible:outline-2 focus-visible:outline-(--focus-ring) disabled:cursor-not-allowed"
         @click="crop = o.value"
       >
         <NuxtImg
@@ -60,7 +60,7 @@ const { crop } = useScope()
           width="320"
           height="400"
           loading="lazy"
-          class="absolute inset-0 -z-20 size-full object-cover transition duration-300 group-enabled:group-hover:scale-105"
+          class="absolute inset-0 -z-20 size-full object-cover"
           :class="o.ready ? '' : 'grayscale'"
         />
         <span
@@ -72,7 +72,7 @@ const { crop } = useScope()
           name="i-lucide-circle-check"
           class="absolute top-3 right-3 size-6 text-white"
         />
-        <span class="text-lg font-semibold">{{ o.label }}</span>
+        <span class="text-card font-semibold wrap-break-word group-enabled:group-hover:underline">{{ o.label }}</span>
         <span class="min-h-5 text-xs text-white/80">{{ o.ready ? '' : t.soon }}</span>
       </button>
     </div>

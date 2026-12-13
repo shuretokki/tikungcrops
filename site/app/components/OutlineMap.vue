@@ -31,7 +31,7 @@ function share(unit: string) {
 
 const fill = (unit: string) => {
   const s = share(unit)
-  return s === null ? 'var(--ui-bg-accented)' : `color-mix(in srgb, var(--ui-primary) ${s}%, var(--ui-bg))`
+  return s === null ? 'var(--ui-bg-accented)' : `color-mix(in srgb, var(--viz-1) ${s}%, var(--ui-bg))`
 }
 
 const hovered = ref<string | null>(null)
@@ -41,8 +41,8 @@ const readout = computed(() => {
 })
 const ordered = computed(() => [...(props.outlines?.paths ?? [])].sort((a, b) => Number(a.unit === props.highlight) - Number(b.unit === props.highlight)))
 const ramp = computed(() => {
-  const low = `color-mix(in srgb, var(--ui-primary) ${MIN_SHARE}%, var(--ui-bg))`
-  const high = 'var(--ui-primary)'
+  const low = `color-mix(in srgb, var(--viz-1) ${MIN_SHARE}%, var(--ui-bg))`
+  const high = 'var(--viz-1)'
   return `linear-gradient(to right, ${props.invert ? `${high}, ${low}` : `${low}, ${high}`})`
 })
 </script>
@@ -73,7 +73,7 @@ const ramp = computed(() => {
         role="graphics-symbol"
         tabindex="0"
         :aria-label="values[p.unit] === undefined ? p.unit : `${p.unit}: ${format(values[p.unit]!)}`"
-        class="outline-none transition-opacity focus-visible:stroke-(--ui-primary)"
+        class="outline-none focus-visible:stroke-(color:--focus-ring) focus-visible:stroke-2"
         :class="hovered && hovered !== p.unit ? 'opacity-60' : ''"
         @mouseenter="hovered = p.unit"
         @mouseleave="hovered = null"
@@ -83,11 +83,11 @@ const ramp = computed(() => {
     </svg>
     <div
       v-else
-      class="aspect-[4/3] rounded-lg bg-muted"
+      class="aspect-[4/3] rounded-none border border-default bg-default"
     />
     <div class="flex flex-col gap-1">
       <span
-        class="h-2 w-full rounded-full"
+        class="h-2 w-full rounded-none"
         :style="{ background: ramp }"
         aria-hidden="true"
       />

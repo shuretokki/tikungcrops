@@ -17,10 +17,7 @@ const SWATCH: Record<Stage, Record<string, string>> = {
   planted: { background: 'var(--viz-3)' },
   peaked: { background: 'var(--viz-2)' },
   fallow: { background: 'var(--viz-neutral)' },
-  unknown: {
-    background: 'repeating-linear-gradient(45deg, var(--viz-neutral) 0 2px, transparent 2px 6px)',
-    boxShadow: 'inset 0 0 0 1px var(--viz-neutral)'
-  }
+  unknown: { background: 'repeating-linear-gradient(45deg, var(--viz-neutral) 0 2px, transparent 2px 6px)' }
 }
 
 const sum = computed(() => ORDER.reduce((s, k) => s + props.totals[k], 0))
@@ -82,11 +79,11 @@ const accessors = computed(() => ORDER.map(k => () => props.totals[k]))
             :color="colors"
             orientation="horizontal"
             :bar-padding="0"
-            :rounded-corners="3"
+            :rounded-corners="0"
           />
         </VisXYContainer>
         <template #fallback>
-          <div class="h-10 rounded-sm bg-muted" />
+          <div class="h-10 rounded-none border border-default bg-default" />
         </template>
       </ClientOnly>
     </div>
@@ -98,13 +95,15 @@ const accessors = computed(() => ORDER.map(k => () => props.totals[k]))
         <UTooltip
           :text="COPY.stageHelp[p.key]"
           :content="{ side: 'top' }"
+          :ui="{ content: 'rounded-none border border-default bg-default ring-0 shadow-none' }"
         >
           <button
             type="button"
-            class="flex cursor-help items-start gap-2 rounded-md text-left focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
+            class="flex cursor-help items-start gap-2 rounded-none text-left focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
           >
             <span
-              class="mt-1 size-3 shrink-0 rounded-sm"
+              class="mt-1 size-3 shrink-0"
+              :class="{ 'border border-(color:--viz-neutral)': p.key === 'unknown' }"
               :style="SWATCH[p.key]"
             />
             <span class="flex flex-col">

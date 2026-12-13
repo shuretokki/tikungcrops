@@ -97,7 +97,6 @@ const heading = computed(() => {
   return metric.value === 'intensitas' ? t.metrics.intensitas.title(intensity.value.year) : (m.title as string)
 })
 
-// A short line under the title, and the long explanation behind an info button, so the header keeps one height.
 const sub = computed(() => {
   if (view.value === 'tabel') return { short: t.tableBody, detail: t.tableDetail }
   const m = t.metrics[metric.value]
@@ -115,23 +114,25 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
 
 <template>
   <div>
-    <section class="tile flex flex-col gap-8">
-      <header class="flex max-w-3xl flex-col gap-4">
-        <ScopeChip />
-        <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
+    <section class="tile tile-slim bg-default">
+      <header class="flex max-w-[675px] flex-col gap-4">
+        <h1 class="font-normal">
           {{ t.title }}
         </h1>
-        <p class="text-lg text-muted">
+        <p class="text-muted">
           {{ t.description }}
         </p>
+        <ScopeChip />
       </header>
+    </section>
 
-      <div class="flex flex-col gap-5">
-        <header class="flex max-w-3xl flex-col gap-1">
-          <h2 class="text-2xl/[1.2] font-bold text-balance">
+    <section class="tile tile-parchment">
+      <div class="flex flex-col gap-8">
+        <header class="flex max-w-[675px] flex-col gap-2">
+          <h2 class="text-[2rem]/[1.5] font-normal">
             {{ view === 'tabel' ? t.tableTitle : heading }}
           </h2>
-          <p class="flex h-8 items-center gap-1 text-sm text-muted">
+          <p class="text-sm text-muted">
             {{ sub.short }}
             <InfoTip
               v-if="sub.detail"
@@ -147,9 +148,10 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
             :content="false"
             size="sm"
             variant="link"
-            class="-mb-px w-auto"
+            class="-mb-px w-auto min-w-0"
+            :ui="{ list: 'flex-wrap', trigger: 'rounded-none data-[state=active]:underline underline-offset-4' }"
           />
-          <div class="mb-2 flex flex-wrap gap-2">
+          <div class="mb-2 flex min-w-0 flex-wrap gap-2">
             <UInput
               v-if="view === 'tabel'"
               v-model="query"
@@ -160,20 +162,21 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
               size="sm"
               :placeholder="t.search"
               :aria-label="t.search"
-              class="w-52"
+              class="w-52 max-w-full"
             />
             <USelect
               v-if="view === 'peta'"
               v-model="metric"
               :items="metricItems"
               size="sm"
-              class="w-52"
+              class="w-52 max-w-full"
               :aria-label="t.metricLabel"
+              :ui="{ content: 'rounded-none border border-default bg-default ring-0 shadow-none' }"
             />
           </div>
         </div>
 
-        <div class="lg:min-h-[52rem]">
+        <div class="min-w-0">
           <OutlineMap
             v-if="view === 'peta'"
             :outlines="outlines"
@@ -188,7 +191,10 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
 
           <div
             v-else
-            class="overflow-x-auto"
+            class="overflow-x-auto bg-default"
+            role="region"
+            :aria-label="t.tableTitle"
+            tabindex="0"
           >
             <table class="w-full text-left sm:min-w-[34rem]">
               <caption class="sr-only">
@@ -199,11 +205,11 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
                   <th
                     scope="col"
                     :aria-sort="ariaSort('unit')"
-                    class="sticky left-0 z-10 bg-default py-2 pr-2 font-semibold sm:pr-4"
+                    class="sticky left-0 z-10 bg-default py-2 pr-2 pl-2 font-semibold sm:pr-4"
                   >
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
+                      class="inline-flex items-center gap-1 rounded-none hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
                       @click="sortBy('unit')"
                     >
                       {{ t.tableUnit }}
@@ -222,7 +228,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
                   >
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-sm focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
+                      class="inline-flex items-center gap-1 rounded-none hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
                       @click="sortBy(m)"
                     >
                       {{ t.metrics[m].label }}
@@ -242,11 +248,11 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
                 >
                   <th
                     scope="row"
-                    class="sticky left-0 z-10 bg-default py-3 pr-2 font-semibold sm:pr-4"
+                    class="sticky left-0 z-10 bg-default py-3 pr-2 pl-2 font-semibold sm:pr-4"
                   >
                     <NuxtLink
                       :to="`/desa/${encodeURIComponent(r.unit)}`"
-                      class="rounded-sm hover:text-(--ui-primary) focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
+                      class="rounded-none hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
                     >
                       {{ r.unit }}
                     </NuxtLink>
@@ -259,7 +265,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
                     <template v-if="r[m] !== undefined">
                       {{ t.metrics[m].value(r[m]) }}
                       <span
-                        class="mt-1 ml-auto block h-1 rounded-full bg-(--ui-primary)/60"
+                        class="mt-1 ml-auto block h-1 rounded-none bg-(--viz-1)"
                         :style="{ width: `${Math.max(3, (r[m] / maxOf[m]) * 100)}%`, maxWidth: '6rem' }"
                         aria-hidden="true"
                       />
@@ -273,7 +279,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
             </table>
             <p
               v-if="!tableShown.length"
-              class="py-6 text-sm text-muted"
+              class="px-2 py-6 text-sm text-muted"
             >
               {{ t.empty }}
             </p>
@@ -284,29 +290,29 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
 
     <section
       v-if="trend.items.length"
-      class="tile tile-parchment flex flex-col gap-8"
+      class="tile flex flex-col gap-8 bg-default"
     >
-      <header class="flex max-w-2xl flex-col gap-3">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <header class="flex max-w-[675px] flex-col gap-3">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ t.trend.title }}
         </h2>
         <p class="text-muted">
           {{ t.trend.body(trend.from!, trend.to!) }}
         </p>
       </header>
-      <ul class="flex flex-col divide-y divide-default border-y border-default">
+      <ul class="flex w-full max-w-[1140px] flex-col divide-y divide-default border-y border-default">
         <li
           v-for="r in trend.items"
           :key="r.unit"
         >
           <NuxtLink
             :to="`/desa/${encodeURIComponent(r.unit)}`"
-            class="grid grid-cols-[7rem_1fr] items-center gap-x-4 gap-y-1 px-2 py-3 hover:bg-default focus-visible:outline-2 focus-visible:outline-(--ui-primary) sm:grid-cols-[9rem_12rem_1fr]"
+            class="grid grid-cols-[minmax(0,7rem)_minmax(0,1fr)] items-center gap-x-4 gap-y-1 px-2 py-3 text-default hover:bg-muted hover:underline focus-visible:outline-2 focus-visible:outline-(--focus-ring) sm:grid-cols-[9rem_12rem_1fr]"
           >
             <span class="font-semibold">{{ r.unit }}</span>
             <svg
               :viewBox="`0 0 ${TREND_W} ${TREND_H}`"
-              class="h-10 w-full max-w-[12rem] text-(--ui-primary)"
+              class="h-10 w-full max-w-[12rem] text-(--viz-1)"
               role="img"
               :aria-label="t.trend.label(r.unit, freq(r.last), r.delta)"
             >

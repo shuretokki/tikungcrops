@@ -45,8 +45,8 @@ const latest = computed(() => props.months.at(-1))
         </template>
       </p>
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-        <span class="flex items-center gap-1.5"><span class="size-3 rounded-sm bg-(--viz-1)" />{{ t.actual }}</span>
-        <span class="flex items-center gap-1.5"><span class="size-3 rounded-sm bg-(--viz-neutral) opacity-40" />{{ t.band }}</span>
+        <span class="flex items-center gap-1.5"><span class="size-3 shrink-0 bg-(--viz-1)" />{{ t.actual }}</span>
+        <span class="flex items-center gap-1.5"><span class="size-3 shrink-0 bg-(--viz-neutral) opacity-40" />{{ t.band }}</span>
         <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-(--viz-outline)" />{{ t.normal }}</span>
       </div>
     </div>
@@ -69,7 +69,7 @@ const latest = computed(() => props.months.at(-1))
           :x="(_: RainMonth, i: number) => i"
           :y="(m: RainMonth) => m.mm"
           color="var(--viz-1)"
-          :rounded-corners="2"
+          :rounded-corners="0"
         />
         <VisLine
           :x="(_: RainMonth, i: number) => i"
@@ -90,7 +90,7 @@ const latest = computed(() => props.months.at(-1))
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>
-        <div class="h-48 rounded-md bg-muted" />
+        <div class="h-48 rounded-none border border-default bg-default" />
       </template>
     </ClientOnly>
   </figure>

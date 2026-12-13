@@ -122,62 +122,49 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
 
 <template>
   <div>
-    <section class="tile relative isolate grid items-center gap-10 overflow-hidden text-white lg:grid-cols-[1fr_1fr]">
-      <NuxtImg
-        v-if="photo"
-        :src="photo.file"
-        format="webp"
-        :width="960"
-        :height="Math.round(960 * photo.height / photo.width)"
-        alt=""
-        fetchpriority="high"
-        class="absolute inset-0 -z-20 size-full scale-110 object-cover blur-2xl"
-      />
-      <div
-        class="absolute inset-0 -z-10 bg-black/60"
-        aria-hidden="true"
-      />
-      <div class="flex flex-col items-start gap-5">
-        <UButton
-          :label="t.back"
-          to="/#desa"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="subtle"
-        />
-        <ScopeChip light />
-        <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
+    <section class="tile tile-slim grid items-start gap-6 bg-default lg:grid-cols-2">
+      <div class="flex max-w-[675px] min-w-0 flex-col items-start gap-4">
+        <h1 class="font-normal">
           {{ t.title(unit) }}
         </h1>
-        <p class="max-w-xl text-lg text-white/85">
+        <p class="text-muted">
           {{ info ? t.description(unit) : t.notFound }}
         </p>
+        <ScopeChip />
         <p
           v-if="summary"
-          class="max-w-xl text-xl/[1.35] font-semibold"
+          class="text-feature font-semibold"
         >
           {{ summary }}
         </p>
         <p
           v-if="timing"
-          class="max-w-xl text-lg text-white/90"
+          class="text-muted"
         >
           {{ timing }}
         </p>
         <p
           v-if="lastRain && adviceOn"
-          class="max-w-xl text-lg text-white/90"
+          class="text-muted"
         >
           {{ rainAdvice(lastRain) }}
         </p>
         <div class="flex flex-wrap gap-3">
+          <UButton
+            :label="t.back"
+            to="/#desa"
+            icon="i-lucide-arrow-left"
+            color="neutral"
+            variant="outline"
+            class="min-h-9"
+          />
           <ClientOnly>
             <UButton
               :label="isMine ? t.isMine : t.mine"
               :icon="isMine ? 'i-lucide-map-pin-check' : 'i-lucide-map-pin-plus'"
               :color="isMine ? 'primary' : 'neutral'"
               :variant="isMine ? 'solid' : 'outline'"
-              :class="isMine ? '' : 'text-white ring-white/70 hover:bg-white/10'"
+              class="min-h-9"
               :aria-pressed="isMine"
               @click="toggleMine"
             />
@@ -186,81 +173,95 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
             :label="t.share"
             icon="i-lucide-share-2"
             color="neutral"
-            variant="subtle"
+            variant="outline"
+            class="min-h-9"
             @click="share"
           />
         </div>
-        <p class="max-w-xl text-sm text-white/70">
+        <p class="text-sm text-muted">
           {{ t.mineHelp }}
         </p>
-        <p class="max-w-xl text-sm text-white/70">
+        <p class="text-sm text-muted">
           {{ COPY.site.advice }}
         </p>
       </div>
-      <svg
+      <div
         v-if="photo"
-        :viewBox="`0 0 ${photo.width} ${photo.height}`"
-        class="h-auto max-h-[58svh] w-full"
-        role="img"
-        :aria-label="t.photo.alt(unit)"
+        class="relative overflow-hidden rounded-none border border-default bg-muted"
       >
-        <path
-          :d="photo.outline"
-          fill="white"
-          fill-opacity="0.22"
-          stroke="white"
-          stroke-width="5"
-          stroke-linejoin="round"
+        <NuxtImg
+          :src="photo.file"
+          format="webp"
+          :width="960"
+          :height="Math.round(960 * photo.height / photo.width)"
+          alt=""
+          fetchpriority="high"
+          class="block h-auto w-full"
         />
-      </svg>
+        <svg
+          :viewBox="`0 0 ${photo.width} ${photo.height}`"
+          class="absolute inset-0 size-full"
+          role="img"
+          :aria-label="t.photo.alt(unit)"
+        >
+          <path
+            :d="photo.outline"
+            fill="white"
+            fill-opacity="0.22"
+            stroke="white"
+            stroke-width="5"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
     </section>
 
     <template v-if="info">
-      <section class="tile tile-parchment flex flex-col gap-10">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <section class="tile tile-parchment flex flex-col gap-8">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ t.groups.conditions }}
         </h2>
         <div class="grid gap-6 lg:grid-cols-2">
-          <div class="tile-box flex flex-col gap-6">
-            <h3 class="text-xl font-semibold">
+          <div class="tile-box flex min-w-0 flex-col gap-6">
+            <h3 class="text-card font-semibold">
               {{ t.now.title }}
               <span class="block text-sm font-normal text-muted">{{ t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}</span>
             </h3>
             <StageBar :totals="stages" />
           </div>
-          <div class="tile-box flex flex-col gap-6">
-            <h3 class="text-xl font-semibold">
+          <div class="tile-box flex min-w-0 flex-col gap-6">
+            <h3 class="text-card font-semibold">
               {{ t.schedule.title }}
             </h3>
             <p class="text-muted">
               {{ mt1 ? t.schedule.body : t.schedule.none }}
             </p>
             <template v-if="mt1">
-              <dl class="grid gap-3 sm:grid-cols-3">
-                <div class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4">
+              <dl class="grid gap-6 sm:grid-cols-3">
+                <div class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4">
                   <dt class="text-sm text-muted">
                     {{ t.schedule.plant }}
                   </dt>
-                  <dd class="text-xl font-semibold">
+                  <dd class="text-card font-semibold tabular-nums">
                     {{ day(mt1.plant) }}
                   </dd>
                 </div>
-                <div class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4">
+                <div class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4">
                   <dt class="text-sm text-muted">
                     {{ t.schedule.harvest }}
                   </dt>
-                  <dd class="text-xl font-semibold">
+                  <dd class="text-card font-semibold tabular-nums">
                     {{ day(mt1.harvest) }}
                   </dd>
                 </div>
                 <div
                   v-if="onset"
-                  class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4"
+                  class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4"
                 >
                   <dt class="text-sm text-muted">
                     {{ COPY.onset.card }}
                   </dt>
-                  <dd class="flex items-center gap-1 text-xl font-semibold whitespace-nowrap">
+                  <dd class="flex flex-wrap items-center gap-x-1 text-card font-semibold tabular-nums">
                     {{ COPY.onset.short(onset.shift) }}
                     <InfoTip :text="COPY.onset.cardDetail(onset.year, onset.shift, day(onset.plant), day(onset.mean))" />
                   </dd>
@@ -275,17 +276,17 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         </div>
       </section>
 
-      <section class="tile flex flex-col gap-10">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <section class="tile flex flex-col gap-8 bg-default">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ t.groups.history }}
         </h2>
-        <div class="grid gap-10 lg:grid-cols-[3fr_2fr]">
+        <div class="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
           <div
             v-if="history.length"
-            class="flex flex-col gap-6"
+            class="tile-box flex min-w-0 flex-col gap-6"
           >
             <div class="flex flex-col gap-2">
-              <h3 class="text-xl font-semibold">
+              <h3 class="text-card font-semibold">
                 {{ COPY.history.title }}
               </h3>
               <p class="text-muted">
@@ -305,8 +306,8 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               :rows="history.map(h => [COPY.history.label(h.year), day(h.plant), day(h.harvest), formatHa(h.ha)])"
             />
           </div>
-          <div class="flex flex-col gap-6">
-            <h3 class="text-xl font-semibold">
+          <div class="tile-box flex min-w-0 flex-col gap-6">
+            <h3 class="text-card font-semibold">
               {{ t.harvest.title }}
             </h3>
             <p
@@ -322,11 +323,11 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               <li
                 v-for="w in weeks"
                 :key="w.week"
-                class="grid grid-cols-[1fr_12rem] items-center gap-3"
+                class="grid grid-cols-[minmax(0,1fr)_minmax(0,12rem)] items-center gap-3"
               >
-                <span class="h-3 rounded-sm bg-muted">
+                <span class="h-3 rounded-none bg-muted">
                   <span
-                    class="block h-full rounded-sm bg-(--viz-2)"
+                    class="block h-full rounded-none bg-(--viz-2)"
                     :style="{ width: `${(w.expected_ha / weekMax) * 100}%` }"
                   />
                 </span>
@@ -335,11 +336,11 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
             </ul>
             <p
               v-else
-              class="flex items-center gap-3 rounded-md bg-muted p-4 text-sm"
+              class="flex items-center gap-3 rounded-none border border-default bg-muted p-4 text-sm"
             >
               <UIcon
                 name="i-lucide-calendar-clock"
-                class="size-5 shrink-0 text-(--ui-primary)"
+                class="size-5 shrink-0 text-muted"
               />
               {{ t.harvest.empty(mt1 ? day(mt1.harvest) : null) }}
             </p>
@@ -347,33 +348,33 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         </div>
       </section>
 
-      <section class="tile tile-parchment flex flex-col gap-10">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <section class="tile tile-parchment flex flex-col gap-8">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ t.groups.context }}
         </h2>
         <div class="grid gap-6 lg:grid-cols-2">
           <div
             v-if="places.length"
-            class="tile-box flex flex-col gap-6"
+            class="tile-box flex min-w-0 flex-col gap-6"
           >
             <div class="flex flex-col gap-2">
-              <h3 class="text-xl font-semibold">
+              <h3 class="text-card font-semibold">
                 {{ t.compare.title }}
               </h3>
               <p class="text-muted">
                 {{ t.compare.body }}
               </p>
             </div>
-            <dl class="grid gap-3">
+            <dl class="grid gap-6">
               <div
                 v-for="p in places"
                 :key="p.key"
-                class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4"
+                class="flex min-h-22 flex-col-reverse justify-end gap-1 rounded-none border border-default bg-default p-4"
               >
                 <dt class="text-sm text-muted">
                   {{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}
                 </dt>
-                <dd class="text-3xl/[1.15] font-semibold tabular-nums">
+                <dd class="text-card font-semibold tabular-nums">
                   {{ t.compare.place(p.place, p.total) }}
                 </dd>
               </div>
@@ -382,15 +383,16 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               :label="t.compare.link"
               to="/perbandingan"
               trailing-icon="i-lucide-arrow-right"
+              color="neutral"
               variant="outline"
-              class="self-start"
+              class="min-h-9 self-start"
             />
           </div>
           <div
             v-if="rainMonths?.length"
-            class="tile-box flex flex-col gap-6"
+            class="tile-box flex min-w-0 flex-col gap-6"
           >
-            <h3 class="text-xl font-semibold">
+            <h3 class="text-card font-semibold">
               {{ COPY.landing.rain.title }}
             </h3>
             <p
@@ -415,11 +417,11 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         </div>
       </section>
 
-      <section class="tile flex flex-col gap-8">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
+      <section class="tile flex flex-col gap-8 bg-default">
+        <h2 class="text-[2rem]/[1.5] font-normal">
           {{ t.map.title }}
         </h2>
-        <div class="h-[62svh] overflow-hidden rounded-[18px]">
+        <div class="h-[62svh] min-h-80 overflow-hidden rounded-none border border-default">
           <ClientOnly>
             <AreaMap
               :outer="null"
@@ -430,7 +432,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               @select="(u: string) => navigateTo(`/desa/${encodeURIComponent(u)}`)"
             />
             <template #fallback>
-              <div class="flex h-full items-center justify-center rounded-md bg-muted text-sm text-muted">
+              <div class="flex h-full items-center justify-center bg-muted text-sm text-muted">
                 {{ COPY.landing.mapLoading }}
               </div>
             </template>
