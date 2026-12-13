@@ -51,18 +51,6 @@
   padding-inline: max(var(--frame-gutter), calc((100% - var(--frame-width)) / 2));
 }
 
-@media (min-width: 640px) {
-  :root {
-    --frame-gutter: 15px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .tile {
-    padding-block: 6rem;
-  }
-}
-
 .tile-slim {
   padding-block: 3rem;
 }
