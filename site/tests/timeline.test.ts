@@ -15,7 +15,7 @@ describe('seasonSegments', () => {
 
   it('wraps a phase that crosses the new year into two pieces', () => {
     const parts = seasonSegments({ start: 300, plant: 330, harvest: 60, end: 80 })
-    const grow = parts.filter(p => p.phase === 'grow')
+    const grow = parts.filter((p) => p.phase === 'grow')
     expect(grow).toEqual([
       { phase: 'grow', start: 330, length: 35 },
       { phase: 'grow', start: 0, length: 60 }
@@ -29,6 +29,6 @@ describe('seasonSegments', () => {
 
   it('moves a phase that starts after the new year back to the start of the year', () => {
     const parts = seasonSegments({ start: 350, plant: 10, harvest: 90, end: 120 })
-    expect(parts.find(p => p.phase === 'harvest')).toEqual({ phase: 'harvest', start: 90, length: 30 })
+    expect(parts.find((p) => p.phase === 'harvest')).toEqual({ phase: 'harvest', start: 90, length: 30 })
   })
 })

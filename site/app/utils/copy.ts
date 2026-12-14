@@ -201,8 +201,7 @@ export const COPY = {
   faq: {
     seoTitle: 'Tanya Jawab - tikungcrops',
     title: 'Tanya Jawab',
-    description:
-      'Jawaban singkat untuk pertanyaan yang sering muncul tentang tikungcrops.',
+    description: 'Jawaban singkat untuk pertanyaan yang sering muncul tentang tikungcrops.',
     items: [
       {
         q: 'Apa itu tikungcrops?',
@@ -248,9 +247,7 @@ export const COPY = {
       },
       {
         q: 'Mengapa sebagian sawah tidak diketahui?',
-        a: [
-          'Awan menutupi sawah sehingga satelit tidak dapat melihatnya. Sawah itu tidak dihitung dalam angka persen.'
-        ]
+        a: ['Awan menutupi sawah sehingga satelit tidak dapat melihatnya. Sawah itu tidak dihitung dalam angka persen.']
       },
       {
         q: 'Seberapa tepat jadwal tanam dan panen?',
@@ -319,15 +316,10 @@ export const COPY = {
     title: 'Mulai Tanam Dibanding Rata-rata 5 Musim',
     body: 'Mulai tanam musim tanam utama terakhir yang tercatat di setiap desa, dibandingkan dengan rata-rata musim-musim sebelumnya di desa itu.',
     value: (d: number) =>
-      d === 0
-        ? 'Sama dengan rata-rata'
-        : d > 0
-          ? `${d} hari lebih lambat`
-          : `${-d} hari lebih awal`,
+      d === 0 ? 'Sama dengan rata-rata' : d > 0 ? `${d} hari lebih lambat` : `${-d} hari lebih awal`,
     card: 'Mulai Tanam',
     seasonOf: (year: number) => `musim ${year}`,
-    short: (d: number) =>
-      d >= 7 ? 'Lebih Lambat' : d <= -7 ? 'Lebih Awal' : 'Sama Saja',
+    short: (d: number) => (d >= 7 ? 'Lebih Lambat' : d <= -7 ? 'Lebih Awal' : 'Sama Saja'),
     cardDetail: (year: number, shift: number, plant: string, mean: string) =>
       `Dibandingkan musim-musim sebelumnya di desa ini, bukan dengan desa lain. Tahun ${year}: ${shift === 0 ? 'sama dengan rata-rata' : shift > 0 ? `${shift} hari lebih lambat dari rata-rata` : `${-shift} hari lebih awal dari rata-rata`}. Mulai tanam ${plant}, rata-rata sebelumnya ${mean}.`,
     late: 'Lebih Lambat',
@@ -344,8 +336,7 @@ export const COPY = {
 
   stageHelp: {
     planted: 'Padi sudah ditanam dan sedang tumbuh.',
-    peaked:
-      'Tanaman berada pada hijau terbanyak. Panen biasanya tinggal beberapa minggu lagi.',
+    peaked: 'Tanaman berada pada hijau terbanyak. Panen biasanya tinggal beberapa minggu lagi.',
     fallow: 'Lahan setelah panen dan belum ditanami kembali.',
     unknown: 'Satelit tidak dapat membaca kondisi lahan.'
   },

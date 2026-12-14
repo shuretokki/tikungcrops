@@ -27,8 +27,7 @@ export const pageCopy = {
     tableToggle: 'Lihat Tabel',
     mapLoading: 'Memuat peta…',
     mapLabel: 'Peta petak sawah dan batas wilayah',
-    mapFailed:
-      'Peta tidak dapat ditampilkan pada perangkat ini. Seluruh angka tetap tersedia pada halaman ini.',
+    mapFailed: 'Peta tidak dapat ditampilkan pada perangkat ini. Seluruh angka tetap tersedia pada halaman ini.',
 
     snapshot: {
       eyebrow: 'Ringkasan',
@@ -36,31 +35,26 @@ export const pageCopy = {
       labels: {
         seasonOutside: 'mulai tanam berikutnya, rata-rata semua desa',
         seasonDuring: 'dari musim tanam utama',
-        fallow: (ha: string) =>
-          `sawah belum ditanami, dari ${ha} sawah yang diketahui`,
+        fallow: (ha: string) => `sawah belum ditanami, dari ${ha} sawah yang diketahui`,
         rainPct: 'dibanding rata-rata 5 tahun',
         rainMm: (base: string) => `rata-rata 5 tahun di kecamatan ${base} mm`
       },
       season: {
         outside: 'Saat ini di luar musim tanam utama',
-        during: (pct: string) =>
-          `Musim tanam 1 berada pada ${pct} dari masa biasanya`,
-        outsideBody: (month: string) =>
-          `Menurut pola sejak tahun 2017, mulai tanam berikutnya pada bulan ${month}.`,
+        during: (pct: string) => `Musim tanam 1 berada pada ${pct} dari masa biasanya`,
+        outsideBody: (month: string) => `Menurut pola sejak tahun 2017, mulai tanam berikutnya pada bulan ${month}.`,
         duringBody: (to: string) =>
           `Menurut pola sejak tahun 2017, panen terakhir selesai pada bulan ${to}. Ini posisi pada kalender, bukan pengamatan lapangan.`
       },
       fallow: {
         title: (pct: string) => `${pct} sawah belum ditanami`,
-        offSeason: (date: string) =>
-          `Pada ${date} belum musim tanam, jadi sawah belum ditanami.`,
+        offSeason: (date: string) => `Pada ${date} belum musim tanam, jadi sawah belum ditanami.`,
         body: (bera: string, readable: string, unknown: string) =>
           `Sebanyak ${bera} dari ${readable} sawah belum ditanami. Sawah seluas ${unknown} belum diketahui.`
       },
       rain: {
         title: (month: string, word: string) => `Curah hujan ${month} ${word}`,
-        body: (mm: string, base: string) =>
-          `Tercatat ${mm} mm, sedangkan rata-rata 5 tahun di kecamatan ${base} mm.`,
+        body: (mm: string, base: string) => `Tercatat ${mm} mm, sedangkan rata-rata 5 tahun di kecamatan ${base} mm.`,
         wetter: (p: string) => `${p} lebih basah dari rata-rata`,
         drier: (p: string) => `${p} lebih kering dari rata-rata`,
         above: 'di atas rata-rata',
@@ -71,10 +65,7 @@ export const pageCopy = {
     },
 
     now: {
-      title: (resting: boolean) =>
-        resting
-          ? 'Lahan Sawah Menunggu Musim Tanam'
-          : 'Musim Tanam Sedang Berlangsung',
+      title: (resting: boolean) => (resting ? 'Lahan Sawah Menunggu Musim Tanam' : 'Musim Tanam Sedang Berlangsung'),
       body: (resting: boolean, pct: string, date: string) =>
         resting
           ? `Per ${date}, sebanyak ${pct} lahan sawah belum ditanami. Penanaman umumnya dimulai kembali setelah hujan turun.`
@@ -85,20 +76,13 @@ export const pageCopy = {
     calendar: {
       short: 'Satu baris untuk satu musim tanam.',
       link: 'Buka Kalender Tanam',
-      title: (month: string) =>
-        `Musim Tanam Utama Umumnya Dimulai pada Bulan ${month}`,
+      title: (month: string) => `Musim Tanam Utama Umumnya Dimulai pada Bulan ${month}`,
       body: 'Setiap baris menunjukkan satu musim tanam, yang terbagi atas tahap tanam, tumbuh, dan panen. Baris paling bawah menandai tanggal hari ini.',
       today: 'Hari ini',
       plant: 'Mulai Tanam',
       harvest: 'Panen',
       phases: { sow: 'Tanam', grow: 'Tumbuh', harvest: 'Panen' },
-      readout: (
-        season: string,
-        from: string,
-        to: string,
-        plant: string,
-        harvest: string
-      ) =>
+      readout: (season: string, from: string, to: string, plant: string, harvest: string) =>
         `${season}: ${from} sampai ${to}. Mulai tanam ${plant}, panen ${harvest}.`,
       seasons: {
         MT1: 'Musim Tanam Utama',
@@ -124,15 +108,12 @@ export const pageCopy = {
       body: (month: string, mm: string, normal: string) =>
         `Curah hujan bulan ${month} tercatat ${mm} mm, sedangkan rata-rata bulan tersebut di kecamatan sekitar ${normal} mm.`,
       advice: {
-        dry: (m: string) =>
-          `Hujan ${m} kurang dari biasanya, jadi tunggu hujan turun sebelum mulai tanam.`,
+        dry: (m: string) => `Hujan ${m} kurang dari biasanya, jadi tunggu hujan turun sebelum mulai tanam.`,
         ok: (m: string) => `Hujan ${m} tidak kurang dari biasanya.`
       },
       plain: {
-        wetter: (m: string, p: string) =>
-          `Hujan ${m} lebih banyak dari biasanya (${p}).`,
-        drier: (m: string, p: string) =>
-          `Hujan ${m} lebih sedikit dari biasanya (${p}).`,
+        wetter: (m: string, p: string) => `Hujan ${m} lebih banyak dari biasanya (${p}).`,
+        drier: (m: string, p: string) => `Hujan ${m} lebih sedikit dari biasanya (${p}).`,
         veryDry: (m: string) => `Hujan ${m} hampir tidak ada.`,
         above: (m: string) => `Hujan ${m} di atas rata-rata.`,
         below: (m: string) => `Hujan ${m} di bawah rata-rata.`,
@@ -141,8 +122,7 @@ export const pageCopy = {
       actual: 'Curah hujan',
       normal: 'Rata-rata 5 tahun',
       band: 'Hujan paling sedikit dan paling banyak sejak 2017',
-      readout: (label: string, mm: string, normal: string) =>
-        `${label}: ${mm} mm, rata-rata ${normal} mm`,
+      readout: (label: string, mm: string, normal: string) => `${label}: ${mm} mm, rata-rata ${normal} mm`,
       columns: {
         month: 'Bulan',
         mm: 'Curah Hujan (mm)',
@@ -156,8 +136,7 @@ export const pageCopy = {
       title: 'Kemajuan Musim Tanam Utama',
       inSeason: (pct: string, from: string, to: string) =>
         `${pct} dari musim tanam utama telah berjalan, yaitu ${from} sampai ${to}.`,
-      outside: (from: string) =>
-        `Musim tanam 1 belum dimulai. Mulai tanam umumnya pada bulan ${from}.`,
+      outside: (from: string) => `Musim tanam 1 belum dimulai. Mulai tanam umumnya pada bulan ${from}.`,
       label: (pct: string) => `Kemajuan musim ${pct}`
     },
 
@@ -165,8 +144,7 @@ export const pageCopy = {
       title: 'Jadwal Tanam dan Panen Setiap Desa',
       body: 'Jadwal disusun dari pola musim tanam sejak tahun 2017. Desa yang berada paling atas umumnya memulai tanam lebih awal.',
       today: 'Hari ini',
-      readout: (unit: string, plant: string, harvest: string) =>
-        `${unit}: mulai tanam ${plant}, panen ${harvest}`,
+      readout: (unit: string, plant: string, harvest: string) => `${unit}: mulai tanam ${plant}, panen ${harvest}`,
       hint: 'Sentuh garis warna untuk melihat tanggal.',
       legend: 'Garis warna menunjukkan masa dari mulai tanam sampai panen.',
       columns: { unit: 'Desa', plant: 'Mulai Tanam', harvest: 'Panen' }
@@ -175,13 +153,11 @@ export const pageCopy = {
     harvest: {
       title: 'Perkiraan Panen 8 Minggu ke Depan',
       body: 'Desa dengan perkiraan panen paling awal berada di urutan teratas.',
-      row: (week: string, ha: string) =>
-        `Panen terbanyak minggu ${week}, total sekitar ${ha}`,
+      row: (week: string, ha: string) => `Panen terbanyak minggu ${week}, total sekitar ${ha}`,
       empty: (month: string) =>
         `Belum terdapat panen besar dalam 8 minggu ke depan. Panen musim berikutnya umumnya paling banyak pada bulan ${month}.`,
       emptyTitle: 'Belum ada panen besar dalam 8 minggu ke depan',
-      emptyBody: (month: string) =>
-        `Panen musim berikutnya umumnya paling banyak pada bulan ${month}.`
+      emptyBody: (month: string) => `Panen musim berikutnya umumnya paling banyak pada bulan ${month}.`
     },
 
     desa: {
@@ -205,8 +181,7 @@ export const pageCopy = {
           to: '/perbandingan',
           icon: 'i-lucide-chart-bar',
           title: 'Perbandingan Wilayah',
-          description:
-            'Perbandingan desa di Kecamatan Tikung, beserta ketepatan data.'
+          description: 'Perbandingan desa di Kecamatan Tikung, beserta ketepatan data.'
         }
       ]
     }
@@ -221,8 +196,7 @@ export const pageCopy = {
     },
     seoTitle: 'Jadwal Tanam dan Panen Desa - tikungcrops',
     title: 'Kalender Tanam',
-    description:
-      'Jadwal tanam dan panen setiap desa di Kecamatan Tikung, disertai mulai tanam dan curah hujan.',
+    description: 'Jadwal tanam dan panen setiap desa di Kecamatan Tikung, disertai mulai tanam dan curah hujan.',
     views: { kalender: 'Kalender', peta: 'Peta', tabel: 'Tabel' },
     measureLabel: 'Ukuran',
     measures: { plant: 'Mulai Tanam', harvest: 'Panen' },
@@ -262,8 +236,7 @@ export const pageCopy = {
         `Berapa kali tanam Desa ${unit}: ${last} kali setahun, ${delta > 0.05 ? 'naik' : delta < -0.05 ? 'turun' : 'tetap'}`
     },
     tableBody: 'Klik judul kolom untuk mengurutkan.',
-    tableDetail:
-      'Garis tipis di bawah angka menunjukkan besarnya dibanding desa lain.',
+    tableDetail: 'Garis tipis di bawah angka menunjukkan besarnya dibanding desa lain.',
     search: 'Cari desa…',
     metricLabel: 'Ukuran',
     metrics: {
@@ -276,8 +249,7 @@ export const pageCopy = {
       },
       intensitas: {
         label: 'Berapa Kali Tanam',
-        title: (year: number | null) =>
-          `Berapa Kali Sawah Ditanami Setahun, Tahun ${String(year ?? '-')}`,
+        title: (year: number | null) => `Berapa Kali Sawah Ditanami Setahun, Tahun ${String(year ?? '-')}`,
         short: 'Jumlah musim tanam per hektare dalam setahun.',
         body: 'Rata-rata jumlah musim tanam yang tercatat satelit pada satu hektare sawah dalam setahun. Angka 2 berarti sawah ditanami dua kali. Semua tanaman dihitung, tidak hanya padi.',
         value: (v: number) =>
@@ -305,22 +277,16 @@ export const pageCopy = {
         `Luas padi dari satelit dibandingkan dengan luas panen BPS di ${units} desa pada tahun ${years}.`,
       detail:
         'Luas seluruh tanaman dari satelit lebih besar karena peta lahan pertanian juga memuat jagung dan tegalan. Kemiripan urutan bernilai 0 sampai 1, dan semakin mendekati 1 semakin mirip urutan desa dari satelit dengan urutan dari BPS.',
-      statRatio: (year: number) =>
-        `Luas padi dari satelit dibanding data BPS, tahun ${year}`,
+      statRatio: (year: number) => `Luas padi dari satelit dibanding data BPS, tahun ${year}`,
       statR: 'Kemiripan urutan desa dengan BPS (0 sampai 1)',
       scatterNote: (year: number) =>
         `Titik pada grafik menunjukkan luas padi tahun ${year}. Data tahun tersebut tidak dipakai saat cara mengenali padi disusun.`,
       x: 'Luas panen padi BPS (ha)',
       y: 'Luas padi dari satelit (ha)',
-      equalNote:
-        'Garis putus-putus menunjukkan luas satelit sama dengan luas BPS.',
-      readout: (unit: string, ref: string, sat: string) =>
-        `${unit}: BPS ${ref}, satelit ${sat}`,
+      equalNote: 'Garis putus-putus menunjukkan luas satelit sama dengan luas BPS.',
+      readout: (unit: string, ref: string, sat: string) => `${unit}: BPS ${ref}, satelit ${sat}`,
       hint: 'Sentuh titik untuk melihat nama desa.',
-      cropNames: { rice: 'Padi', all_crops: 'Seluruh Tanaman' } as Record<
-        string,
-        string
-      >,
+      cropNames: { rice: 'Padi', all_crops: 'Seluruh Tanaman' } as Record<string, string>,
       summaryColumns: {
         year: 'Tahun',
         crop: 'Tanaman',
@@ -334,11 +300,9 @@ export const pageCopy = {
   desa: {
     seoTitle: (unit: string) => `Desa ${unit} - tikungcrops`,
     title: (unit: string) => `Desa ${unit}`,
-    description: (unit: string) =>
-      `Kondisi sawah padi, jadwal tanam, dan perkiraan panen Desa ${unit}.`,
+    description: (unit: string) => `Kondisi sawah padi, jadwal tanam, dan perkiraan panen Desa ${unit}.`,
     summary: {
-      usual: (plant: string, harvest: string) =>
-        `Biasanya mulai tanam sekitar ${plant} dan panen sekitar ${harvest}.`,
+      usual: (plant: string, harvest: string) => `Biasanya mulai tanam sekitar ${plant} dan panen sekitar ${harvest}.`,
       onset: (d: number, year: number) =>
         d >= 7
           ? `Pada musim tanam terakhir yang tercatat (${year}), mulai tanamnya ${d} hari lebih lambat dari rata-rata.`
@@ -357,21 +321,17 @@ export const pageCopy = {
     back: 'Daftar Desa',
     rainOwn: (mm: string) => `Rata-rata 5 tahun di desa ini ${mm} mm.`,
     timing: {
-      before: (plant: string) =>
-        `Belum waktunya tanam. Biasanya mulai sekitar ${plant}.`,
-      near: (days: number, plant: string) =>
-        `Mulai tanam sudah dekat, sekitar ${plant} (${days} hari lagi).`,
+      before: (plant: string) => `Belum waktunya tanam. Biasanya mulai sekitar ${plant}.`,
+      near: (days: number, plant: string) => `Mulai tanam sudah dekat, sekitar ${plant} (${days} hari lagi).`,
       during: 'Musim tanam sedang berjalan.',
       harvestSoon: (harvest: string) => `Mendekati panen, sekitar ${harvest}.`
     },
     mine: 'Jadikan Desa Saya',
     isMine: 'Desa Saya',
-    mineHelp:
-      'Desa Saya menyimpan desa ini di perangkat ini, supaya mudah dibuka dari halaman depan.',
+    mineHelp: 'Desa Saya menyimpan desa ini di perangkat ini, supaya mudah dibuka dari halaman depan.',
     mineOpen: (unit: string) => `Buka Desa Saya: ${unit}`,
     share: 'Bagikan lewat WhatsApp',
-    shareText: (unit: string, summary: string) =>
-      `Desa ${unit}. ${summary}`.trim(),
+    shareText: (unit: string, summary: string) => `Desa ${unit}. ${summary}`.trim(),
     notFound: 'Desa tidak ditemukan.',
     now: {
       title: 'Kondisi Terkini',
@@ -397,10 +357,8 @@ export const pageCopy = {
     compare: {
       title: 'Perbandingan dengan Desa Lain',
       body: 'Nomor desa ini di antara 13 desa di Kecamatan Tikung. Nomor 1 berarti angkanya paling besar, belum tentu paling baik. Berapa Kali Tanam adalah rata-rata berapa kali satu petak sawah ditanami dalam setahun.',
-      place: (place: number, total: number) =>
-        `Nomor ${place} dari ${total} desa`,
-      basisTumbuh: (growing: string, known: string) =>
-        ` (${growing} dari ${known} sawah yang diketahui)`,
+      place: (place: number, total: number) => `Nomor ${place} dari ${total} desa`,
+      basisTumbuh: (growing: string, known: string) => ` (${growing} dari ${known} sawah yang diketahui)`,
       link: 'Lihat Perbandingan Seluruh Desa'
     },
     map: {

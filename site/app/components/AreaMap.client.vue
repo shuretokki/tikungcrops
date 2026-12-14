@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { LngLatBounds, Map as MapLibreMap, NavigationControl, Popup, setWorkerUrl, type GeoJSONSource } from 'maplibre-gl'
+import {
+  LngLatBounds,
+  Map as MapLibreMap,
+  NavigationControl,
+  Popup,
+  setWorkerUrl,
+  type GeoJSONSource
+} from 'maplibre-gl'
 // MapLibre 6 finds its worker with new URL(..., import.meta.url) at runtime, which Vite does not see,
 // so the ?url import makes Vite emit the file and setWorkerUrl points MapLibre at it
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
@@ -10,7 +17,7 @@ const props = defineProps<{
   outer?: FeatureCollection | null
   inner?: FeatureCollection | null | undefined
   cells?: Cell[] | null | undefined
-  labels?: { name: string, lon: number, lat: number }[] | null
+  labels?: { name: string; lon: number; lat: number }[] | null
   selected?: string | null
 }>()
 const emit = defineEmits<{ select: [unit: string] }>()
@@ -35,7 +42,7 @@ function cellsGeojson(cells: Cell[] | null | undefined): FeatureCollection {
   if (!cells) return EMPTY
   return {
     type: 'FeatureCollection',
-    features: cells.map(c => ({
+    features: cells.map((c) => ({
       type: 'Feature',
       properties: { unit: c.unit, stage: c.stage ?? 'unknown', paddy: c.paddy_frac },
       geometry: { type: 'Point', coordinates: [c.lon, c.lat] }
@@ -47,7 +54,11 @@ function labelsGeojson(labels: typeof props.labels): FeatureCollection {
   if (!labels) return EMPTY
   return {
     type: 'FeatureCollection',
-    features: labels.map(l => ({ type: 'Feature', properties: { name: l.name }, geometry: { type: 'Point', coordinates: [l.lon, l.lat] } }))
+    features: labels.map((l) => ({
+      type: 'Feature',
+      properties: { name: l.name },
+      geometry: { type: 'Point', coordinates: [l.lon, l.lat] }
+    }))
   }
 }
 
@@ -57,7 +68,12 @@ function addLayers() {
   if (!layerMap) return
   const outline = token('--viz-outline')
   layerMap.addSource('outer', { type: 'geojson', data: props.outer ?? EMPTY })
-  layerMap.addLayer({ id: 'outer-line', type: 'line', source: 'outer', paint: { 'line-color': outline, 'line-width': 1, 'line-opacity': 0.6 } })
+  layerMap.addLayer({
+    id: 'outer-line',
+    type: 'line',
+    source: 'outer',
+    paint: { 'line-color': outline, 'line-width': 1, 'line-opacity': 0.6 }
+  })
   layerMap.addSource('cells', { type: 'geojson', data: cellsGeojson(props.cells) })
   layerMap.addLayer({
     id: 'cells',
@@ -66,13 +82,29 @@ function addLayers() {
     filter: ['!=', ['get', 'stage'], 'unknown'],
     paint: {
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 1.5, 14, 5],
-      'circle-color': ['match', ['get', 'stage'], 'planted', token('--viz-3'), 'peaked', token('--viz-2'), token('--viz-neutral')],
+      'circle-color': [
+        'match',
+        ['get', 'stage'],
+        'planted',
+        token('--viz-3'),
+        'peaked',
+        token('--viz-2'),
+        token('--viz-neutral')
+      ],
       'circle-opacity': 0.9
     }
   })
   if (props.inner) {
     layerMap.addSource('inner', { type: 'geojson', data: props.inner, promoteId: 'unit' })
-    layerMap.addLayer({ id: 'inner-fill', type: 'fill', source: 'inner', paint: { 'fill-color': outline, 'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.12, 0] } })
+    layerMap.addLayer({
+      id: 'inner-fill',
+      type: 'fill',
+      source: 'inner',
+      paint: {
+        'fill-color': outline,
+        'fill-opacity': ['case', ['boolean', ['feature-state', 'hover'], false], 0.12, 0]
+      }
+    })
     layerMap.addLayer({
       id: 'inner-line',
       type: 'line',
@@ -90,7 +122,11 @@ function addLayers() {
       if (id !== undefined) layerMap.setFeatureState({ source: 'inner', id }, { hover: true })
       layerMap.getCanvas().style.cursor = 'pointer'
       const unit: unknown = feature?.properties['unit']
-      if (typeof unit === 'string' && unit) popup.setLngLat(e.lngLat).setHTML(tip({ title: `Desa ${unit}`, note: COPY.tip.mapHint })).addTo(layerMap)
+      if (typeof unit === 'string' && unit)
+        popup
+          .setLngLat(e.lngLat)
+          .setHTML(tip({ title: `Desa ${unit}`, note: COPY.tip.mapHint }))
+          .addTo(layerMap)
     })
     layerMap.on('mouseleave', 'inner-fill', () => {
       if (hovered !== undefined) layerMap.setFeatureState({ source: 'inner', id: hovered }, { hover: false })
@@ -162,13 +198,29 @@ onMounted(async () => {
   })
 })
 
-watch(() => colorMode.value, () => map?.setStyle(basemap()))
-watch(() => props.cells, cells => map?.getSource<GeoJSONSource>('cells')?.setData(cellsGeojson(cells)))
-watch(() => props.outer, outer => map?.getSource<GeoJSONSource>('outer')?.setData(outer ?? EMPTY))
-watch(() => props.labels, labels => map?.getSource<GeoJSONSource>('labels')?.setData(labelsGeojson(labels)))
-watch(() => props.selected, (unit) => {
-  if (map?.getLayer('inner-line')) map.setPaintProperty('inner-line', 'line-width', ['case', ['==', ['get', 'unit'], unit ?? ''], 2.5, 1])
-})
+watch(
+  () => colorMode.value,
+  () => map?.setStyle(basemap())
+)
+watch(
+  () => props.cells,
+  (cells) => map?.getSource<GeoJSONSource>('cells')?.setData(cellsGeojson(cells))
+)
+watch(
+  () => props.outer,
+  (outer) => map?.getSource<GeoJSONSource>('outer')?.setData(outer ?? EMPTY)
+)
+watch(
+  () => props.labels,
+  (labels) => map?.getSource<GeoJSONSource>('labels')?.setData(labelsGeojson(labels))
+)
+watch(
+  () => props.selected,
+  (unit) => {
+    if (map?.getLayer('inner-line'))
+      map.setPaintProperty('inner-line', 'line-width', ['case', ['==', ['get', 'unit'], unit ?? ''], 2.5, 1])
+  }
+)
 onBeforeUnmount(() => map?.remove())
 
 const legend = Object.entries(STAGES).filter(([k]) => k !== 'unknown')
@@ -182,26 +234,13 @@ const legend = Object.entries(STAGES).filter(([k]) => k !== 'unknown')
     >
       {{ COPY.landing.mapFailed }}
     </p>
-    <div
-      v-show="!failed"
-      ref="container"
-      class="h-full w-full"
-      role="region"
-      :aria-label="COPY.landing.mapLabel"
-    />
+    <div v-show="!failed" ref="container" class="h-full w-full" role="region" :aria-label="COPY.landing.mapLabel" />
     <ul
       v-show="!failed"
       class="absolute bottom-2 left-2 flex flex-col gap-1 rounded-lg bg-muted px-2 py-1.5 text-xs shadow-(--shadow-elev)"
     >
-      <li
-        v-for="[key, s] in legend"
-        :key="key"
-        class="flex items-center gap-1.5"
-      >
-        <span
-          class="size-2.5 rounded-full"
-          :style="{ background: s.color }"
-        />
+      <li v-for="[key, s] in legend" :key="key" class="flex items-center gap-1.5">
+        <span class="size-2.5 rounded-full" :style="{ background: s.color }" />
         <span>{{ s.label }}</span>
       </li>
     </ul>

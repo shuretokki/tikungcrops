@@ -4,10 +4,7 @@ export default {
   plugins: [
     {
       rules: {
-        'header-lowercase': ({ header }) => [
-          !header || header === header.toLowerCase(),
-          'header must be lowercase'
-        ]
+        'header-lowercase': ({ header }) => [!header || header === header.toLowerCase(), 'header must be lowercase']
       }
     }
   ],

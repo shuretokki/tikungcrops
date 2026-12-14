@@ -9,6 +9,8 @@
     "postinstall": "nuxt prepare",
     "lint": "eslint . --max-warnings 0 && stylelint \"app/**/*.{css,vue}\"",
     "lint:css": "stylelint \"app/**/*.{css,vue}\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "knip": "knip",
     "typecheck": "nuxt typecheck",

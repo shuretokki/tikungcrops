@@ -24,7 +24,16 @@ describe('slimSeasons', () => {
   it('keeps only the columns the pages read', () => {
     const [row] = slimSeasons([full(2024)])
     assert(row)
-    expect(Object.keys(row).sort()).toEqual(['flood_median', 'flood_start', 'harvest_end', 'harvest_median', 'rice_area_ha', 'season', 'unit', 'year'])
+    expect(Object.keys(row).sort()).toEqual([
+      'flood_median',
+      'flood_start',
+      'harvest_end',
+      'harvest_median',
+      'rice_area_ha',
+      'season',
+      'unit',
+      'year'
+    ])
   })
 
   it('gives the same bands and dates as the full rows', () => {

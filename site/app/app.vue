@@ -23,36 +23,21 @@ const links = computed(() => [
     <a
       href="#isi"
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-default focus:px-3 focus:py-2"
-    >{{ COPY.site.skip }}</a>
+      >{{ COPY.site.skip }}</a
+    >
     <UHeader to="/">
       <template #title>
         <span class="flex items-center gap-3">
-          <NuxtImg
-            src="/logo.png"
-            format="webp"
-            alt=""
-            width="234"
-            height="192"
-            class="h-9 w-auto dark:invert"
-          />
+          <NuxtImg src="/logo.png" format="webp" alt="" width="234" height="192" class="h-9 w-auto dark:invert" />
           <span class="flex flex-col leading-tight">
             <span class="font-brand text-xl/none">{{ COPY.site.title }}</span>
             <span class="text-xs font-normal text-muted">{{ COPY.site.subtitle }}</span>
           </span>
         </span>
       </template>
-      <UNavigationMenu
-        :items="links"
-        class="hidden lg:flex"
-      />
+      <UNavigationMenu :items="links" class="hidden lg:flex" />
       <template #right>
-        <UButton
-          :label="COPY.site.search"
-          to="/#desa"
-          icon="i-lucide-search"
-          size="sm"
-          class="hidden sm:inline-flex"
-        />
+        <UButton :label="COPY.site.search" to="/#desa" icon="i-lucide-search" size="sm" class="hidden sm:inline-flex" />
         <UColorModeButton />
       </template>
       <template #body>
@@ -62,17 +47,14 @@ const links = computed(() => [
         />
       </template>
     </UHeader>
-    <DataAge
-      :as-of="meta?.as_of"
-      :label="formatDate(meta?.as_of, long)"
-    />
+    <DataAge :as-of="meta?.as_of" :label="formatDate(meta?.as_of, long)" />
     <UMain id="isi">
       <NuxtLayout>
         <NuxtPage />
       </NuxtLayout>
     </UMain>
     <footer class="tile tile-parchment tile-slim border-t border-default">
-      <div class="grid gap-10 text-center sm:text-left sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div class="grid gap-10 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div class="flex flex-col items-center gap-2 sm:items-start">
           <NuxtImg
             src="/logo.png"
@@ -93,10 +75,7 @@ const links = computed(() => [
             {{ COPY.site.updated(formatDate(meta?.as_of, long)) }}
           </p>
         </div>
-        <nav
-          :aria-label="COPY.site.footer.pages"
-          class="flex flex-col items-center sm:items-start"
-        >
+        <nav :aria-label="COPY.site.footer.pages" class="flex flex-col items-center sm:items-start">
           <p class="mb-2 text-sm font-semibold">
             {{ COPY.site.footer.pages }}
           </p>
@@ -109,10 +88,7 @@ const links = computed(() => [
             {{ l.label }}
           </NuxtLink>
         </nav>
-        <nav
-          :aria-label="COPY.site.footer.data"
-          class="flex flex-col items-center sm:items-start"
-        >
+        <nav :aria-label="COPY.site.footer.data" class="flex flex-col items-center sm:items-start">
           <p class="mb-2 text-sm font-semibold">
             {{ COPY.site.footer.data }}
           </p>
@@ -122,12 +98,10 @@ const links = computed(() => [
             :href="`/json/${AREAS.tikung.slug}/${f.file}`"
             :download="f.file"
             class="rounded-sm py-1 text-sm text-muted hover:text-default focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
-          >{{ f.label }}</a>
+            >{{ f.label }}</a
+          >
         </nav>
-        <nav
-          :aria-label="COPY.site.footer.info"
-          class="flex flex-col items-center sm:items-start"
-        >
+        <nav :aria-label="COPY.site.footer.info" class="flex flex-col items-center sm:items-start">
           <p class="mb-2 text-sm font-semibold">
             {{ COPY.site.footer.info }}
           </p>
@@ -141,7 +115,7 @@ const links = computed(() => [
           </NuxtLink>
         </nav>
       </div>
-      <p class="mt-10 text-center sm:text-left border-t border-default pt-6 text-xs text-muted">
+      <p class="mt-10 border-t border-default pt-6 text-center text-xs text-muted sm:text-left">
         {{ COPY.site.footer.copyright }}
       </p>
     </footer>

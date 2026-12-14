@@ -29,7 +29,8 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: 'Musim tanam, intensitas tanam, dan perkiraan panen padi per desa dari citra satelit Sentinel-1 dan Sentinel-2.'
+          content:
+            'Musim tanam, intensitas tanam, dan perkiraan panen padi per desa dari citra satelit Sentinel-1 dan Sentinel-2.'
         },
         { property: 'og:image', content: '/og.png' },
         { property: 'og:image:width', content: '1200' },
@@ -103,10 +104,7 @@ export default defineNuxtConfig({
 
   eslint: {
     config: {
-      stylistic: {
-        commaDangle: 'never',
-        braceStyle: '1tbs'
-      }
+      stylistic: false
     }
   },
 

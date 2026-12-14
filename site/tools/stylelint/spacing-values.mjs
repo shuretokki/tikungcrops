@@ -26,8 +26,7 @@ function isLadderLength(node) {
   if (node.type !== 'Dimension') return false
   const unit = keyword(node.unit)
   const value = Number(node.value)
-  return (unit === 'px' && SPACING_LADDER_PX.has(value))
-    || (unit === 'rem' && SPACING_LADDER_PX.has(value * 16))
+  return (unit === 'px' && SPACING_LADDER_PX.has(value)) || (unit === 'rem' && SPACING_LADDER_PX.has(value * 16))
 }
 
 function isFluidLength(node) {
@@ -43,21 +42,32 @@ function isComma(node) {
 }
 
 function spacingSequence(terms, policy) {
-  return terms.length > 0 && terms.every(node => (
-    (node.type === 'Number' && Number(node.value) === 0)
-    || (node.type === 'Identifier' && policy.keywords.has(keyword(node.name)))
-    || policy.literalLength(node)
-    || functionTerm(node, policy, spacingSequence)
-  ))
+  return (
+    terms.length > 0 &&
+    terms.every(
+      node =>
+        (node.type === 'Number' && Number(node.value) === 0) ||
+        (node.type === 'Identifier' && policy.keywords.has(keyword(node.name))) ||
+        policy.literalLength(node) ||
+        functionTerm(node, policy, spacingSequence)
+    )
+  )
 }
 
 function calculation(terms, policy) {
-  return terms.length % 2 === 1 && terms.every((node, index) => {
-    if (index % 2 === 1) return node.type === 'Operator' && mathOperators.has(node.value)
-    if (node.type === 'Parentheses') return calculation(node.children.toArray(), policy)
-    return node.type === 'Number' || node.type === 'Percentage'
-      || policy.literalLength(node) || functionTerm(node, policy, calculation)
-  })
+  return (
+    terms.length % 2 === 1 &&
+    terms.every((node, index) => {
+      if (index % 2 === 1) return node.type === 'Operator' && mathOperators.has(node.value)
+      if (node.type === 'Parentheses') return calculation(node.children.toArray(), policy)
+      return (
+        node.type === 'Number' ||
+        node.type === 'Percentage' ||
+        policy.literalLength(node) ||
+        functionTerm(node, policy, calculation)
+      )
+    })
+  )
 }
 
 function functionTerm(node, policy, fallbackGrammar) {
@@ -66,8 +76,13 @@ function functionTerm(node, policy, fallbackGrammar) {
   if (isVariable(node)) {
     const [name, comma, fallback] = terms
     if (name?.type !== 'Identifier' || !keyword(name.name).startsWith('--')) return false
-    return terms.length === 1 || (terms.length === 3 && isComma(comma) && fallback.type === 'Value'
-      && fallbackGrammar(fallback.children.toArray(), policy))
+    return (
+      terms.length === 1 ||
+      (terms.length === 3 &&
+        isComma(comma) &&
+        fallback.type === 'Value' &&
+        fallbackGrammar(fallback.children.toArray(), policy))
+    )
   }
 
   const name = keyword(node.name)
@@ -85,13 +100,17 @@ function functionTerm(node, policy, fallbackGrammar) {
   if (fluidIndex === -1) return args.every(argument => calculation(argument, policy))
   if (name === 'calc' || (name === 'clamp' && fluidIndex !== 1)) return false
 
-  return args.every(([term, ...rest], index) => term && rest.length === 0 && (
-    index === fluidIndex || policy.literalLength(term) || (isVariable(term) && functionTerm(term, policy, calculation))
-  ))
+  return args.every(
+    ([term, ...rest], index) =>
+      term &&
+      rest.length === 0 &&
+      (index === fluidIndex ||
+        policy.literalLength(term) ||
+        (isVariable(term) && functionTerm(term, policy, calculation)))
+  )
 }
 
 export function allowsSpacing(value, policy) {
   const terms = value.children.toArray()
-  return terms.length <= policy.maxTerms && findAll(value, isFluidLength).length <= 1
-    && spacingSequence(terms, policy)
+  return terms.length <= policy.maxTerms && findAll(value, isFluidLength).length <= 1 && spacingSequence(terms, policy)
 }

@@ -8,7 +8,7 @@ export function useQueryChoice<T extends string>(key: string, allowed: readonly 
   return computed<T>({
     get: () => {
       const v = String(route.query[key] ?? '')
-      return (allowed as readonly string[]).includes(v) ? v as T : fallback
+      return (allowed as readonly string[]).includes(v) ? (v as T) : fallback
     },
     set: (v) => {
       void router.replace({ query: { ...route.query, [key]: v === fallback ? undefined : v } })

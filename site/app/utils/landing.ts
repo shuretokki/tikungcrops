@@ -6,17 +6,26 @@
 import type { FeatureCollection, Position } from 'geojson'
 import type { CurrentRow, RainRow, SeasonRow, Stage } from '~/composables/useArea'
 
-export interface ValidationUnit { unit: string, year: number, measure: string, reference_ha: number, satellite_ha: number }
+export interface ValidationUnit {
+  unit: string
+  year: number
+  measure: string
+  reference_ha: number
+  satellite_ha: number
+}
 export interface Validation {
-  area: { year: number, measure: string, units: number, r: number, ratio: number, median_abs_diff_pct?: number }[]
+  area: { year: number; measure: string; units: number; r: number; ratio: number; median_abs_diff_pct?: number }[]
   area_units: ValidationUnit[]
 }
 
 // The season columns the pages read. The server keeps only these, so the page payload stays small.
-export type SeasonSlim = Pick<SeasonRow, 'unit' | 'year' | 'season' | 'rice_area_ha' | 'flood_start' | 'flood_median' | 'harvest_median' | 'harvest_end'>
+export type SeasonSlim = Pick<
+  SeasonRow,
+  'unit' | 'year' | 'season' | 'rice_area_ha' | 'flood_start' | 'flood_median' | 'harvest_median' | 'harvest_end'
+>
 
 export function slimSeasons(rows: SeasonRow[]): SeasonSlim[] {
-  return rows.map(r => ({
+  return rows.map((r) => ({
     unit: r.unit,
     year: r.year,
     season: r.season,
@@ -72,14 +81,14 @@ function hasReliableMainPeak(r: SeasonSlim): r is SeasonSlim & { flood_median: s
   return r.season === 'MT1' && r.rice_area_ha > 0 && !!r.flood_median && isReliable(r)
 }
 
-function hasReliableMainDates(r: SeasonSlim): r is SeasonSlim & { flood_median: string, harvest_median: string } {
+function hasReliableMainDates(r: SeasonSlim): r is SeasonSlim & { flood_median: string; harvest_median: string } {
   return !!r.harvest_median && hasReliableMainPeak(r)
 }
 
 export function seasonBands(rows: SeasonSlim[]): SeasonBand[] {
   const order: SeasonRow['season'][] = ['MT1', 'MT2', 'MT3']
   return order.flatMap((season) => {
-    const own = rows.filter(r => r.season === season && r.rice_area_ha > 0 && isReliable(r))
+    const own = rows.filter((r) => r.season === season && r.rice_area_ha > 0 && isReliable(r))
     if (!own.length) return []
     const at = (key: 'flood_start' | 'flood_median' | 'harvest_median' | 'harvest_end') => {
       const points: [day: number, weight: number][] = []
@@ -92,35 +101,49 @@ export function seasonBands(rows: SeasonSlim[]): SeasonBand[] {
     const perYear = new Map<number, number>()
     for (const r of own) perYear.set(r.year, (perYear.get(r.year) ?? 0) + r.rice_area_ha)
     const total = [...perYear.values()].reduce((s, v) => s + v, 0)
-    return [{
-      season,
-      start: at('flood_start'),
-      plant: at('flood_median'),
-      harvest: at('harvest_median'),
-      end: at('harvest_end'),
-      meanHa: total / perYear.size,
-      years: perYear.size
-    }]
+    return [
+      {
+        season,
+        start: at('flood_start'),
+        plant: at('flood_median'),
+        harvest: at('harvest_median'),
+        end: at('harvest_end'),
+        meanHa: total / perYear.size,
+        years: perYear.size
+      }
+    ]
   })
 }
 
 // The band and the five-year mean follow the AGMET plots of GEOGLAM Crop Monitor.
 // They use the same calendar month of earlier years only, so the current year never compares with itself.
-export interface RainMonth { year: number, month: number, mm: number, normal: number, lo?: number, hi?: number, mean5?: number }
+export interface RainMonth {
+  year: number
+  month: number
+  mm: number
+  normal: number
+  lo?: number
+  hi?: number
+  mean5?: number
+}
 
 // The baseline of a month is the mean of the last five years, and the long-term normal when fewer years exist.
 export const rainBaseline = (m: RainMonth) => m.mean5 ?? m.normal
 
 // Share of a season that has passed on a given day of the year, from its start to its end.
 // This is the Progress of Season of FAO ASIS. It is null when the day is outside the season.
-export function seasonProgress(band: { start: number, end: number }, today: number): number | null {
+export function seasonProgress(band: { start: number; end: number }, today: number): number | null {
   const length = (band.end - band.start + 365) % 365
   if (length === 0) return null
   const passed = (today - band.start + 365) % 365
   return passed <= length ? passed / length : null
 }
 
-export interface MainSeasonDates { plant: number, harvest: number, seasons: number }
+export interface MainSeasonDates {
+  plant: number
+  harvest: number
+  seasons: number
+}
 
 // Typical main-season (MT1) dates for one desa, as day-of-year.
 // The median of the reliable seasons resists the odd year better than a mean.
@@ -135,13 +158,16 @@ export function mainSeasonDates(rows: SeasonSlim[], minSeasons = 3): MainSeasonD
   }
   const back = (d: number) => Math.round((d + SEP1) % 365)
   return {
-    plant: back(median(ok.map(r => sinceSep(r.flood_median)))),
-    harvest: back(median(ok.map(r => sinceSep(r.harvest_median)))),
+    plant: back(median(ok.map((r) => sinceSep(r.flood_median)))),
+    harvest: back(median(ok.map((r) => sinceSep(r.harvest_median)))),
     seasons: ok.length
   }
 }
 
-export interface RainVerdict { kind: 'same' | 'wetter' | 'drier' | 'above' | 'below', pct: number }
+export interface RainVerdict {
+  kind: 'same' | 'wetter' | 'drier' | 'above' | 'below'
+  pct: number
+}
 
 // A percent of a very small baseline exaggerates, so under minBase millimetres only the direction is reported.
 export function rainVerdict(mm: number, base: number, minBase = 20, tolerance = 0.05): RainVerdict {
@@ -158,20 +184,39 @@ export function rainVerdict(mm: number, base: number, minBase = 20, tolerance = 
 export function rainPlain(m: RainMonth): string {
   const v = rainVerdict(m.mm, rainBaseline(m))
   const p = `${Math.round(v.pct * 100)}%`
-  const month = new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const month = new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  })
   const r = COPY.landing.rain.plain
-  return v.kind === 'wetter' ? r.wetter(month, p) : v.kind === 'drier' ? (v.pct >= 0.9 ? r.veryDry(month) : r.drier(month, p)) : r[v.kind](month)
+  return v.kind === 'wetter'
+    ? r.wetter(month, p)
+    : v.kind === 'drier'
+      ? v.pct >= 0.9
+        ? r.veryDry(month)
+        : r.drier(month, p)
+      : r[v.kind](month)
 }
 
 // What the rain of a month means for starting to plant, in one plain sentence.
 export function rainAdvice(m: RainMonth): string {
   const v = rainVerdict(m.mm, rainBaseline(m))
-  const month = new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const month = new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  })
   const dry = v.kind === 'drier' || v.kind === 'below'
   return dry ? COPY.landing.rain.advice.dry(month) : COPY.landing.rain.advice.ok(month)
 }
 
-export interface SeasonYear { year: number, plant: number, harvest: number, ha: number }
+export interface SeasonYear {
+  year: number
+  plant: number
+  harvest: number
+  ha: number
+}
 
 // The MT1 seasons of one desa, oldest first, with plant and harvest days counted in a non-leap year.
 export function seasonHistory(rows: SeasonSlim[]): SeasonYear[] {
@@ -179,17 +224,21 @@ export function seasonHistory(rows: SeasonSlim[]): SeasonYear[] {
   return rows
     .filter(hasReliableMainDates)
     .sort((a, b) => a.year - b.year)
-    .map(r => ({ year: r.year, plant: md(r.flood_median), harvest: md(r.harvest_median), ha: r.rice_area_ha }))
+    .map((r) => ({ year: r.year, plant: md(r.flood_median), harvest: md(r.harvest_median), ha: r.rice_area_ha }))
 }
 
-export interface OnsetShift { year: number, plant: number, mean: number, shift: number, priorSeasons: number }
+export interface OnsetShift {
+  year: number
+  plant: number
+  mean: number
+  shift: number
+  priorSeasons: number
+}
 
 // How much later or earlier the newest MT1 planting peak came than the mean of up to five earlier MT1 seasons.
 // This is the Delayed Onset driver of GEOGLAM Crop Monitor. A positive shift means later, in days.
 export function onsetShift(rows: SeasonSlim[], baselineSeasons = 5, minPrior = 3): OnsetShift | null {
-  const ok = rows
-    .filter(hasReliableMainPeak)
-    .sort((a, b) => a.year - b.year)
+  const ok = rows.filter(hasReliableMainPeak).sort((a, b) => a.year - b.year)
   const latest = ok.at(-1)
   if (!latest) return null
   const prior = ok.slice(0, -1).slice(-baselineSeasons)
@@ -197,37 +246,47 @@ export function onsetShift(rows: SeasonSlim[], baselineSeasons = 5, minPrior = 3
   const mean = prior.reduce((s, r) => s + sinceSep(r.flood_median), 0) / prior.length
   const own = sinceSep(latest.flood_median)
   const back = (d: number) => Math.round((d + SEP1) % 365)
-  return { year: latest.year, plant: back(own), mean: back(mean), shift: Math.round(own - mean), priorSeasons: prior.length }
+  return {
+    year: latest.year,
+    plant: back(own),
+    mean: back(mean),
+    shift: Math.round(own - mean),
+    priorSeasons: prior.length
+  }
 }
 
-export interface DesaOutlines { viewBox: string, paths: { unit: string, d: string }[] }
+export interface DesaOutlines {
+  viewBox: string
+  paths: { unit: string; d: string }[]
+}
 
 // SVG outlines of every desa in one shared frame, so a tile can highlight its own desa.
 // An equirectangular projection scaled by cos(latitude) is exact enough at kecamatan size.
 export function desaOutlines(fc: FeatureCollection | null | undefined, width = 100): DesaOutlines | null {
   if (!fc?.features.length) return null
-  const rings: { unit: string, rings: Position[][] }[] = fc.features.map((f) => {
+  const rings: { unit: string; rings: Position[][] }[] = fc.features.map((f) => {
     const g = f.geometry
     const polys = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : []
     return { unit: String(f.properties?.['unit'] ?? ''), rings: polys.flat() }
   })
-  const all = rings.flatMap(r => r.rings.flat())
+  const all = rings.flatMap((r) => r.rings.flat())
   const lons = all.map(([x]) => x ?? NaN)
   const lats = all.map(([, y]) => y ?? NaN)
   const [minX, maxX, minY, maxY] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
-  const k = Math.cos(((minY + maxY) / 2) * Math.PI / 180)
+  const k = Math.cos((((minY + maxY) / 2) * Math.PI) / 180)
   const scale = width / ((maxX - minX) * k)
   const height = (maxY - minY) * scale
-  const pt = ([x = NaN, y = NaN]: Position) => `${((x - minX) * k * scale).toFixed(1)},${((maxY - y) * scale).toFixed(1)}`
+  const pt = ([x = NaN, y = NaN]: Position) =>
+    `${((x - minX) * k * scale).toFixed(1)},${((maxY - y) * scale).toFixed(1)}`
   return {
     viewBox: `0 0 ${width} ${height.toFixed(1)}`,
-    paths: rings.map(r => ({ unit: r.unit, d: r.rings.map(ring => `M${ring.map(pt).join('L')}Z`).join('') }))
+    paths: rings.map((r) => ({ unit: r.unit, d: r.rings.map((ring) => `M${ring.map(pt).join('L')}Z`).join('') }))
   }
 }
 
 // Mean over desa for the most recent months in the export.
 export function rainByMonth(rows: RainRow[], months = 12): RainMonth[] {
-  const byMonth = new Map<string, { year: number, month: number, mm: number, normal: number, n: number }>()
+  const byMonth = new Map<string, { year: number; month: number; mm: number; normal: number; n: number }>()
   for (const r of rows) {
     const key = `${r.year}-${r.month}`
     const m = byMonth.get(key) ?? { year: r.year, month: r.month, mm: 0, normal: 0, n: 0 }
@@ -238,15 +297,15 @@ export function rainByMonth(rows: RainRow[], months = 12): RainMonth[] {
   }
   const all = [...byMonth.values()]
     .sort((a, b) => a.year - b.year || a.month - b.month)
-    .map(m => ({ year: m.year, month: m.month, mm: m.mm / m.n, normal: m.normal / m.n }))
+    .map((m) => ({ year: m.year, month: m.month, mm: m.mm / m.n, normal: m.normal / m.n }))
   return all.slice(-months).map((m): RainMonth => {
-    const prior = all.filter(o => o.month === m.month && o.year < m.year).sort((a, b) => b.year - a.year)
+    const prior = all.filter((o) => o.month === m.month && o.year < m.year).sort((a, b) => b.year - a.year)
     if (!prior.length) return m
     const last5 = prior.slice(0, 5)
     return {
       ...m,
-      lo: Math.min(...prior.map(p => p.mm)),
-      hi: Math.max(...prior.map(p => p.mm)),
+      lo: Math.min(...prior.map((p) => p.mm)),
+      hi: Math.max(...prior.map((p) => p.mm)),
       mean5: last5.reduce((s, p) => s + p.mm, 0) / last5.length
     }
   })

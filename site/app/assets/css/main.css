@@ -20,7 +20,12 @@
 @import "@fontsource/lexend/700.css";
 @import "@fontsource/open-runde/latin-700.css";
 
-@font-face { font-family: Lilex; font-weight: 400; font-display: swap; src: url("/fonts/Lilex-Regular.ttf") format("truetype"); }
+@font-face {
+  font-family: Lilex;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/Lilex-Regular.ttf") format("truetype");
+}
 
 /* Each Tailwind weight step is moved one step up, because Lexend reads thin at body size. */
 
