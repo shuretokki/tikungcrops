@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
+# SPDX-License-Identifier: Apache-2.0
+
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/shuretokki/tikungcrops/security/advisories/new
+    about: Send a private vulnerability report to project maintainers.

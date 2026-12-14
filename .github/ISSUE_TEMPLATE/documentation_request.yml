@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
+# SPDX-License-Identifier: Apache-2.0
+
+name: Documentation request
+description: Report missing or incorrect documentation.
+title: "Missing documentation: TOPIC"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues, then replace TOPIC with a page or topic that needs work.
+  - type: textarea
+    id: description
+    attributes:
+      label: What needs to change?
+      description: Link a page or name a file and describe what's missing or wrong. For a setup or deployment issue, say which step needs work.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Suggest a correction or draft replacement text, if you can. Markdown is fine.
+      render: markdown
+    validations:
+      required: false
