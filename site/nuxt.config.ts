@@ -88,7 +88,13 @@ export default defineNuxtConfig({
       }
     },
     appTsConfig: {
-      include: ['../tests/**/*.ts']
+      include: ['../tests/**/*.ts'],
+      vueCompilerOptions: {
+        strictVModel: true,
+        checkUnknownEvents: true,
+        checkUnknownDirectives: true,
+        checkUnknownComponents: true
+      }
     },
     serverTsConfig: {
       compilerOptions: { noUncheckedSideEffectImports: true }

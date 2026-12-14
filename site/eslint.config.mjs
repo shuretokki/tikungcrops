@@ -76,6 +76,18 @@ export default withNuxt(
       'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
       'complexity': ['warn', 12]
     }
+  },
+  {
+    files: vueFiles,
+    rules: {
+      'vue/block-lang': ['error', { script: { lang: 'ts' } }],
+      'vue/component-api-style': ['error', ['script-setup']],
+      'vue/define-macros-order': 'error',
+      'vue/no-unused-properties': 'error',
+      'vue/no-unused-refs': 'error',
+      'vue/require-explicit-slots': 'error',
+      'vue/require-typed-ref': 'error'
+    }
   }
 ).override('nuxt/typescript/setup', {
   plugins: { '@typescript-eslint': tseslint.plugin }

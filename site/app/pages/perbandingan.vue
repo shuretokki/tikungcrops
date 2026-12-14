@@ -10,6 +10,12 @@ const t = COPY.bandingkan
 const metric = useQueryChoice<Metric>('ukuran', ['sawah', 'intensitas', 'tumbuh'], 'sawah')
 const view = useQueryChoice<View>('tampilan', ['tabel', 'peta'], 'tabel')
 
+function updateView(value: string | number) {
+  if (value === 'tabel' || value === 'peta') {
+    view.value = value
+  }
+}
+
 const area = AREAS.tikung
 const { data: meta } = await useAreaFile<Meta>(area, 'meta.json')
 const { data: current } = await useAreaFile<CurrentRow[]>(area, 'current.json')
@@ -143,12 +149,13 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
 
         <div class="flex min-h-12 flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-default">
           <UTabs
-            v-model="view"
+            :model-value="view"
             :items="viewItems"
             :content="false"
             size="sm"
             variant="link"
             class="-mb-px w-auto"
+            @update:model-value="updateView"
           />
           <div class="mb-2 flex flex-wrap gap-2">
             <UInput

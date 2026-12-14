@@ -7,7 +7,7 @@
     "dev": "nuxt dev --port 3017",
     "preview": "nuxt preview --port 3017",
     "postinstall": "nuxt prepare",
-    "lint": "eslint . && stylelint \"app/**/*.{css,vue}\"",
+    "lint": "eslint . --max-warnings 0 && stylelint \"app/**/*.{css,vue}\"",
     "lint:css": "stylelint \"app/**/*.{css,vue}\"",
     "test": "vitest run",
     "knip": "knip",
