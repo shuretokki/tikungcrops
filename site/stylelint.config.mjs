@@ -1,33 +1,17 @@
-import postcssHtml from 'postcss-html'
-import { requireFromStylelint } from './tools/stylelint/css-values.mjs'
 import { MAX_FILE_LINES_DEFAULT } from './tools/stylelint/max-file-lines.mjs'
 
-const { parse } = requireFromStylelint('postcss')
-
 export default {
-  extends: ['stylelint-config-standard'],
+  extends: [
+    'stylelint-config-standard',
+    'stylelint-config-recommended-vue',
+    'stylelint-config-tailwindcss'
+  ],
   plugins: ['./tools/stylelint/index.mjs'],
   ignoreFiles: ['**/.nuxt/**', '**/.output/**', '**/node_modules/**'],
-  overrides: [
-    {
-      files: ['**/*.vue'],
-      customSyntax: {
-        parse(source, options) {
-          const document = postcssHtml.parse(source, options)
-          if (document.nodes.length) return document
-
-          const root = parse('', { ...options, document: source })
-          root.raws.after = String(source)
-          return root
-        },
-        stringify: postcssHtml.stringify
-      }
-    }
-  ],
   rules: {
     'import-notation': 'string',
-    'at-rule-no-unknown': [true, {
-      ignoreAtRules: ['theme', 'import', 'apply', 'source', 'custom-variant', 'utility', 'layer']
+    'function-no-unknown': [true, {
+      ignoreFunctions: ['theme', 'v-bind', '--alpha', '--spacing']
     }],
     'at-rule-prelude-no-invalid': [true, { ignoreAtRules: ['apply'] }],
     'design/spacing-scale': true,

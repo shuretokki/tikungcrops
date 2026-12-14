@@ -251,9 +251,18 @@ importers:
       stylelint:
         specifier: 18.2.0
         version: 18.2.0
+      stylelint-config-html:
+        specifier: 2.0.0
+        version: 2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint@18.2.0)
+      stylelint-config-recommended-vue:
+        specifier: 2.0.0
+        version: 2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint@18.2.0))(stylelint-config-recommended@19.1.0(stylelint@18.2.0))(stylelint@18.2.0)
       stylelint-config-standard:
         specifier: 41.1.0
         version: 41.1.0(stylelint@18.2.0)
+      stylelint-config-tailwindcss:
+        specifier: 1.0.1
+        version: 1.0.1(stylelint@18.2.0)(tailwindcss@4.3.3)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -6214,6 +6223,26 @@ packages:
   structured-clone-es@2.0.1:
     resolution: {integrity: sha512-10ZL5r77LhknxlP1FBiCW+VdnuWOEFLdSS2SKtjyEV+L4qP1hUEIMIZW94LC3jKxRmT/Dj7KkD1mqh/IY6lhKQ==}
 
+  stylelint-config-html@2.0.0:
+    resolution: {integrity: sha512-Lk1NPEdUxzHkPv3ehktjpiOk4MPaqQ3H8fkvhxdWlQpaZCm9ze0SoMbRQLqkUxEMfPE1G9/x968uxm/+d2njoA==}
+    engines: {node: ^22.12 || >=24}
+    peerDependencies:
+      postcss-html: ^2.0.0
+      stylelint: '>=16.0.0'
+
+  stylelint-config-recommended-vue@2.0.0:
+    resolution: {integrity: sha512-SrGBfxgX+CmxRoFOl6HHhfKrp+6YvGnuiHj/N+/deI310eGNhix8aZOtPHG+OeqB6+5Si5BbjsZiC+kULUO1DQ==}
+    engines: {node: ^22.12 || >=24}
+    peerDependencies:
+      postcss-html: ^2.0.0
+      stylelint: '>=16.0.0'
+      stylelint-config-html: '>=2.0.0'
+      stylelint-config-recommended: '>=14.0.0'
+      stylelint-config-recommended-scss: '>=14.0.0'
+    peerDependenciesMeta:
+      stylelint-config-recommended-scss:
+        optional: true
+
   stylelint-config-recommended@19.1.0:
     resolution: {integrity: sha512-DurXBzvz2cmVX2rM1JMDCbPIq+MRKhIPY743lFk1DjUoyx7giLfN+HR8Hilw+kE2nE5blaXhVf66edvQGnLdwA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -6225,6 +6254,12 @@ packages:
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       stylelint: ^18.0.0
+
+  stylelint-config-tailwindcss@1.0.1:
+    resolution: {integrity: sha512-IeIMivgaB1kxPBgllMzBqyv0g61IwFxxZKo/fDDelfZ/JtPPlSBT04VuOCslk6PIaq5GQvdRnHOP1K3HpxSkeg==}
+    peerDependencies:
+      stylelint: '>=13.13.1'
+      tailwindcss: '>=2.2.16'
 
   stylelint@18.2.0:
     resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
@@ -13857,6 +13892,19 @@ snapshots:
 
   structured-clone-es@2.0.1: {}
 
+  stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint@18.2.0):
+    dependencies:
+      postcss-html: 2.0.1(postcss@8.5.34)
+      stylelint: 18.2.0
+
+  stylelint-config-recommended-vue@2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint-config-html@2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint@18.2.0))(stylelint-config-recommended@19.1.0(stylelint@18.2.0))(stylelint@18.2.0):
+    dependencies:
+      postcss-html: 2.0.1(postcss@8.5.34)
+      semver: 7.8.6
+      stylelint: 18.2.0
+      stylelint-config-html: 2.0.0(postcss-html@2.0.1(postcss@8.5.34))(stylelint@18.2.0)
+      stylelint-config-recommended: 19.1.0(stylelint@18.2.0)
+
   stylelint-config-recommended@19.1.0(stylelint@18.2.0):
     dependencies:
       stylelint: 18.2.0
@@ -13865,6 +13913,11 @@ snapshots:
     dependencies:
       stylelint: 18.2.0
       stylelint-config-recommended: 19.1.0(stylelint@18.2.0)
+
+  stylelint-config-tailwindcss@1.0.1(stylelint@18.2.0)(tailwindcss@4.3.3):
+    dependencies:
+      stylelint: 18.2.0
+      tailwindcss: 4.3.3
 
   stylelint@18.2.0:
     dependencies:
