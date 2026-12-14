@@ -42,6 +42,13 @@ type View = 'kalender' | 'peta' | 'tabel'
 type Measure = 'plant' | 'harvest'
 const view = useQueryChoice<View>('tampilan', ['tabel', 'kalender', 'peta'], 'tabel')
 const measure = useQueryChoice<Measure>('ukuran', ['plant', 'harvest'], 'plant')
+
+function updateView(value: string | number) {
+  if (value === 'tabel' || value === 'kalender' || value === 'peta') {
+    view.value = value
+  }
+}
+
 const viewItems = [
   { label: k.views.tabel, value: 'tabel', icon: 'i-lucide-table' },
   { label: k.views.kalender, value: 'kalender', icon: 'i-lucide-calendar-days' },
@@ -53,7 +60,7 @@ const sub = computed(() => {
   if (view.value === 'peta') return { short: k.map.hint, detail: null }
   return { short: k.tableBody, detail: k.tableDetail }
 })
-const measureItems = [
+const measureItems: { label: string, value: Measure }[] = [
   { label: k.measures.plant, value: 'plant' },
   { label: k.measures.harvest, value: 'harvest' }
 ]
@@ -136,12 +143,13 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
 
         <div class="flex min-h-12 flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-default">
           <UTabs
-            v-model="view"
+            :model-value="view"
             :items="viewItems"
             :content="false"
             size="sm"
             variant="link"
             class="-mb-px w-auto"
+            @update:model-value="updateView"
           />
           <div class="mb-2 flex flex-wrap gap-2">
             <UInput

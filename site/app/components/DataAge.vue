@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ asOf?: string, label: string }>()
+const props = defineProps<{ asOf?: string | undefined, label: string }>()
 
 // The age is read in the browser, because a built page would freeze it at build time.
 const days = ref<number | null>(null)

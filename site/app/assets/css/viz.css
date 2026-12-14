@@ -4,7 +4,9 @@
  */
 
 /* Chart and map colors, validated with the dataviz palette checker on the design surfaces. */
+
 /* The first three reference slots pass all-pairs in both modes, so maps use no more than three hues. */
+
 /* Light aqua is below 3:1 on the cream surface, so every map and chart ships labels and a table. */
 
 :root {
@@ -13,6 +15,16 @@
   --viz-3: #1baf7a;
   --viz-neutral: #a6b0a0;
   --viz-outline: #5c6a72;
+  --viz-tooltip-backdrop: blur(20px) saturate(1.8);
+  --viz-tooltip-radius: 11px;
+  --viz-tooltip-shadow: 0 2px 3px rgb(0 0 0 / 12%);
+  --viz-tooltip-min-width: 11rem;
+  --viz-tooltip-max-width: 18rem;
+  --viz-tooltip-text-size: 14px;
+  --viz-tooltip-subtext-size: 12px;
+  --viz-tooltip-dot-size: 10px;
+  --viz-tooltip-dot-radius: 9999px;
+  --viz-timeline-hover-stroke-width: 2px;
 }
 
 .dark {
@@ -24,6 +36,7 @@
 }
 
 /* Unovis reads these variables, so charts follow the site theme in both modes. */
+
 /* Each chart sets the vis-chart class on its container. */
 .vis-chart {
   --vis-axis-tick-label-color: var(--ui-text-muted);
@@ -38,25 +51,25 @@
   --vis-tooltip-background-color: color-mix(in srgb, var(--ui-bg) 82%, transparent);
   --vis-tooltip-border-color: var(--ui-border);
   --vis-tooltip-text-color: var(--ui-text);
-  --vis-tooltip-backdrop-filter: blur(20px) saturate(1.8);
-  --vis-tooltip-border-radius: 11px;
-  --vis-tooltip-padding: 12px 14px;
-  --vis-tooltip-box-shadow: 0 2px 3px rgb(0 0 0 / 0.12);
+  --vis-tooltip-backdrop-filter: var(--viz-tooltip-backdrop);
+  --vis-tooltip-border-radius: var(--viz-tooltip-radius);
+  --vis-tooltip-padding: var(--space-tip-padding);
+  --vis-tooltip-box-shadow: var(--viz-tooltip-shadow);
   --vis-dark-tooltip-background-color: color-mix(in srgb, var(--ui-bg) 82%, transparent);
   --vis-dark-tooltip-border-color: var(--ui-border);
   --vis-dark-tooltip-text-color: var(--ui-text);
   --vis-timeline-line-hover-stroke-color: var(--ui-text);
-  --vis-timeline-line-hover-stroke-width: 2px;
+  --vis-timeline-line-hover-stroke-width: var(--viz-timeline-hover-stroke-width);
   --vis-timeline-cursor: pointer;
 }
 
 /* Tooltip content. The same shape is used by every chart and by the map. */
 .tip {
   display: grid;
-  gap: 6px;
-  min-width: 11rem;
-  max-width: 18rem;
-  font-size: 14px;
+  gap: var(--space-tip-gap);
+  min-width: var(--viz-tooltip-min-width);
+  max-width: var(--viz-tooltip-max-width);
+  font-size: var(--viz-tooltip-text-size);
   line-height: 1.35;
   letter-spacing: -0.01em;
 }
@@ -66,29 +79,29 @@
 }
 
 .tip-sub {
-  margin-top: -4px;
+  margin-top: calc(-1 * var(--space-tip-sub-offset));
   color: var(--ui-text-muted);
-  font-size: 12px;
+  font-size: var(--viz-tooltip-subtext-size);
 }
 
 .tip-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-tip-row-gap);
 }
 
 .tip-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-tip-label-gap);
   color: var(--ui-text-muted);
 }
 
 .tip-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 9999px;
+  width: var(--viz-tooltip-dot-size);
+  height: var(--viz-tooltip-dot-size);
+  border-radius: var(--viz-tooltip-dot-radius);
 }
 
 .tip-value {
@@ -97,21 +110,21 @@
 }
 
 .tip-note {
-  padding-top: 6px;
-  border-top: 1px solid var(--ui-border);
+  padding-top: var(--space-tip-gap);
+  border-top: var(--hairline-width) solid var(--ui-border);
   color: var(--ui-text-muted);
-  font-size: 12px;
+  font-size: var(--viz-tooltip-subtext-size);
 }
 
 /* The map popup follows the same card. */
 .map-tip .maplibregl-popup-content {
-  padding: 12px 14px;
-  border: 1px solid var(--ui-border);
-  border-radius: 11px;
+  padding: var(--space-tip-padding);
+  border: var(--hairline-width) solid var(--ui-border);
+  border-radius: var(--viz-tooltip-radius);
   background: color-mix(in srgb, var(--ui-bg) 82%, transparent);
   color: var(--ui-text);
-  box-shadow: 0 2px 3px rgb(0 0 0 / 0.12);
-  backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: var(--viz-tooltip-shadow);
+  backdrop-filter: var(--viz-tooltip-backdrop);
   pointer-events: none;
 }
 

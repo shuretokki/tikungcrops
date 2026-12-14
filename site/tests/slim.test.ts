@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { describe, expect, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 import { mainSeasonDates, seasonBands, slimSeasons } from '../app/utils/landing'
 import type { SeasonRow } from '../app/composables/useArea'
 
@@ -23,7 +23,8 @@ const full = (year: number): SeasonRow => ({
 describe('slimSeasons', () => {
   it('keeps only the columns the pages read', () => {
     const [row] = slimSeasons([full(2024)])
-    expect(Object.keys(row!).sort()).toEqual(['flood_median', 'flood_start', 'harvest_end', 'harvest_median', 'rice_area_ha', 'season', 'unit', 'year'])
+    assert(row)
+    expect(Object.keys(row).sort()).toEqual(['flood_median', 'flood_start', 'harvest_end', 'harvest_median', 'rice_area_ha', 'season', 'unit', 'year'])
   })
 
   it('gives the same bands and dates as the full rows', () => {

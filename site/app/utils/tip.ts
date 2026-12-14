@@ -9,7 +9,7 @@ export interface TipRow { label: string, value: string, color?: string }
 export interface TipInput { title: string, subtitle?: string, rows?: TipRow[], note?: string }
 
 const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' }
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ESCAPES[c]!)
+const esc = (s: string) => s.replace(/[&<>"']/g, c => ESCAPES[c] ?? c)
 
 export function tip({ title, subtitle, rows = [], note }: TipInput) {
   const head = `<div class="tip-title">${esc(title)}</div>${subtitle ? `<div class="tip-sub">${esc(subtitle)}</div>` : ''}`

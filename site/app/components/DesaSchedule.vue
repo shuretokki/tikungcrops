@@ -11,7 +11,7 @@ const props = withDefaults(defineProps<{
   ordered?: boolean
   showToday?: boolean
   note?: string
-}>(), { ordered: false, showToday: true, note: undefined })
+}>(), { ordered: false, showToday: true })
 const t = COPY.landing.schedule
 
 interface Item { row: string, start: number, length: number, color: string, tip: string }

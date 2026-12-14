@@ -73,6 +73,34 @@ export default defineNuxtConfig({
     serverAssets: [{ baseName: 'areas', dir: fileURLToPath(new URL('../data/web', import.meta.url)) }]
   },
 
+  typescript: {
+    strict: true,
+    tsConfig: {
+      compilerOptions: {
+        exactOptionalPropertyTypes: true,
+        noUncheckedIndexedAccess: true,
+        noPropertyAccessFromIndexSignature: true,
+        noImplicitReturns: true,
+        noFallthroughCasesInSwitch: true,
+        noUnusedLocals: true,
+        noUnusedParameters: true,
+        noUncheckedSideEffectImports: true
+      }
+    },
+    appTsConfig: {
+      include: ['../tests/**/*.ts'],
+      vueCompilerOptions: {
+        strictVModel: true,
+        checkUnknownEvents: true,
+        checkUnknownDirectives: true,
+        checkUnknownComponents: true
+      }
+    },
+    serverTsConfig: {
+      compilerOptions: { noUncheckedSideEffectImports: true }
+    }
+  },
+
   eslint: {
     config: {
       stylistic: {
