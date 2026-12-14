@@ -3,6 +3,15 @@ import withNuxt from './.nuxt/eslint.config.mjs'
 import betterTailwindcss from 'eslint-plugin-better-tailwindcss'
 import { getDefaultAttributes } from 'eslint-plugin-better-tailwindcss/api/defaults'
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
+import tseslint from 'typescript-eslint'
+
+const tsFiles = ['app/**/*.ts', 'server/**/*.ts', 'tests/**/*.ts']
+const vueFiles = ['app/**/*.vue']
+const typedFiles = [...tsFiles, ...vueFiles]
+const typedPresets = [
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked
+].filter(config => config.rules).map(({ name, rules }) => ({ name, rules, files: typedFiles }))
 
 export default withNuxt(
   betterTailwindcss.configs['correctness-error'],
@@ -27,5 +36,47 @@ export default withNuxt(
     // To undo, delete this block and give each region a real link.
     files: ['app/components/OutlineMap.vue'],
     rules: { 'vuejs-accessibility/no-static-element-interactions': 'off' }
+  },
+  {
+    files: ['tools/stylelint/*.mjs'],
+    rules: { '@stylistic/arrow-parens': ['error', 'as-needed'] }
+  },
+  ...typedPresets,
+  {
+    files: tsFiles,
+    languageOptions: { parser: tseslint.parser }
+  },
+  {
+    files: vueFiles,
+    languageOptions: { parserOptions: { parser: tseslint.parser } }
+  },
+  {
+    files: typedFiles,
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+        extraFileExtensions: ['.vue']
+      }
+    },
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/restrict-template-expressions': ['error', {
+        allow: [],
+        allowAny: false,
+        allowArray: false,
+        allowBoolean: false,
+        allowNullish: false,
+        allowNumber: true,
+        allowRegExp: false,
+        allowNever: false
+      }],
+      'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+      'complexity': ['warn', 12]
+    }
   }
-)
+).override('nuxt/typescript/setup', {
+  plugins: { '@typescript-eslint': tseslint.plugin }
+})

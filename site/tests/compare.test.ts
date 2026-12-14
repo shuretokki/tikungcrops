@@ -34,7 +34,7 @@ describe('latestIntensity', () => {
 })
 
 describe('growingShare', () => {
-  const cur = (unit: string, stage: CurrentRow['stage'], paddy_ha: number) => ({ unit, stage, paddy_ha }) as CurrentRow
+  const cur = (unit: string, stage: CurrentRow['stage'], paddy_ha: number): CurrentRow => ({ unit, stage, paddy_ha })
 
   it('counts planted and peaked paddy against all readable paddy', () => {
     const rows = [cur('A', 'planted', 30), cur('A', 'peaked', 10), cur('A', 'fallow', 60)]
@@ -73,6 +73,6 @@ describe('rank', () => {
   it('does not change the input array', () => {
     const input = [{ unit: 'B', value: 1 }, { unit: 'A', value: 2 }]
     rank(input)
-    expect(input[0]!.unit).toBe('B')
+    expect(input[0]?.unit).toBe('B')
   })
 })

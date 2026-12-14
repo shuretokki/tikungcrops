@@ -11,7 +11,7 @@ export function useQueryChoice<T extends string>(key: string, allowed: readonly 
       return (allowed as readonly string[]).includes(v) ? v as T : fallback
     },
     set: (v) => {
-      router.replace({ query: { ...route.query, [key]: v === fallback ? undefined : v } })
+      void router.replace({ query: { ...route.query, [key]: v === fallback ? undefined : v } })
     }
   })
 }

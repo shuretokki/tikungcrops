@@ -4,30 +4,51 @@
  */
 
 /* Sizes follow the Apple DESIGN.md. */
+
 /* Body text is 17px, the primary button is 44px tall, and the hero button is 52px tall. */
+
 /* Sizes use rem, so they grow with the user's text size. */
+
 /* On touch devices the small controls also reach 44px. */
+
 /* To force the touch sizes, set data-density="touch" on <html>. */
+
 /* The two touch blocks are identical, so edit both. */
 
 :root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+  --space-9: 3rem;
+  --space-10: 4rem;
+  --space-11: 5rem;
+  --space-12: 6rem;
+  --space-tip-gap: 6px;
+  --space-tip-padding: 12px 14px;
+  --space-tip-row-gap: 16px;
+  --space-tip-label-gap: 8px;
+  --space-tip-sub-offset: 4px;
+  --frame-content: 80rem;
+  --hairline-width: 1px;
   --body-size: 1.0625rem;
   --body-lh: 1.47;
   --field-text: 1.0625rem;
-
   --ctl-compact: 1.75rem;
   --ctl-default: 2rem;
   --ctl-field-sm: 2.25rem;
   --ctl-medium: 2.5rem;
   --ctl-large: 2.75rem;
   --ctl-touch: 3.25rem;
-
   --row-head: 2.5rem;
   --row: 2.75rem;
   --row-menu: 2.25rem;
   --header-h: 3.25rem;
   --ui-header-height: var(--header-h);
-
   --px-tight: 0.75rem;
   --px-normal: 1.375rem;
   --px-field: 1.25rem;
@@ -38,20 +59,16 @@
   --pad-modal: 1.5rem;
   --pad-alert-x: 1rem;
   --pad-alert-y: 0.75rem;
-
   --icon-ui: 1.125rem;
   --icon-sm: 1rem;
-
   --sw-w: 2.5rem;
   --sw-h: 1.5rem;
   --sw-thumb: 1.25rem;
   --sw-shift: 1rem;
-
   --cb-size: 1.25rem;
   --cb-icon: 1rem;
   --rd-dot: 0.5rem;
   --tap-min: 2.75rem;
-
   --badge-h: 1.125rem;
   --badge-text: 11px;
 }

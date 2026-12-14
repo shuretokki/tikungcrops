@@ -5,7 +5,7 @@ import desaImages from '~/data/desa-images.json'
 
 const t = COPY.desa
 const route = useRoute()
-const unit = computed(() => String(route.params.unit))
+const unit = computed(() => String(route.params['unit']))
 const area = AREAS.tikung
 const { data: meta } = await useAreaFile<Meta>(area, 'meta.json')
 const { data: current } = await useAreaFile<CurrentRow[]>(area, 'current.json')
@@ -16,7 +16,7 @@ const { data: rainMonths } = await useAreaRainMonths(area, unit)
 const { data: desa } = await useAreaFile<FeatureCollection>(area, 'boundaries.geojson')
 const { data: cells } = useAreaClientFile<Cell[]>(area, 'cells.json')
 
-type DesaImage = { file: string, width: number, height: number, outline: string, date: string }
+interface DesaImage { file: string, width: number, height: number, outline: string, date: string }
 const images: Record<string, DesaImage> = desaImages
 const info = computed(() => meta.value?.units.find(u => u.unit === unit.value))
 const photo = computed(() => images[unit.value])
@@ -28,7 +28,6 @@ const stages = computed(() => stageTotals((current.value ?? []).filter(r => r.un
 const mt1 = computed(() => mainSeasonDates((seasons.value ?? []).filter(s => s.unit === unit.value)))
 const schedule = computed(() => (mt1.value ? [{ unit: unit.value, plant: mt1.value.plant, harvest: mt1.value.harvest }] : []))
 const history = computed(() => seasonHistory((seasons.value ?? []).filter(s => s.unit === unit.value)))
-const historyRows = computed(() => history.value.map(h => ({ unit: unit.value, plant: h.plant, harvest: h.harvest, label: COPY.history.label(h.year) })))
 const onset = computed(() => onsetShift((seasons.value ?? []).filter(s => s.unit === unit.value)))
 const summary = computed(() => (mt1.value ? [t.summary.usual(day(mt1.value.plant), day(mt1.value.harvest)), ...(onset.value ? [t.summary.onset(onset.value.shift, onset.value.year)] : [])].join(' ') : null))
 const lastRain = computed(() => rainMonths.value?.at(-1))
@@ -84,7 +83,6 @@ const weeks = computed(() => {
     })
     .sort((a, b) => a.week.localeCompare(b.week))
 })
-const weekMax = computed(() => Math.max(1, ...weeks.value.map(w => w.expected_ha)))
 
 // The range comes from the calibrated weekly curve. A desa with fewer than three forecast cells shows no sentence, because the range would be too thin to trust.
 const MIN_CELLS = 3
@@ -275,77 +273,15 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         </div>
       </section>
 
-      <section class="tile flex flex-col gap-10">
-        <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
-          {{ t.groups.history }}
-        </h2>
-        <div class="grid gap-10 lg:grid-cols-[3fr_2fr]">
-          <div
-            v-if="history.length"
-            class="flex flex-col gap-6"
-          >
-            <div class="flex flex-col gap-2">
-              <h3 class="text-xl font-semibold">
-                {{ COPY.history.title }}
-              </h3>
-              <p class="text-muted">
-                {{ COPY.history.body }}
-              </p>
-            </div>
-            <DesaSchedule
-              :rows="historyRows"
-              :today="today"
-              :show-today="false"
-              ordered
-              :note="COPY.history.note"
-            />
-            <ChartTable
-              :caption="COPY.history.title"
-              :columns="[COPY.history.columns.season, COPY.history.columns.plant, COPY.history.columns.harvest, COPY.history.columns.ha]"
-              :rows="history.map(h => [COPY.history.label(h.year), day(h.plant), day(h.harvest), formatHa(h.ha)])"
-            />
-          </div>
-          <div class="flex flex-col gap-6">
-            <h3 class="text-xl font-semibold">
-              {{ t.harvest.title }}
-            </h3>
-            <p
-              v-if="harvestLine"
-              class="font-semibold"
-            >
-              {{ harvestLine }}
-            </p>
-            <ul
-              v-if="weeks.length"
-              class="flex flex-col gap-3"
-            >
-              <li
-                v-for="w in weeks"
-                :key="w.week"
-                class="grid grid-cols-[1fr_12rem] items-center gap-3"
-              >
-                <span class="h-3 rounded-sm bg-muted">
-                  <span
-                    class="block h-full rounded-sm bg-(--viz-2)"
-                    :style="{ width: `${(w.expected_ha / weekMax) * 100}%` }"
-                  />
-                </span>
-                <span class="text-sm text-muted tabular-nums">{{ t.harvest.row(formatDate(w.week, { day: 'numeric', month: 'short' }), formatHa(w.expected_ha)) }}</span>
-              </li>
-            </ul>
-            <p
-              v-else
-              class="flex items-center gap-3 rounded-md bg-muted p-4 text-sm"
-            >
-              <UIcon
-                name="i-lucide-calendar-clock"
-                class="size-5 shrink-0 text-(--ui-primary)"
-              />
-              {{ t.harvest.empty(mt1 ? day(mt1.harvest) : null) }}
-            </p>
-          </div>
-        </div>
-      </section>
+      <DesaSeasonHistory
+        :unit="unit"
+        :today="today"
+        :history="history"
+        :weeks="weeks"
+        :harvest-line="harvestLine"
+        :harvest-day="mt1?.harvest ?? null"
+        :format-day="day"
+      />
 
       <section class="tile tile-parchment flex flex-col gap-10">
         <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
@@ -419,7 +355,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
           {{ t.map.title }}
         </h2>
-        <div class="h-[62svh] overflow-hidden rounded-[18px]">
+        <div class="h-[62svh] overflow-hidden rounded-lg">
           <ClientOnly>
             <AreaMap
               :outer="null"

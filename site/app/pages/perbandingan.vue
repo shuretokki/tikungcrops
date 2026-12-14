@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { AREAS, useAreaFile, useAreaOutlines, type CurrentRow, type IntensityRow, type Meta } from '~/composables/useArea'
+import { hasCompleteIntensity } from '~/utils/compare'
 
 type Metric = 'sawah' | 'intensitas' | 'tumbuh'
 type View = 'peta' | 'tabel'
@@ -74,9 +75,9 @@ watch(metric, (m) => {
 const TREND_W = 180
 const TREND_H = 40
 const trend = computed(() => {
-  const rows = (intensityRows.value ?? []).filter(r => r.complete && r.ip_all !== null)
+  const rows = (intensityRows.value ?? []).filter(hasCompleteIntensity)
   const years = [...new Set(rows.map(r => r.year))].sort((a, b) => a - b)
-  const values = rows.map(r => r.ip_all!)
+  const values = rows.map(r => r.ip_all)
   const lo = Math.min(...values)
   const hi = Math.max(...values)
   const span = hi - lo || 1
@@ -85,8 +86,8 @@ const trend = computed(() => {
     const first = own[0]
     const last = own.at(-1)
     if (!first || !last || own.length < 2) return []
-    const points = own.map(r => `${(years.indexOf(r.year) / Math.max(1, years.length - 1)) * TREND_W},${TREND_H - 4 - ((r.ip_all! - lo) / span) * (TREND_H - 8)}`).join(' ')
-    return [{ unit, points, last: last.ip_all!, delta: last.ip_all! - first.ip_all!, fromYear: first.year, toYear: last.year }]
+    const points = own.map(r => `${(years.indexOf(r.year) / Math.max(1, years.length - 1)) * TREND_W},${TREND_H - 4 - ((r.ip_all - lo) / span) * (TREND_H - 8)}`).join(' ')
+    return [{ unit, points, last: last.ip_all, delta: last.ip_all - first.ip_all, fromYear: first.year, toYear: last.year }]
   }).sort((a, b) => b.last - a.last)
   return { items, from: years[0], to: years.at(-1) }
 })
@@ -283,7 +284,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
     </section>
 
     <section
-      v-if="trend.items.length"
+      v-if="trend.items.length && trend.from !== undefined && trend.to !== undefined"
       class="tile tile-parchment flex flex-col gap-8"
     >
       <header class="flex max-w-2xl flex-col gap-3">
@@ -291,7 +292,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
           {{ t.trend.title }}
         </h2>
         <p class="text-muted">
-          {{ t.trend.body(trend.from!, trend.to!) }}
+          {{ t.trend.body(trend.from, trend.to) }}
         </p>
       </header>
       <ul class="flex flex-col divide-y divide-default border-y border-default">

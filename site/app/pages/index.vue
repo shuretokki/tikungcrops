@@ -35,7 +35,7 @@ const desaCards = computed(() => units.value.map((u) => {
   const own = stageTotals((current.value ?? []).filter(r => r.unit === u.unit))
   const sum = STAGE_ORDER.reduce((s, k) => s + own[k], 0) || 1
   const known = STAGE_ORDER.filter(k => k !== 'unknown')
-  const top = known.reduce((best, k) => (own[k] > own[best] ? k : best), known[0]!)
+  const top = known.reduce((best, k) => (own[k] > own[best] ? k : best), 'planted')
   return { unit: u.unit, paddy: u.paddy_ha, stage: top, mix: STAGE_ORDER.map(k => ({ key: k, share: own[k] / sum })) }
 }))
 const outlines = computed(() => desaOutlines(desa.value))
@@ -54,43 +54,63 @@ const STAGE_FILL: Record<Stage, string> = {
 
 // Three headlines in the shape of a FAO GIEWS country brief: season, land, rain.
 // Each has one large figure, so the tile reads at a glance.
-const snapshot = computed(() => {
+interface SnapshotItem {
+  key: 'season' | 'fallow' | 'rain'
+  value: string
+  valueLabel: string
+  title: string
+  body: string
+}
+
+const seasonSnapshot = computed<SnapshotItem | undefined>(() => {
   const s = t.snapshot
-  const items: { key: 'season' | 'fallow' | 'rain', value: string, valueLabel: string, title: string, body: string }[] = []
-  if (main.value) {
-    items.push(progress.value === null
-      ? { key: 'season', value: monthName(main.value.start, 'short'), valueLabel: s.labels.seasonOutside, title: s.season.outside, body: s.season.outsideBody(monthName(main.value.start)) }
-      : { key: 'season', value: pct(progress.value), valueLabel: s.labels.seasonDuring, title: s.season.during(pct(progress.value)), body: s.season.duringBody(monthName(main.value.end)) })
-  }
+  const band = main.value
+  if (!band) return undefined
+  return progress.value === null
+    ? { key: 'season', value: monthName(band.start, 'short'), valueLabel: s.labels.seasonOutside, title: s.season.outside, body: s.season.outsideBody(monthName(band.start)) }
+    : { key: 'season', value: pct(progress.value), valueLabel: s.labels.seasonDuring, title: s.season.during(pct(progress.value)), body: s.season.duringBody(monthName(band.end)) }
+})
+
+const fallowSnapshot = computed<SnapshotItem | undefined>(() => {
+  const s = t.snapshot
   // Cloud-hidden land is left out of the share, because a cloudy wet season would otherwise look greener or barer than it is.
   const hidden = stages.value.unknown
   const readable = stageSum.value - hidden
-  if (readable > 0) {
-    const share = pct(stages.value.fallow / readable)
-    const offSeason = progress.value === null
-    items.push({ key: 'fallow', value: share, valueLabel: s.labels.fallow(formatHa(readable)), title: offSeason ? s.fallow.offSeason(formatDate(meta.value?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) : s.fallow.title(share), body: s.fallow.body(formatHa(stages.value.fallow), formatHa(readable), formatHa(hidden)) })
+  if (!(readable > 0)) return undefined
+  const share = pct(stages.value.fallow / readable)
+  const offSeason = progress.value === null
+  return {
+    key: 'fallow',
+    value: share,
+    valueLabel: s.labels.fallow(formatHa(readable)),
+    title: offSeason ? s.fallow.offSeason(formatDate(meta.value?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) : s.fallow.title(share),
+    body: s.fallow.body(formatHa(stages.value.fallow), formatHa(readable), formatHa(hidden))
   }
-  const last = rainMonths.value?.at(-1)
-  if (last) {
-    const base = rainBaseline(last)
-    const v = rainVerdict(last.mm, base)
-    const p = signedPercent(v.pct).replace('+', '')
-    const word = v.kind === 'wetter' ? s.rain.wetter(p) : v.kind === 'drier' ? s.rain.drier(p) : s.rain[v.kind]
-    const month = new Date(Date.UTC(last.year, last.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-    const mm = Math.round(last.mm).toLocaleString('id-ID')
-    const baseText = Math.round(base).toLocaleString('id-ID')
-    const veryDry = v.kind === 'drier' && v.pct >= 0.9
-    const hasPct = (v.kind === 'wetter' || v.kind === 'drier') && !veryDry
-    items.push({
-      key: 'rain',
-      value: hasPct ? `${v.kind === 'drier' ? '-' : '+'}${p}` : `${mm} mm`,
-      valueLabel: hasPct ? s.labels.rainPct : s.labels.rainMm(baseText),
-      title: veryDry ? s.rain.veryDry(month) : s.rain.title(month, word),
-      body: s.rain.body(mm, baseText)
-    })
-  }
-  return items
 })
+
+const rainSnapshot = computed<SnapshotItem | undefined>(() => {
+  const s = t.snapshot
+  const last = rainMonths.value?.at(-1)
+  if (!last) return undefined
+  const base = rainBaseline(last)
+  const v = rainVerdict(last.mm, base)
+  const p = signedPercent(v.pct).replace('+', '')
+  const word = v.kind === 'wetter' ? s.rain.wetter(p) : v.kind === 'drier' ? s.rain.drier(p) : s.rain[v.kind]
+  const month = new Date(Date.UTC(last.year, last.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const mm = Math.round(last.mm).toLocaleString('id-ID')
+  const baseText = Math.round(base).toLocaleString('id-ID')
+  const veryDry = v.kind === 'drier' && v.pct >= 0.9
+  const hasPct = (v.kind === 'wetter' || v.kind === 'drier') && !veryDry
+  return {
+    key: 'rain',
+    value: hasPct ? `${v.kind === 'drier' ? '-' : '+'}${p}` : `${mm} mm`,
+    valueLabel: hasPct ? s.labels.rainPct : s.labels.rainMm(baseText),
+    title: veryDry ? s.rain.veryDry(month) : s.rain.title(month, word),
+    body: s.rain.body(mm, baseText)
+  }
+})
+
+const snapshot = computed(() => [seasonSnapshot.value, fallowSnapshot.value, rainSnapshot.value].filter(item => item !== undefined))
 
 definePageMeta({ layout: 'tiles' })
 

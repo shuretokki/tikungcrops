@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
 // SPDX-License-Identifier: Apache-2.0
 
-import { describe, expect, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 import { dayOfYear, mainSeasonDates, onsetShift, rainBaseline, rainByMonth, rainVerdict, seasonBands, seasonHistory, seasonProgress, stageTotals } from '../app/utils/landing'
 import type { CurrentRow, RainRow, SeasonRow } from '../app/composables/useArea'
 
@@ -78,18 +78,19 @@ describe('rain band', () => {
   const rows = [january(2018, 50), january(2019, 400), january(2020, 100), january(2021, 100), january(2022, 100), january(2023, 100), january(2024, 100), january(2025, 300)]
 
   it('takes the minimum and maximum of earlier years in the same calendar month', () => {
-    const m = rainByMonth(rows, 1)[0]!
-    expect(m.year).toBe(2025)
-    expect(m.lo).toBe(50)
-    expect(m.hi).toBe(400)
+    const [m] = rainByMonth(rows, 1)
+    expect(m?.year).toBe(2025)
+    expect(m?.lo).toBe(50)
+    expect(m?.hi).toBe(400)
   })
 
   it('averages only the five latest earlier years, so 2018 and 2019 drop out', () => {
-    expect(rainByMonth(rows, 1)[0]!.mean5).toBe(100)
+    expect(rainByMonth(rows, 1)[0]?.mean5).toBe(100)
   })
 
   it('has no band for the first year and falls back to the normal', () => {
-    const first = rainByMonth([january(2018, 50)], 1)[0]!
+    const [first] = rainByMonth([january(2018, 50)], 1)
+    assert(first)
     expect(first.lo).toBeUndefined()
     expect(rainBaseline(first)).toBe(100)
     expect(rainBaseline({ ...first, mean5: 80 })).toBe(80)
@@ -101,15 +102,15 @@ describe('onsetShift', () => {
 
   it('compares the newest planting peak with the mean of the five seasons before it', () => {
     const rows = [peak(2019, '11-20'), peak(2020, '11-20'), peak(2021, '11-20'), peak(2022, '11-20'), peak(2023, '11-20'), peak(2024, '11-20'), peak(2025, '12-04')]
-    const s = onsetShift(rows)!
-    expect(s.year).toBe(2025)
-    expect(s.shift).toBe(14)
-    expect(s.priorSeasons).toBe(5)
+    const s = onsetShift(rows)
+    expect(s?.year).toBe(2025)
+    expect(s?.shift).toBe(14)
+    expect(s?.priorSeasons).toBe(5)
   })
 
   it('is negative when the peak came earlier', () => {
     const rows = [peak(2021, '11-20'), peak(2022, '11-20'), peak(2023, '11-20'), peak(2024, '11-10')]
-    expect(onsetShift(rows)!.shift).toBe(-10)
+    expect(onsetShift(rows)?.shift).toBe(-10)
   })
 
   it('needs at least three earlier seasons', () => {
@@ -118,7 +119,7 @@ describe('onsetShift', () => {
 
   it('ignores seasons whose peak is outside the October to January window', () => {
     const rows = [peak(2020, '11-20'), peak(2021, '11-20'), peak(2022, '11-20'), peak(2023, '11-20'), season({ year: 2024, flood_median: '2024-03-10' })]
-    expect(onsetShift(rows)!.year).toBe(2023)
+    expect(onsetShift(rows)?.year).toBe(2023)
   })
 })
 
@@ -146,8 +147,8 @@ describe('seasonHistory', () => {
     ]
     const h = seasonHistory(rows)
     expect(h.map(s => s.year)).toEqual([2022, 2024])
-    expect(h[1]!.plant).toBe(dayOfYear('2001-11-25'))
-    expect(h[1]!.harvest).toBe(dayOfYear('2001-03-10'))
+    expect(h[1]?.plant).toBe(dayOfYear('2001-11-25'))
+    expect(h[1]?.harvest).toBe(dayOfYear('2001-03-10'))
   })
 })
 
