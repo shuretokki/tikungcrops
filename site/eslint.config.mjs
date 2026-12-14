@@ -6,7 +6,7 @@ import { getDefaultAttributes } from 'eslint-plugin-better-tailwindcss/api/defau
 import vuejsAccessibility from 'eslint-plugin-vuejs-accessibility'
 import tseslint from 'typescript-eslint'
 
-const tsFiles = ['app/**/*.ts', 'server/**/*.ts', 'tests/**/*.ts']
+const tsFiles = ['app/**/*.ts', 'server/**/*.ts', 'tests/**/*.ts', 'e2e/**/*.ts', 'playwright.config.ts']
 const vueFiles = ['app/**/*.vue']
 const typedFiles = [...tsFiles, ...vueFiles]
 const typedPresets = [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked]

@@ -12,6 +12,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:prepare": "node e2e/prepare.ts",
     "knip": "knip",
     "typecheck": "nuxt typecheck",
     "generate": "nuxt generate",

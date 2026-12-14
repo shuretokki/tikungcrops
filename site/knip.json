@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["app/**/*.{ts,vue}", "server/**/*.ts", "tests/**/*.test.ts"],
-  "project": ["app/**/*.{ts,vue}", "server/**/*.ts", "tests/**/*.ts"],
+  "entry": ["app/**/*.{ts,vue}", "server/**/*.ts", "tests/**/*.test.ts", "e2e/**/*.spec.ts"],
+  "project": ["app/**/*.{ts,vue}", "server/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts"],
   "ignoreDependencies": ["@commitlint/cli", "@iconify-json/lucide", "@iconify-json/simple-icons", "vue-tsc"]
 }

@@ -4,6 +4,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'node:url'
 
+const areaAssetsDir = process.env['E2E_USE_PUBLIC_JSON'] === '1' ? './public/json' : '../data/web'
+
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
@@ -71,7 +73,7 @@ export default defineNuxtConfig({
     // every page is prerendered, so the site needs no server
     prerender: { crawlLinks: true, routes: ['/'] },
     // pages read the exported JSON from data/web through server/api while they prerender
-    serverAssets: [{ baseName: 'areas', dir: fileURLToPath(new URL('../data/web', import.meta.url)) }]
+    serverAssets: [{ baseName: 'areas', dir: fileURLToPath(new URL(areaAssetsDir, import.meta.url)) }]
   },
 
   typescript: {
@@ -96,6 +98,10 @@ export default defineNuxtConfig({
         checkUnknownDirectives: true,
         checkUnknownComponents: true
       }
+    },
+    nodeTsConfig: {
+      include: ['../e2e/**/*.ts', '../playwright.config.ts'],
+      compilerOptions: { types: ['node'] }
     },
     serverTsConfig: {
       compilerOptions: { noUncheckedSideEffectImports: true }
