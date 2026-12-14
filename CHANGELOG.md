@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.4](https://github.com/shuretokki/tikungcrops/compare/v0.1.3...v0.1.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** update minor and patch dependencies ([#91](https://github.com/shuretokki/tikungcrops/issues/91)) ([88f56b2](https://github.com/shuretokki/tikungcrops/commit/88f56b26866fa5a469f70d66382c9b09b8ed4b38))
+
 ## [0.1.3](https://github.com/shuretokki/tikungcrops/compare/v0.1.2...v0.1.3) (2026-11-26)
 
 
