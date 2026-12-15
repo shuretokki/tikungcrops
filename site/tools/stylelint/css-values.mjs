@@ -21,7 +21,9 @@ export function parseValue(value) {
     return parse(value, {
       context: 'value',
       parseCustomProperty: true,
-      onParseError(error) { throw error }
+      onParseError(error) {
+        throw error
+      }
     })
   } catch (error) {
     if (error.name !== 'SyntaxError') throw error
@@ -54,8 +56,11 @@ function isTopLevelTheme(node) {
 }
 
 export function isTokenDefinitionBlock(node, file) {
-  return file && tokenFiles.has(relative(cssDirectory, file))
-    && (isTokenBlock(node, /^(?::root|\.dark)$/i) || isTopLevelTheme(node) || isDensityBlock(node, file))
+  return (
+    file &&
+    tokenFiles.has(relative(cssDirectory, file)) &&
+    (isTokenBlock(node, /^(?::root|\.dark)$/i) || isTopLevelTheme(node) || isDensityBlock(node, file))
+  )
 }
 
 export function isDensityFile(file) {
@@ -64,6 +69,5 @@ export function isDensityFile(file) {
 
 export function isDensityBlock(node, file) {
   if (!isDensityFile(file)) return false
-  return isTokenBlock(node, /^:root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*$/i)
-    || isTopLevelTheme(node)
+  return isTokenBlock(node, /^:root(?:\[[^\]]+\]|:not\(\[[^\]]+\]\))*$/i) || isTopLevelTheme(node)
 }

@@ -1,5 +1,12 @@
 <script setup lang="ts">
-import { AREAS, useAreaFile, useAreaOutlines, useAreaRainMonths, useAreaSeasons, type Meta } from '~/composables/useArea'
+import {
+  AREAS,
+  useAreaFile,
+  useAreaOutlines,
+  useAreaRainMonths,
+  useAreaSeasons,
+  type Meta
+} from '~/composables/useArea'
 
 const t = COPY.landing
 const k = COPY.kalender
@@ -12,27 +19,34 @@ const { data: outlines } = await useAreaOutlines(area)
 const mm = (v: number) => Math.round(v).toLocaleString('id-ID')
 const units = computed(() => meta.value?.units ?? [])
 const bands = computed(() => seasonBands(seasons.value ?? []))
-const main = computed(() => bands.value.find(b => b.season === 'MT1'))
+const main = computed(() => bands.value.find((b) => b.season === 'MT1'))
 const today = useToday()
 
 // Typical main-season dates per desa, from the reliable past seasons of that desa.
-const schedule = computed(() => units.value.flatMap((u) => {
-  const mt1 = mainSeasonDates((seasons.value ?? []).filter(s => s.unit === u.unit))
-  return mt1 ? [{ unit: u.unit, plant: mt1.plant, harvest: mt1.harvest }] : []
-}))
+const schedule = computed(() =>
+  units.value.flatMap((u) => {
+    const mt1 = mainSeasonDates((seasons.value ?? []).filter((s) => s.unit === u.unit))
+    return mt1 ? [{ unit: u.unit, plant: mt1.plant, harvest: mt1.harvest }] : []
+  })
+)
 
 // Desa with the latest planting come first. A desa needs three earlier seasons to have a baseline.
-const onsets = computed(() => units.value.flatMap((u) => {
-  const s = onsetShift((seasons.value ?? []).filter(r => r.unit === u.unit))
-  return s ? [{ unit: u.unit, ...s }] : []
-}).sort((a, b) => b.shift - a.shift))
-const onsetMax = computed(() => Math.max(1, ...onsets.value.map(o => Math.abs(o.shift))))
+const onsets = computed(() =>
+  units.value
+    .flatMap((u) => {
+      const s = onsetShift((seasons.value ?? []).filter((r) => r.unit === u.unit))
+      return s ? [{ unit: u.unit, ...s }] : []
+    })
+    .sort((a, b) => b.shift - a.shift)
+)
+const onsetMax = computed(() => Math.max(1, ...onsets.value.map((o) => Math.abs(o.shift))))
 const barStyle = (shift: number) => {
   const w = (Math.abs(shift) / onsetMax.value) * 50
   return { width: `${w}%`, left: shift > 0 ? '50%' : `${50 - w}%` }
 }
 
-const dayLabel = (d: number) => new Date(Date.UTC(2001, 0, 1 + d)).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const dayLabel = (d: number) =>
+  new Date(Date.UTC(2001, 0, 1 + d)).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 const SEP1 = dayOfYear('2001-09-01')
 // Days since 1 September, so planting in November and in January sort in the right order.
@@ -60,11 +74,11 @@ const sub = computed(() => {
   if (view.value === 'peta') return { short: k.map.hint, detail: null }
   return { short: k.tableBody, detail: k.tableDetail }
 })
-const measureItems: { label: string, value: Measure }[] = [
+const measureItems: { label: string; value: Measure }[] = [
   { label: k.measures.plant, value: 'plant' },
   { label: k.measures.harvest, value: 'harvest' }
 ]
-const mapValues = computed(() => Object.fromEntries(schedule.value.map(s => [s.unit, sinceSep(s[measure.value])])))
+const mapValues = computed(() => Object.fromEntries(schedule.value.map((s) => [s.unit, sinceSep(s[measure.value])])))
 
 // The table sorts on the clicked column. The date columns sort from 1 September, the same order as the season.
 type SortKey = 'unit' | Measure
@@ -80,16 +94,19 @@ function sortBy(key: SortKey) {
 const tableRows = computed(() => {
   const dir = sortDesc.value ? -1 : 1
   const key = sortKey.value
-  return [...schedule.value].sort((a, b) => key === 'unit'
-    ? dir * a.unit.localeCompare(b.unit)
-    : dir * (sinceSep(a[key]) - sinceSep(b[key])) || a.unit.localeCompare(b.unit))
+  return [...schedule.value].sort((a, b) =>
+    key === 'unit'
+      ? dir * a.unit.localeCompare(b.unit)
+      : dir * (sinceSep(a[key]) - sinceSep(b[key])) || a.unit.localeCompare(b.unit)
+  )
 })
 const ariaSort = (key: SortKey) => (sortKey.value === key ? (sortDesc.value ? 'descending' : 'ascending') : 'none')
-const sortIcon = (key: SortKey) => sortKey.value === key ? (sortDesc.value ? 'i-lucide-arrow-down' : 'i-lucide-arrow-up') : 'i-lucide-arrow-up-down'
+const sortIcon = (key: SortKey) =>
+  sortKey.value === key ? (sortDesc.value ? 'i-lucide-arrow-down' : 'i-lucide-arrow-up') : 'i-lucide-arrow-up-down'
 const query = ref('')
 const tableShown = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return q ? tableRows.value.filter(r => r.unit.toLowerCase().includes(q)) : tableRows.value
+  return q ? tableRows.value.filter((r) => r.unit.toLowerCase().includes(q)) : tableRows.value
 })
 // In the table the measure select picks the column that sorts the rows.
 watch(measure, (m) => {
@@ -97,7 +114,7 @@ watch(measure, (m) => {
   sortDesc.value = false
 })
 // A thin bar shows where the season of the desa sits in the year that starts on 1 September.
-const barOf = (r: { plant: number, harvest: number }) => {
+const barOf = (r: { plant: number; harvest: number }) => {
   const from = sinceSep(r.plant) / 365
   const to = Math.max(from + 0.02, sinceSep(r.harvest) / 365)
   return { left: `${from * 100}%`, width: `${(Math.min(to, 1) - from) * 100}%` }
@@ -105,7 +122,12 @@ const barOf = (r: { plant: number, harvest: number }) => {
 
 const months = computed(() => rainMonths.value ?? [])
 const lastMonth = computed(() => months.value.at(-1))
-const monthLabel = (m: RainMonth) => new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthLabel = (m: RainMonth) =>
+  new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  })
 
 definePageMeta({ layout: 'tiles' })
 useSeoMeta({ title: k.seoTitle, description: k.description })
@@ -113,10 +135,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
 
 <template>
   <div>
-    <section
-      data-figure="kalender-tanam"
-      class="tile flex flex-col gap-8"
-    >
+    <section data-figure="kalender-tanam" class="tile flex flex-col gap-8">
       <header class="flex max-w-3xl flex-col gap-4">
         <ScopeChip />
         <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
@@ -130,14 +149,17 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
       <div class="flex flex-col gap-5">
         <header class="flex max-w-3xl flex-col gap-1">
           <h2 class="text-2xl/[1.2] font-bold text-balance">
-            {{ view === 'kalender' && main ? t.calendar.title(monthName(main.start)) : view === 'peta' ? k.mapTitle(k.measures[measure]) : k.tableTitle }}
+            {{
+              view === 'kalender' && main
+                ? t.calendar.title(monthName(main.start))
+                : view === 'peta'
+                  ? k.mapTitle(k.measures[measure])
+                  : k.tableTitle
+            }}
           </h2>
           <p class="flex h-8 items-center gap-1 text-sm text-muted">
             {{ sub.short }}
-            <InfoTip
-              v-if="sub.detail"
-              :text="sub.detail"
-            />
+            <InfoTip v-if="sub.detail" :text="sub.detail" />
           </p>
         </header>
 
@@ -176,17 +198,13 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
         </div>
 
         <div class="lg:min-h-[48rem]">
-          <SeasonCalendar
-            v-if="view === 'kalender'"
-            :bands="bands"
-            :today="today"
-          />
+          <SeasonCalendar v-if="view === 'kalender'" :bands="bands" :today="today" />
 
           <OutlineMap
             v-else-if="view === 'peta'"
             :outlines="outlines"
             :values="mapValues"
-            :format="v => dayLabel((v + SEP1) % 365)"
+            :format="(v) => dayLabel((v + SEP1) % 365)"
             invert
             :min-label="k.map.early"
             :max-label="k.map.late"
@@ -195,13 +213,12 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
             class="mx-auto w-full max-w-3xl"
           />
 
-          <div
-            v-else
-            class="overflow-x-auto"
-          >
+          <div v-else class="overflow-x-auto">
             <table class="w-full text-left sm:min-w-[34rem]">
               <caption class="sr-only">
-                {{ k.tableTitle }}
+                {{
+                  k.tableTitle
+                }}
               </caption>
               <thead>
                 <tr class="border-b border-default text-sm">
@@ -216,14 +233,11 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                       @click="sortBy('unit')"
                     >
                       {{ t.schedule.columns.unit }}
-                      <UIcon
-                        :name="sortIcon('unit')"
-                        class="size-4 text-muted"
-                      />
+                      <UIcon :name="sortIcon('unit')" class="size-4 text-muted" />
                     </button>
                   </th>
                   <th
-                    v-for="m in (['plant', 'harvest'] as const)"
+                    v-for="m in ['plant', 'harvest'] as const"
                     :key="m"
                     scope="col"
                     :aria-sort="ariaSort(m)"
@@ -235,30 +249,17 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                       @click="sortBy(m)"
                     >
                       {{ k.measures[m] }}
-                      <UIcon
-                        :name="sortIcon(m)"
-                        class="size-4 text-muted"
-                      />
+                      <UIcon :name="sortIcon(m)" class="size-4 text-muted" />
                     </button>
                   </th>
-                  <th
-                    scope="col"
-                    class="hidden w-1/3 px-2 py-2 font-semibold sm:table-cell"
-                  >
+                  <th scope="col" class="hidden w-1/3 px-2 py-2 font-semibold sm:table-cell">
                     {{ k.trend }}
                   </th>
                 </tr>
               </thead>
               <tbody>
-                <tr
-                  v-for="r in tableShown"
-                  :key="r.unit"
-                  class="border-b border-default"
-                >
-                  <th
-                    scope="row"
-                    class="sticky left-0 z-10 bg-default py-3 pr-4 font-semibold"
-                  >
+                <tr v-for="r in tableShown" :key="r.unit" class="border-b border-default">
+                  <th scope="row" class="sticky left-0 z-10 bg-default py-3 pr-4 font-semibold">
                     <NuxtLink
                       :to="`/desa/${encodeURIComponent(r.unit)}`"
                       class="rounded-sm hover:text-(--ui-primary) focus-visible:outline-2 focus-visible:outline-(--ui-primary)"
@@ -272,24 +273,15 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
                   <td class="px-2 py-3 text-right tabular-nums">
                     {{ dayLabel(r.harvest) }}
                   </td>
-                  <td
-                    class="hidden px-2 py-3 sm:table-cell"
-                    aria-hidden="true"
-                  >
+                  <td class="hidden px-2 py-3 sm:table-cell" aria-hidden="true">
                     <span class="relative block h-2 rounded-full bg-muted">
-                      <span
-                        class="absolute inset-y-0 rounded-full bg-(--viz-3)"
-                        :style="barOf(r)"
-                      />
+                      <span class="absolute inset-y-0 rounded-full bg-(--viz-3)" :style="barOf(r)" />
                     </span>
                   </td>
                 </tr>
               </tbody>
             </table>
-            <p
-              v-if="!tableShown.length"
-              class="py-6 text-sm text-muted"
-            >
+            <p v-if="!tableShown.length" class="py-6 text-sm text-muted">
               {{ COPY.bandingkan.empty }}
             </p>
           </div>
@@ -297,10 +289,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
       </div>
     </section>
 
-    <section
-      v-if="onsets.length"
-      class="tile tile-parchment flex flex-col gap-10"
-    >
+    <section v-if="onsets.length" class="tile tile-parchment flex flex-col gap-10">
       <header class="flex max-w-2xl flex-col gap-3">
         <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
           {{ COPY.onset.title }}
@@ -317,10 +306,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
             class="grid items-center gap-x-4 gap-y-1.5 sm:grid-cols-[8rem_1fr_13rem]"
           >
             <span class="font-semibold">{{ o.unit }}</span>
-            <span
-              class="relative h-3 rounded-full bg-default"
-              aria-hidden="true"
-            >
+            <span class="relative h-3 rounded-full bg-default" aria-hidden="true">
               <span class="absolute inset-y-0 left-1/2 w-px bg-(--ui-border-accented)" />
               <span
                 class="absolute inset-y-0 rounded-full"
@@ -332,32 +318,26 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
               class="flex items-center gap-1.5 text-sm tabular-nums"
               :class="o.shift >= COPY.onset.lateAfter ? 'font-semibold text-(--ui-warning)' : 'text-muted'"
             >
-              <UIcon
-                v-if="o.shift >= COPY.onset.lateAfter"
-                name="i-lucide-clock-alert"
-                class="size-4 shrink-0"
-              />
-              <span
-                v-if="o.shift >= COPY.onset.lateAfter"
-                class="sr-only"
-              >{{ COPY.onset.late }}:</span>
+              <UIcon v-if="o.shift >= COPY.onset.lateAfter" name="i-lucide-clock-alert" class="size-4 shrink-0" />
+              <span v-if="o.shift >= COPY.onset.lateAfter" class="sr-only">{{ COPY.onset.late }}:</span>
               {{ COPY.onset.value(o.shift) }}, {{ COPY.onset.seasonOf(o.year) }}
             </span>
           </li>
         </ul>
         <ChartTable
           :caption="COPY.onset.title"
-          :columns="[COPY.onset.columns.unit, COPY.onset.columns.plant, COPY.onset.columns.mean, COPY.onset.columns.shift]"
-          :rows="onsets.map(o => [o.unit, dayLabel(o.plant), dayLabel(o.mean), o.shift])"
+          :columns="[
+            COPY.onset.columns.unit,
+            COPY.onset.columns.plant,
+            COPY.onset.columns.mean,
+            COPY.onset.columns.shift
+          ]"
+          :rows="onsets.map((o) => [o.unit, dayLabel(o.plant), dayLabel(o.mean), o.shift])"
         />
       </div>
     </section>
 
-    <section
-      v-if="lastMonth"
-      data-figure="hujan-bulanan"
-      class="tile flex flex-col gap-10"
-    >
+    <section v-if="lastMonth" data-figure="hujan-bulanan" class="tile flex flex-col gap-10">
       <header class="flex max-w-2xl flex-col gap-3">
         <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
           {{ t.rain.title }}
@@ -373,8 +353,22 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
         <RainBars :months="months" />
         <ChartTable
           :caption="t.rain.title"
-          :columns="[t.rain.columns.month, t.rain.columns.mm, t.rain.columns.normal, t.rain.columns.lo, t.rain.columns.hi]"
-          :rows="months.map(m => [monthLabel(m), mm(m.mm), mm(rainBaseline(m)), m.lo === undefined ? '-' : mm(m.lo), m.hi === undefined ? '-' : mm(m.hi)])"
+          :columns="[
+            t.rain.columns.month,
+            t.rain.columns.mm,
+            t.rain.columns.normal,
+            t.rain.columns.lo,
+            t.rain.columns.hi
+          ]"
+          :rows="
+            months.map((m) => [
+              monthLabel(m),
+              mm(m.mm),
+              mm(rainBaseline(m)),
+              m.lo === undefined ? '-' : mm(m.lo),
+              m.hi === undefined ? '-' : mm(m.hi)
+            ])
+          "
         />
         <p class="text-sm text-muted">
           {{ k.notesLink.text }}

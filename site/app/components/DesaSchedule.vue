@@ -2,19 +2,33 @@
 import { VisAxis, VisTimeline, VisTooltip, VisXYContainer } from '@unovis/vue'
 import { Timeline } from '@unovis/ts'
 
-export interface ScheduleRow { unit: string, plant: number, harvest: number, label?: string }
+export interface ScheduleRow {
+  unit: string
+  plant: number
+  harvest: number
+  label?: string
+}
 
-const props = withDefaults(defineProps<{
-  rows: ScheduleRow[]
-  today: number | null
-  // Keep the order of the rows instead of sorting by planting day.
-  ordered?: boolean
-  showToday?: boolean
-  note?: string
-}>(), { ordered: false, showToday: true })
+const props = withDefaults(
+  defineProps<{
+    rows: ScheduleRow[]
+    today: number | null
+    // Keep the order of the rows instead of sorting by planting day.
+    ordered?: boolean
+    showToday?: boolean
+    note?: string
+  }>(),
+  { ordered: false, showToday: true }
+)
 const t = COPY.landing.schedule
 
-interface Item { row: string, start: number, length: number, color: string, tip: string }
+interface Item {
+  row: string
+  start: number
+  length: number
+  color: string
+  tip: string
+}
 
 // The axis starts at the month of the data date and runs twelve months ahead.
 const start = computed(() => {
@@ -24,14 +38,17 @@ const start = computed(() => {
 })
 const rel = (day: number) => (day - start.value + 365) % 365
 
-const months = computed(() => Array.from({ length: 12 }, (_, i) => {
-  const d = new Date(Date.UTC(2001, 0, 1 + start.value))
-  d.setUTCMonth(d.getUTCMonth() + i)
-  const day = dayOfYear(`2001-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`)
-  return { at: rel(day), label: monthName(day, 'short') }
-}))
+const months = computed(() =>
+  Array.from({ length: 12 }, (_, i) => {
+    const d = new Date(Date.UTC(2001, 0, 1 + start.value))
+    d.setUTCMonth(d.getUTCMonth() + i)
+    const day = dayOfYear(`2001-${String(d.getUTCMonth() + 1).padStart(2, '0')}-01`)
+    return { at: rel(day), label: monthName(day, 'short') }
+  })
+)
 
-const date = (day: number) => new Date(Date.UTC(2001, 0, 1 + day)).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const date = (day: number) =>
+  new Date(Date.UTC(2001, 0, 1 + day)).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 // Rows run in planting order from the data date, so the desa that plants first is on top.
 const items = computed<Item[]>(() => {
@@ -54,13 +71,20 @@ const items = computed<Item[]>(() => {
       })
     }
   })
-  if (props.today !== null && props.showToday) out.push({ row: t.today, start: rel(props.today), length: 3, color: 'var(--ui-primary)', tip: tip({ title: t.today, subtitle: date(props.today) }) })
+  if (props.today !== null && props.showToday)
+    out.push({
+      row: t.today,
+      start: rel(props.today),
+      length: 3,
+      color: 'var(--ui-primary)',
+      tip: tip({ title: t.today, subtitle: date(props.today) })
+    })
   return out
 })
 
 const ROW = 30
 const height = computed(() => items.value.length * ROW + 36)
-const tick = (v: number | Date) => months.value.find(m => m.at === Number(v))?.label ?? ''
+const tick = (v: number | Date) => months.value.find((m) => m.at === Number(v))?.label ?? ''
 const triggers = { [Timeline.selectors.line]: (d: Item) => d.tip }
 </script>
 
@@ -88,19 +112,11 @@ const triggers = { [Timeline.selectors.line]: (d: Item) => d.tip }
           :show-row-labels="true"
           :row-label-width="130"
         />
-        <VisAxis
-          type="x"
-          :tick-values="months.map(m => m.at)"
-          :tick-format="tick"
-          :grid-line="true"
-        />
+        <VisAxis type="x" :tick-values="months.map((m) => m.at)" :tick-format="tick" :grid-line="true" />
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>
-        <div
-          class="rounded-md bg-muted"
-          :style="{ height: `${height}px` }"
-        />
+        <div class="rounded-md bg-muted" :style="{ height: `${height}px` }" />
       </template>
     </ClientOnly>
     <p class="flex items-center gap-1.5 text-xs text-muted">

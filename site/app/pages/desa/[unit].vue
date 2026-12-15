@@ -1,6 +1,19 @@
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson'
-import { AREAS, formatDate, formatHa, useAreaClientFile, useAreaFile, useAreaRainMonths, useAreaSeasons, type Cell, type CurrentRow, type IntensityRow, type Meta, type OutlookRow } from '~/composables/useArea'
+import {
+  AREAS,
+  formatDate,
+  formatHa,
+  useAreaClientFile,
+  useAreaFile,
+  useAreaRainMonths,
+  useAreaSeasons,
+  type Cell,
+  type CurrentRow,
+  type IntensityRow,
+  type Meta,
+  type OutlookRow
+} from '~/composables/useArea'
 import desaImages from '~/data/desa-images.json'
 
 const t = COPY.desa
@@ -16,20 +29,36 @@ const { data: rainMonths } = await useAreaRainMonths(area, unit)
 const { data: desa } = await useAreaFile<FeatureCollection>(area, 'boundaries.geojson')
 const { data: cells } = useAreaClientFile<Cell[]>(area, 'cells.json')
 
-interface DesaImage { file: string, width: number, height: number, outline: string, date: string }
+interface DesaImage {
+  file: string
+  width: number
+  height: number
+  outline: string
+  date: string
+}
 const images: Record<string, DesaImage> = desaImages
-const info = computed(() => meta.value?.units.find(u => u.unit === unit.value))
+const info = computed(() => meta.value?.units.find((u) => u.unit === unit.value))
 const photo = computed(() => images[unit.value])
-const labels = computed(() => (meta.value?.units ?? []).map(u => ({ name: u.unit, lon: u.lon, lat: u.lat })))
+const labels = computed(() => (meta.value?.units ?? []).map((u) => ({ name: u.unit, lon: u.lon, lat: u.lat })))
 const today = useToday()
-const day = (d: number) => new Date(Date.UTC(2001, 0, 1 + d)).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+const day = (d: number) =>
+  new Date(Date.UTC(2001, 0, 1 + d)).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-const stages = computed(() => stageTotals((current.value ?? []).filter(r => r.unit === unit.value)))
-const mt1 = computed(() => mainSeasonDates((seasons.value ?? []).filter(s => s.unit === unit.value)))
-const schedule = computed(() => (mt1.value ? [{ unit: unit.value, plant: mt1.value.plant, harvest: mt1.value.harvest }] : []))
-const history = computed(() => seasonHistory((seasons.value ?? []).filter(s => s.unit === unit.value)))
-const onset = computed(() => onsetShift((seasons.value ?? []).filter(s => s.unit === unit.value)))
-const summary = computed(() => (mt1.value ? [t.summary.usual(day(mt1.value.plant), day(mt1.value.harvest)), ...(onset.value ? [t.summary.onset(onset.value.shift, onset.value.year)] : [])].join(' ') : null))
+const stages = computed(() => stageTotals((current.value ?? []).filter((r) => r.unit === unit.value)))
+const mt1 = computed(() => mainSeasonDates((seasons.value ?? []).filter((s) => s.unit === unit.value)))
+const schedule = computed(() =>
+  mt1.value ? [{ unit: unit.value, plant: mt1.value.plant, harvest: mt1.value.harvest }] : []
+)
+const history = computed(() => seasonHistory((seasons.value ?? []).filter((s) => s.unit === unit.value)))
+const onset = computed(() => onsetShift((seasons.value ?? []).filter((s) => s.unit === unit.value)))
+const summary = computed(() =>
+  mt1.value
+    ? [
+        t.summary.usual(day(mt1.value.plant), day(mt1.value.harvest)),
+        ...(onset.value ? [t.summary.onset(onset.value.shift, onset.value.year)] : [])
+      ].join(' ')
+    : null
+)
 const lastRain = computed(() => rainMonths.value?.at(-1))
 // The percentage of growing sawah says how many hectares it is out of, so a small number of hectares is not mistaken for a large desa.
 function basisOf(key: string) {
@@ -79,7 +108,13 @@ const weeks = computed(() => {
     .filter((o) => {
       const dt = new Date(o.week).getTime() - asOf
       const notPast = todayMs.value === null || new Date(o.week).getTime() >= todayMs.value - 6 * 86_400_000
-      return o.unit === unit.value && o.expected_ha >= 0.5 && notPast && dt >= -6 * 86_400_000 && dt <= HORIZON_DAYS * 86_400_000
+      return (
+        o.unit === unit.value &&
+        o.expected_ha >= 0.5 &&
+        notPast &&
+        dt >= -6 * 86_400_000 &&
+        dt <= HORIZON_DAYS * 86_400_000
+      )
     })
     .sort((a, b) => a.week.localeCompare(b.week))
 })
@@ -90,7 +125,7 @@ const harvestLine = computed(() => {
   const w = weeks.value
   const first = w[0]
   const last = w.at(-1)
-  if (!first || !last || Math.max(...w.map(x => x.cells)) < MIN_CELLS) return null
+  if (!first || !last || Math.max(...w.map((x) => x.cells)) < MIN_CELLS) return null
   const peak = w.reduce((a, b) => (b.expected_ha > a.expected_ha ? b : a))
   const label = (d: string) => formatDate(d, { day: 'numeric', month: 'long' })
   return t.harvest.summary(label(peak.week), label(first.week), label(last.week))
@@ -103,16 +138,23 @@ const places = computed(() => {
     tumbuh: growingShare(current.value ?? [])
   }
   return (Object.keys(sets) as (keyof typeof sets)[]).flatMap((key) => {
-    const own = sets[key].find(e => e.unit === unit.value)
+    const own = sets[key].find((e) => e.unit === unit.value)
     const spot = placeOf(sets[key], unit.value)
     if (!own || !spot) return []
-    return [{ key, label: COPY.bandingkan.metrics[key].label, text: COPY.bandingkan.metrics[key].value(own.value), ...spot }]
+    return [
+      { key, label: COPY.bandingkan.metrics[key].label, text: COPY.bandingkan.metrics[key].value(own.value), ...spot }
+    ]
   })
 })
 
 const rainMm = (v: number) => Math.round(v).toLocaleString('id-ID')
 const orDash = (v?: number) => (v === undefined ? '-' : rainMm(v))
-const monthLabel = (m: RainMonth) => new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const monthLabel = (m: RainMonth) =>
+  new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  })
 
 definePageMeta({ layout: 'tiles' })
 useSeoMeta({ title: () => t.seoTitle(unit.value) })
@@ -126,23 +168,14 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         :src="photo.file"
         format="webp"
         :width="960"
-        :height="Math.round(960 * photo.height / photo.width)"
+        :height="Math.round((960 * photo.height) / photo.width)"
         alt=""
         fetchpriority="high"
         class="absolute inset-0 -z-20 size-full scale-110 object-cover blur-2xl"
       />
-      <div
-        class="absolute inset-0 -z-10 bg-black/60"
-        aria-hidden="true"
-      />
+      <div class="absolute inset-0 -z-10 bg-black/60" aria-hidden="true" />
       <div class="flex flex-col items-start gap-5">
-        <UButton
-          :label="t.back"
-          to="/#desa"
-          icon="i-lucide-arrow-left"
-          color="neutral"
-          variant="subtle"
-        />
+        <UButton :label="t.back" to="/#desa" icon="i-lucide-arrow-left" color="neutral" variant="subtle" />
         <ScopeChip light />
         <h1 class="text-4xl/[1.07] font-semibold text-balance sm:text-5xl/[1.07] lg:text-[3.5rem]/[1.07]">
           {{ t.title(unit) }}
@@ -150,22 +183,13 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         <p class="max-w-xl text-lg text-white/85">
           {{ info ? t.description(unit) : t.notFound }}
         </p>
-        <p
-          v-if="summary"
-          class="max-w-xl text-xl/[1.35] font-semibold"
-        >
+        <p v-if="summary" class="max-w-xl text-xl/[1.35] font-semibold">
           {{ summary }}
         </p>
-        <p
-          v-if="timing"
-          class="max-w-xl text-lg text-white/90"
-        >
+        <p v-if="timing" class="max-w-xl text-lg text-white/90">
           {{ timing }}
         </p>
-        <p
-          v-if="lastRain && adviceOn"
-          class="max-w-xl text-lg text-white/90"
-        >
+        <p v-if="lastRain && adviceOn" class="max-w-xl text-lg text-white/90">
           {{ rainAdvice(lastRain) }}
         </p>
         <div class="flex flex-wrap gap-3">
@@ -180,13 +204,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               @click="toggleMine"
             />
           </ClientOnly>
-          <UButton
-            :label="t.share"
-            icon="i-lucide-share-2"
-            color="neutral"
-            variant="subtle"
-            @click="share"
-          />
+          <UButton :label="t.share" icon="i-lucide-share-2" color="neutral" variant="subtle" @click="share" />
         </div>
         <p class="max-w-xl text-sm text-white/70">
           {{ t.mineHelp }}
@@ -222,7 +240,9 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
           <div class="tile-box flex flex-col gap-6">
             <h3 class="text-xl font-semibold">
               {{ t.now.title }}
-              <span class="block text-sm font-normal text-muted">{{ t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}</span>
+              <span class="block text-sm font-normal text-muted">{{
+                t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' }))
+              }}</span>
             </h3>
             <StageBar :totals="stages" />
           </div>
@@ -251,23 +271,19 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
                     {{ day(mt1.harvest) }}
                   </dd>
                 </div>
-                <div
-                  v-if="onset"
-                  class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4"
-                >
+                <div v-if="onset" class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4">
                   <dt class="text-sm text-muted">
                     {{ COPY.onset.card }}
                   </dt>
                   <dd class="flex items-center gap-1 text-xl font-semibold whitespace-nowrap">
                     {{ COPY.onset.short(onset.shift) }}
-                    <InfoTip :text="COPY.onset.cardDetail(onset.year, onset.shift, day(onset.plant), day(onset.mean))" />
+                    <InfoTip
+                      :text="COPY.onset.cardDetail(onset.year, onset.shift, day(onset.plant), day(onset.mean))"
+                    />
                   </dd>
                 </div>
               </dl>
-              <DesaSchedule
-                :rows="schedule"
-                :today="today"
-              />
+              <DesaSchedule :rows="schedule" :today="today" />
             </template>
           </div>
         </div>
@@ -288,10 +304,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
           {{ t.groups.context }}
         </h2>
         <div class="grid gap-6 lg:grid-cols-2">
-          <div
-            v-if="places.length"
-            class="tile-box flex flex-col gap-6"
-          >
+          <div v-if="places.length" class="tile-box flex flex-col gap-6">
             <div class="flex flex-col gap-2">
               <h3 class="text-xl font-semibold">
                 {{ t.compare.title }}
@@ -306,9 +319,7 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
                 :key="p.key"
                 class="flex min-h-22 flex-col-reverse gap-1 rounded-lg bg-default p-4"
               >
-                <dt class="text-sm text-muted">
-                  {{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}
-                </dt>
+                <dt class="text-sm text-muted">{{ p.label }}: {{ p.text }}{{ basisOf(p.key) }}</dt>
                 <dd class="text-3xl/[1.15] font-semibold tabular-nums">
                   {{ t.compare.place(p.place, p.total) }}
                 </dd>
@@ -322,30 +333,35 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               class="self-start"
             />
           </div>
-          <div
-            v-if="rainMonths?.length"
-            class="tile-box flex flex-col gap-6"
-          >
+          <div v-if="rainMonths?.length" class="tile-box flex flex-col gap-6">
             <h3 class="text-xl font-semibold">
               {{ COPY.landing.rain.title }}
             </h3>
-            <p
-              v-if="lastRain"
-              class="font-semibold"
-            >
+            <p v-if="lastRain" class="font-semibold">
               {{ rainPlain(lastRain) }}
             </p>
-            <p
-              v-if="lastRain"
-              class="text-sm text-muted"
-            >
+            <p v-if="lastRain" class="text-sm text-muted">
               {{ t.rainOwn(rainMm(rainBaseline(lastRain))) }}
             </p>
             <RainBars :months="rainMonths" />
             <ChartTable
               :caption="COPY.landing.rain.title"
-              :columns="[COPY.landing.rain.columns.month, COPY.landing.rain.columns.mm, COPY.landing.rain.columns.normal, COPY.landing.rain.columns.lo, COPY.landing.rain.columns.hi]"
-              :rows="rainMonths.map(m => [monthLabel(m), rainMm(m.mm), rainMm(rainBaseline(m)), orDash(m.lo), orDash(m.hi)])"
+              :columns="[
+                COPY.landing.rain.columns.month,
+                COPY.landing.rain.columns.mm,
+                COPY.landing.rain.columns.normal,
+                COPY.landing.rain.columns.lo,
+                COPY.landing.rain.columns.hi
+              ]"
+              :rows="
+                rainMonths.map((m) => [
+                  monthLabel(m),
+                  rainMm(m.mm),
+                  rainMm(rainBaseline(m)),
+                  orDash(m.lo),
+                  orDash(m.hi)
+                ])
+              "
             />
           </div>
         </div>

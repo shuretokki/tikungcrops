@@ -6,8 +6,8 @@ export function useScope() {
   const region = useState('scope-region', () => 'tikung')
   const crop = useState('scope-crop', () => 'padi')
   const label = computed(() => {
-    const c = COPY.scope.crops.find(o => o.value === crop.value)?.label ?? crop.value
-    const r = COPY.scope.regions.find(o => o.value === region.value)?.label ?? region.value
+    const c = COPY.scope.crops.find((o) => o.value === crop.value)?.label ?? crop.value
+    const r = COPY.scope.regions.find((o) => o.value === region.value)?.label ?? region.value
     return COPY.scope.summary(c, r)
   })
   return { region, crop, label }

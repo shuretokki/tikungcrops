@@ -4,6 +4,8 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'node:url'
 
+const areaAssetsDir = process.env['E2E_USE_PUBLIC_JSON'] === '1' ? './public/json' : '../data/web'
+
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
@@ -29,7 +31,8 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: 'Musim tanam, intensitas tanam, dan perkiraan panen padi per desa dari citra satelit Sentinel-1 dan Sentinel-2.'
+          content:
+            'Musim tanam, intensitas tanam, dan perkiraan panen padi per desa dari citra satelit Sentinel-1 dan Sentinel-2.'
         },
         { property: 'og:image', content: '/og.png' },
         { property: 'og:image:width', content: '1200' },
@@ -70,7 +73,7 @@ export default defineNuxtConfig({
     // every page is prerendered, so the site needs no server
     prerender: { crawlLinks: true, routes: ['/'] },
     // pages read the exported JSON from data/web through server/api while they prerender
-    serverAssets: [{ baseName: 'areas', dir: fileURLToPath(new URL('../data/web', import.meta.url)) }]
+    serverAssets: [{ baseName: 'areas', dir: fileURLToPath(new URL(areaAssetsDir, import.meta.url)) }]
   },
 
   typescript: {
@@ -96,6 +99,10 @@ export default defineNuxtConfig({
         checkUnknownComponents: true
       }
     },
+    nodeTsConfig: {
+      include: ['../e2e/**/*.ts', '../playwright.config.ts'],
+      compilerOptions: { types: ['node'] }
+    },
     serverTsConfig: {
       compilerOptions: { noUncheckedSideEffectImports: true }
     }
@@ -103,10 +110,7 @@ export default defineNuxtConfig({
 
   eslint: {
     config: {
-      stylistic: {
-        commaDangle: 'never',
-        braceStyle: '1tbs'
-      }
+      stylistic: false
     }
   },
 

@@ -23,18 +23,10 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
           {{ t.description }}
         </p>
       </header>
-      <UAccordion
-        :items="items"
-        type="multiple"
-        :default-value="items.map(i => i.value)"
-        class="max-w-3xl"
-      >
+      <UAccordion :items="items" type="multiple" :default-value="items.map((i) => i.value)" class="max-w-3xl">
         <template #body="{ item }">
           <div class="flex flex-col gap-3 pb-2 text-muted">
-            <p
-              v-for="p in item.paragraphs"
-              :key="p"
-            >
+            <p v-for="p in item.paragraphs" :key="p">
               {{ p }}
             </p>
           </div>

@@ -1,0 +1,16 @@
+{
+  "aoi": "Lamongan/Tikung",
+  "as_of": "2026-06-01",
+  "generated_at": "2026-06-01T00:00:00Z",
+  "units": [{ "unit": "Bakalanpule", "cells": 1, "paddy_ha": 0.8, "lon": 112.41, "lat": -7.16 }],
+  "files": [
+    "cells.json",
+    "current.json",
+    "outlook.json",
+    "seasons.json",
+    "rain.json",
+    "intensity.json",
+    "validation.json",
+    "boundaries.geojson"
+  ]
+}
