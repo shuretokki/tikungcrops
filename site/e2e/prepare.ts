@@ -6,7 +6,7 @@ const destination = new URL('../public/json/', import.meta.url)
 if (!existsSync(destination)) {
   mkdirSync(destination)
   try {
-    cpSync(source, destination, { recursive: true, force: false, errorOnExist: true })
+    cpSync(source, destination, { recursive: true })
   } catch (error) {
     rmSync(destination, { recursive: true, force: true })
     throw error
