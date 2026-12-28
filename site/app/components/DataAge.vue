@@ -1,17 +1,19 @@
 <script setup lang="ts">
-const props = defineProps<{ asOf?: string, label: string }>()
+const props = defineProps<{ asOf?: string | undefined, label: string | null }>()
 
-// The age is read in the browser, because a built page would freeze it at build time.
-const days = ref<number | null>(null)
+const today = ref<number | null>(null)
 onMounted(() => {
-  if (props.asOf) days.value = Math.floor((Date.now() - new Date(props.asOf).getTime()) / 86_400_000)
+  today.value = calendarDay(tikungDay(new Date()))
 })
-const old = computed(() => days.value !== null && days.value > 30)
+const old = computed(() => {
+  const cutoff = calendarDay(props.asOf)
+  return cutoff !== null && today.value !== null && today.value - cutoff > 30
+})
 </script>
 
 <template>
   <div
-    v-if="old"
+    v-if="old && label"
     role="status"
     class="border-b border-default bg-(--ui-warning)/15 py-2 text-sm"
   >

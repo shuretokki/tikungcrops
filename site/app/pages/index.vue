@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson'
-import { AREAS, STAGES, formatDate, formatHa, useAreaClientFile, useAreaFile, useAreaRainMonths, useAreaSeasons, type Cell, type CurrentRow, type Meta, type Stage } from '~/composables/useArea'
+import { AREAS, STAGES, formatHa, useAreaClientFile, useAreaFile, useAreaRainMonths, useAreaSeasons, type Cell, type CurrentRow, type Meta, type Stage } from '~/composables/useArea'
 
 const t = COPY.landing
 const mine = useMyDesa()
@@ -15,6 +15,8 @@ const { data: cells } = useAreaClientFile<Cell[]>(area, 'cells.json')
 const pct = (v: number) => v.toLocaleString('id-ID', { style: 'percent', maximumFractionDigits: 0 })
 
 const units = computed(() => meta.value?.units ?? [])
+const observed = computed(() => COPY.site.updated(formatCalendarDate(meta.value?.as_of)))
+const exported = computed(() => COPY.site.exported(formatExportDate(meta.value?.generated_at)))
 
 const stages = computed(() => stageTotals(current.value ?? []))
 const stageSum = computed(() => Object.values(stages.value).reduce((s, v) => s + v, 0))
@@ -30,13 +32,10 @@ const main = computed(() => bands.value.find(b => b.season === 'MT1'))
 const todayDay = useToday()
 const progress = computed(() => (main.value && todayDay.value !== null ? seasonProgress(main.value, todayDay.value) : null))
 
-// Each desa tile shows its stage mix today and its place in the kecamatan.
 const desaCards = computed(() => units.value.map((u) => {
   const own = stageTotals((current.value ?? []).filter(r => r.unit === u.unit))
   const sum = STAGE_ORDER.reduce((s, k) => s + own[k], 0) || 1
-  const known = STAGE_ORDER.filter(k => k !== 'unknown')
-  const top = known.reduce((best, k) => (own[k] > own[best] ? k : best), known[0]!)
-  return { unit: u.unit, paddy: u.paddy_ha, stage: top, mix: STAGE_ORDER.map(k => ({ key: k, share: own[k] / sum })) }
+  return { unit: u.unit, paddy: u.paddy_ha, stage: dominantKnownStage(own), mix: STAGE_ORDER.map(k => ({ key: k, share: own[k] / sum })) }
 }))
 const outlines = computed(() => desaOutlines(desa.value))
 const labels = computed(() => units.value.map(u => ({ name: u.unit, lon: u.lon, lat: u.lat })))
@@ -67,8 +66,7 @@ const snapshot = computed(() => {
   const readable = stageSum.value - hidden
   if (readable > 0) {
     const share = pct(stages.value.fallow / readable)
-    const offSeason = progress.value === null
-    items.push({ key: 'fallow', value: share, valueLabel: s.labels.fallow(formatHa(readable)), title: offSeason ? s.fallow.offSeason(formatDate(meta.value?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) : s.fallow.title(share), body: s.fallow.body(formatHa(stages.value.fallow), formatHa(readable), formatHa(hidden)) })
+    items.push({ key: 'fallow', value: share, valueLabel: s.labels.fallow(formatHa(readable)), title: s.fallow.title(share), body: s.fallow.body(formatHa(stages.value.fallow), formatHa(readable), formatHa(hidden)) })
   }
   const last = rainMonths.value?.at(-1)
   if (last) {
@@ -148,7 +146,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           {{ t.snapshot.title }}
         </h2>
         <p class="text-sm text-muted">
-          {{ COPY.desa.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' })) }}
+          {{ observed }} {{ exported }}
         </p>
       </header>
       <ol class="grid gap-12 lg:grid-cols-3 lg:gap-0">
@@ -230,6 +228,9 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           </h2>
           <p class="text-muted">
             {{ t.desa.body }}
+          </p>
+          <p class="text-sm text-muted">
+            {{ observed }}
           </p>
         </div>
         <UInput
