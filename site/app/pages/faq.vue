@@ -11,6 +11,10 @@ const items = t.items.map((it, i) => ({
 
 definePageMeta({ layout: 'tiles' })
 useSeoMeta({ title: t.seoTitle, description: t.description })
+useSchemaOrg(items.map(it => defineQuestion({
+  question: it.label,
+  answer: [...it.paragraphs, ...(it.link ? [it.link.label] : [])].join('\n\n')
+})))
 </script>
 
 <template>
