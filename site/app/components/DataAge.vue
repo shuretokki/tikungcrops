@@ -19,7 +19,7 @@ const old = computed(() => {
   >
     <UContainer class="flex items-center gap-2">
       <UIcon
-        name="i-lucide-clock-alert"
+        name="i-lucide-alarm-clock"
         class="size-4 shrink-0 text-(--ui-warning)"
       />
       <span>{{ COPY.site.stale(label) }}</span>
