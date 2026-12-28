@@ -3,10 +3,12 @@
 
 """Batch pipelines.
 
-- Satellite crop monitoring for an area of interest: `aoi`, `load_sentinel` (bronze),
+- Satellite crop monitoring for an area of interest: `aoi`,
+  `load_sentinel` (bronze),
   `silver_sentinel`, `gold_sentinel`, `load_paddy` (official paddy map).
 - Context layers: `load_chirps` (rainfall), `load_soilgrids` (soil).
-- `load_mongo`: syncs BPS/Dinas tables and satellite season summaries into MongoDB.
+- `load_mongo`: syncs BPS/Dinas tables and satellite season summaries
+  into MongoDB.
 """
 
 from pathlib import Path
