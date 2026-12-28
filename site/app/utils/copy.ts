@@ -8,6 +8,9 @@
 // Abbreviations are written out in full, and numbers use the Indonesian format.
 // Text never names a colour, because colours come from the theme and can change.
 
+const privacyLink = { label: 'Privasi', to: '/privasi' }
+const feedbackLink = { label: 'Saran dan Laporan', to: '/masukan' }
+
 export const COPY = {
   site: {
     title: 'tikungcrops',
@@ -42,7 +45,35 @@ export const COPY = {
         { label: 'Penggunaan Data', to: '/tentang#catatan' },
         { label: 'Tanya Jawab (FAQ)', to: '/faq' }
       ],
+      visitorLinks: [privacyLink, feedbackLink],
       copyright: 'Copyright © 2026 Tri Rianto Utomo'
+    },
+    recovery: {
+      notFound: 'Halaman Tidak Ditemukan',
+      unavailable: 'Halaman Tidak Dapat Dibuka',
+      detail: 'Buka Beranda untuk melanjutkan.'
+    },
+    privacy: {
+      title: privacyLink.label,
+      description: 'Informasi tentang pilihan yang disimpan di peramban dan layanan yang menerima data saat tikungcrops digunakan.',
+      preferences: {
+        title: 'Pilihan di Peramban',
+        village: 'Saat tombol “Jadikan Desa Saya” dipilih, peramban menyimpan pilihan desa dalam kuki selama satu tahun. Pilihan ini memudahkan membuka desa tersebut dari Beranda. Untuk menghapusnya, buka halaman desa yang tersimpan lalu tekan tombol “Desa Saya”.',
+        theme: 'Peramban menyimpan pilihan tema tampilan di penyimpanan lokal.'
+      },
+      services: {
+        title: 'Layanan Lain',
+        cloudflare: 'Cloudflare melayani permintaan ke situs ini, termasuk permintaan yang membawa kuki pilihan desa. Pencatatan diaktifkan untuk permintaan yang menjalankan Cloudflare Worker.',
+        map: 'Saat peta interaktif dimuat, peramban meminta data peta dari OpenFreeMap. Layanan itu menerima permintaan tersebut beserta alamat IP koneksi.',
+        share: 'Saat tombol “Bagikan lewat WhatsApp” dipilih, situs membuka WhatsApp dengan tautan halaman desa dan teks yang sudah disiapkan.'
+      }
+    },
+    feedback: {
+      title: feedbackLink.label,
+      description: 'Sampaikan saran atau laporkan masalah di tikungcrops melalui GitHub Issues.',
+      access: 'Laporan dan komentar di GitHub Issues dapat dibaca siapa saja.',
+      details: 'Sebutkan halaman dan masalah yang ditemukan. Hindari mencantumkan nomor telepon, alamat, atau informasi pribadi lain.',
+      action: { label: 'Buka GitHub Issues', to: 'https://github.com/shuretokki/tikungcrops/issues' }
     }
   },
 
@@ -289,7 +320,8 @@ export const COPY = {
       },
       {
         q: 'Bagaimana menghubungi pengelola?',
-        a: ['Informasi kontak akan dicantumkan saat situs diterbitkan.']
+        a: ['Saran dan laporan masalah dapat disampaikan melalui GitHub Issues.'],
+        link: feedbackLink
       }
     ]
   },

@@ -5,7 +5,8 @@ const t = COPY.faq
 const items = t.items.map((it, i) => ({
   label: `Q${String(i + 1).padStart(2, '0')}. ${it.q}`,
   value: String(i),
-  paragraphs: it.a
+  paragraphs: it.a,
+  link: it.link
 }))
 
 definePageMeta({ layout: 'tiles' })
@@ -36,6 +37,12 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
               :key="p"
             >
               {{ p }}
+            </p>
+            <p v-if="item.link">
+              <NuxtLink
+                :to="item.link.to"
+                class="text-default underline underline-offset-4"
+              >{{ item.link.label }}</NuxtLink>
             </p>
           </div>
         </template>
