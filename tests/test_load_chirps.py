@@ -7,11 +7,16 @@ from __future__ import annotations
 
 from email.message import Message
 from io import BytesIO
-from unittest.mock import MagicMock, Mock
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, Mock, call
 from urllib.error import HTTPError, URLError
 
+import numpy as np
 import polars as pl
 import pytest
+from rasterio import Affine
+from rasterio.env import Env, getenv
 from rasterio.errors import RasterioIOError
 
 from tikungcrops.pipeline import load_chirps
@@ -73,7 +78,7 @@ def test_list_months_recovers(
     monkeypatch.setattr(load_chirps.urllib.request, "urlopen", mock)
 
     assert load_chirps.list_months() == [(2020, 1), (2020, 2)]
-    assert mock.call_count == 4
+    assert mock.call_args_list == [call(url, timeout=30)] * 4
     assert no_wait == [5, 15, 45]
 
 
@@ -109,3 +114,96 @@ def test_list_months_raises_on_not_found(
     assert exc.value is err
     assert mock.call_count == 1
     assert no_wait == []
+
+
+def test_fetch_month_applies_scoped_http_timeouts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    shared = load_chirps.GDAL_ENV.copy()
+    expected = shared | {
+        "GDAL_HTTP_CONNECTTIMEOUT": "10",
+        "GDAL_HTTP_TIMEOUT": "30",
+    }
+    seen: list[dict[str, object]] = []
+    src = MagicMock()
+    src.__enter__.return_value = src
+    src.transform = Affine(0.5, 0, 112, 0, -0.5, -7)
+    src.window_transform.return_value = Affine(0.5, 0, 111.5, 0, -0.5, -6.5)
+
+    def capture_options() -> None:
+        opts = getenv()
+        seen.append({key: opts.get(key) for key in expected})
+
+    def open_raster(_url: str) -> MagicMock:
+        capture_options()
+        return src
+
+    def read_band(*_args: object, **_kw: object) -> np.ndarray:
+        capture_options()
+        return np.full((2, 2), 300.0)
+
+    src.read.side_effect = read_band
+    monkeypatch.setattr(load_chirps.rasterio, "open", open_raster)
+
+    with Env(GDAL_HTTP_CONNECTTIMEOUT="1", GDAL_HTTP_TIMEOUT="2"):
+        rows = load_chirps.fetch_month(2020, 1, POINTS, ["Alpha"])
+        opts = getenv()
+        assert opts["GDAL_HTTP_CONNECTTIMEOUT"] == "1"
+        assert opts["GDAL_HTTP_TIMEOUT"] == "2"
+
+    assert seen == [expected, expected]
+    assert shared == load_chirps.GDAL_ENV
+    assert rows[0]["precip_mm"] == 300.0
+
+
+@pytest.mark.parametrize("stage", ["listing", "raster"])
+def test_pipeline_preserves_rainfall_files_after_failed_retries(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    no_wait: list[float],
+    stage: str,
+) -> None:
+    aoi = SimpleNamespace(
+        slug="test",
+        bounds=lambda: (112, -8, 113, -7),
+        units=[("Alpha", None)],
+    )
+    monkeypatch.setattr(load_chirps, "resolve", Mock(return_value=aoi))
+    load_chirps.save(
+        POINTS,
+        tmp_path / "bronze" / "sentinel" / aoi.slug / "cells.parquet",
+    )
+    bronze = pl.DataFrame(ROW, schema=load_chirps.BRONZE_SCHEMA)
+    monthly, annual = load_chirps.to_silver(bronze)
+    files = {
+        tmp_path / "bronze" / "chirps" / "test_monthly.parquet": bronze,
+        tmp_path / "silver" / "chirps" / "test_monthly.parquet": monthly,
+        tmp_path / "silver" / "chirps" / "test_annual.parquet": annual,
+    }
+    for path, df in files.items():
+        load_chirps.save(df, path)
+    saved = {path: path.read_bytes() for path in files}
+    save = Mock(wraps=load_chirps.save)
+    monkeypatch.setattr(load_chirps, "save", save)
+
+    listing = Mock(return_value=BytesIO(b"chirps-v3.0.2020.01.cog"))
+    fetch = Mock()
+    if stage == "listing":
+        err = TimeoutError("listing timed out")
+        listing.side_effect = err
+        counts = (4, 0)
+    else:
+        err = RasterioIOError("raster timed out")
+        fetch.side_effect = err
+        counts = (1, 4)
+    monkeypatch.setattr(load_chirps.urllib.request, "urlopen", listing)
+    monkeypatch.setattr(load_chirps, "fetch_month", fetch)
+
+    with pytest.raises(type(err)) as exc:
+        load_chirps.run_chirps_pipeline(data_dir=tmp_path)
+
+    assert exc.value is err
+    assert no_wait == [5, 15, 45]
+    assert (listing.call_count, fetch.call_count) == counts
+    save.assert_not_called()
+    assert {path: path.read_bytes() for path in files} == saved
