@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
+# SPDX-License-Identifier: Apache-2.0
+
+name: Feature request
+description: Suggest a new feature or a change to existing behavior.
+title: "FEATURE TITLE"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues before requesting a feature.
+        Replace FEATURE TITLE with a short summary.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe what should change. This could be in our Python pipeline (uv), Nuxt site (site/), or Cloudflare deployment.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Explain what problem this change would solve and who would benefit.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe how it could work, if you have an idea.
+    validations:
+      required: false

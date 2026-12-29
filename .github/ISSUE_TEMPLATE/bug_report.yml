@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
+# SPDX-License-Identifier: Apache-2.0
+
+name: Bug report
+description: Report an error or unexpected behavior.
+title: "BUG TITLE"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search existing issues before reporting a bug.
+        Replace BUG TITLE with a short summary.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      options:
+        - Python pipeline (uv)
+        - Nuxt site (site/)
+        - Cloudflare deployment
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Which version, commit, or live page did you use?
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what you saw and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: List your steps in order. Include any commands you ran or pages you opened.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste relevant output or error messages.
+      render: shell
+    validations:
+      required: false
