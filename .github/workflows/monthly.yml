@@ -79,15 +79,8 @@ jobs:
         run: uv run --no-sync python -m tikungcrops.pipeline.load_sentinel "$AOI" "$START" "$END"
 
       # Needs the cells table written by the Sentinel step.
-      # The CHIRPS server rate limits and times out at times, and the first request of the script has no retry.
-      # The loop tries three times. Remove it when the script retries that request itself.
       - name: CHIRPS monthly rainfall
-        run: |
-          for wait in 0 120 300; do
-            sleep "$wait"
-            uv run --no-sync python -m tikungcrops.pipeline.load_chirps "$AOI" && exit 0
-          done
-          exit 1
+        run: uv run --no-sync python -m tikungcrops.pipeline.load_chirps "$AOI"
 
       - name: Silver
         run: uv run --no-sync python -m tikungcrops.pipeline.silver_sentinel "$AOI"
@@ -115,7 +108,7 @@ jobs:
         run: |
           rm -rf site/public/json
           mkdir -p site/public/json
-          cp -r data/web/* site/public/json/
+          cp -R data/web/* site/public/json/
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115  # v6.1.1
         with:

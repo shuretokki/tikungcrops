@@ -34,6 +34,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
 
 import numpy as np
 import polars as pl
@@ -62,10 +63,36 @@ BRONZE_SCHEMA = {"unit": pl.Utf8, "year": pl.Int64, "month": pl.Int64, "precip_m
 
 
 def list_months() -> list[tuple[int, int]]:
-    """List the (year, month) pairs published on the CHIRPS server."""
-    with urllib.request.urlopen(f"{BASE_URL}/", timeout=60) as resp:
-        html = resp.read().decode()
-    return sorted({(int(y), int(m)) for y, m in FILE_RE.findall(html)})
+    """Read published months from CHIRPS with retries for transient errors.
+
+    Returns:
+        Unique (year, month) pairs appear in chronological order.
+        An empty list means no filenames matched.
+
+    Raises:
+        HTTPError: If an HTTP error is permanent or retries run out.
+        URLError: If a request fails with a permanent error or times out
+            after all retries.
+        TimeoutError: If retries end with a direct timeout.
+        UnicodeDecodeError: If response text cannot be decoded.
+    """
+    for wait in (*RETRY_WAIT_S, None):
+        try:
+            with urllib.request.urlopen(f"{BASE_URL}/", timeout=60) as resp:
+                body = resp.read()
+        except HTTPError as err:
+            if wait is None or not (err.code == 429 or 500 <= err.code < 600):
+                raise
+            err.close()
+        except (URLError, TimeoutError) as err:
+            if wait is None or (isinstance(err, URLError) and not isinstance(err.reason, TimeoutError)):
+                raise
+        else:
+            html = body.decode()
+            return sorted({(int(y), int(m)) for y, m in FILE_RE.findall(html)})
+        print(f"[chirps] month listing failed, retrying in {wait} s")
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def fetch_month(year: int, month: int, points: pl.DataFrame, names: list[str]) -> list[dict[str, Any]]:
