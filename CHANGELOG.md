@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/shuretokki/tikungcrops/compare/v0.1.3...v0.2.0) (2026-12-29)
+
+
+### Features
+
+* **site:** add visitor information and error recovery ([0396425](https://github.com/shuretokki/tikungcrops/commit/0396425fa5a41e2f8acc5a250d2b4bdf1121bf88))
+
+
+### Bug Fixes
+
+* **deps:** update minor and patch dependencies ([#91](https://github.com/shuretokki/tikungcrops/issues/91)) ([88f56b2](https://github.com/shuretokki/tikungcrops/commit/88f56b26866fa5a469f70d66382c9b09b8ed4b38))
+* **pipeline:** limit network waits for rainfall downloads ([ca584bb](https://github.com/shuretokki/tikungcrops/commit/ca584bb57f4b6732fb4629602cbaebe3d874ad9d))
+* **pipeline:** retry transient failures listing CHIRPS months ([0386583](https://github.com/shuretokki/tikungcrops/commit/038658334b7bb57fea94bcd9a81f51ea3dc0f558))
+* **site:** show observation and forecast limits accurately ([f9e952f](https://github.com/shuretokki/tikungcrops/commit/f9e952fff992ac92d1ead216fae238e5d785f3fd))
+
 ## [0.1.3](https://github.com/shuretokki/tikungcrops/compare/v0.1.2...v0.1.3) (2026-11-26)
 
 
