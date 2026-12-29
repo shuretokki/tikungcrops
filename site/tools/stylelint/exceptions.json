@@ -1,0 +1,34 @@
+{
+  "spacing": [
+    {
+      "name": "--px-normal",
+      "value": "1.375rem",
+      "reason": "Preserves 22 px equivalent inline padding for medium buttons."
+    },
+    {
+      "name": "--ps-icon",
+      "value": "2.75rem",
+      "reason": "Reserves 44 px equivalent inline space for an input icon and its inset."
+    },
+    {
+      "name": "--space-tip-gap",
+      "value": "6px",
+      "reason": "Preserves tooltip row and note spacing in both chart and map popups."
+    },
+    {
+      "name": "--space-tip-padding",
+      "value": "12px 14px",
+      "reason": "Preserves shared block and inline insets for Unovis tooltips and MapLibre popups."
+    }
+  ],
+  "breakpoints": [
+    {
+      "value": "40rem",
+      "reason": "Matches Tailwind's sm breakpoint. Native media queries accept lengths directly."
+    },
+    {
+      "value": "64rem",
+      "reason": "Matches Tailwind's lg breakpoint. Native media queries accept lengths directly."
+    }
+  ]
+}

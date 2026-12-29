@@ -68,13 +68,27 @@ function isReliable(r: SeasonSlim) {
   return !!r.flood_median && sinceSep(r.flood_median) >= 30 && sinceSep(r.flood_median) < 153
 }
 
+function hasReliableMainPeak(r: SeasonSlim): r is SeasonSlim & { flood_median: string } {
+  return r.season === 'MT1' && r.rice_area_ha > 0 && !!r.flood_median && isReliable(r)
+}
+
+function hasReliableMainDates(r: SeasonSlim): r is SeasonSlim & { flood_median: string, harvest_median: string } {
+  return !!r.harvest_median && hasReliableMainPeak(r)
+}
+
 export function seasonBands(rows: SeasonSlim[]): SeasonBand[] {
   const order: SeasonRow['season'][] = ['MT1', 'MT2', 'MT3']
   return order.flatMap((season) => {
     const own = rows.filter(r => r.season === season && r.rice_area_ha > 0 && isReliable(r))
     if (!own.length) return []
-    const at = (key: 'flood_start' | 'flood_median' | 'harvest_median' | 'harvest_end') =>
-      circularMean(own.filter(r => r[key]).map(r => [dayOfYear(r[key]!), r.rice_area_ha]))
+    const at = (key: 'flood_start' | 'flood_median' | 'harvest_median' | 'harvest_end') => {
+      const points: [day: number, weight: number][] = []
+      for (const r of own) {
+        const date = r[key]
+        if (date) points.push([dayOfYear(date), r.rice_area_ha])
+      }
+      return circularMean(points)
+    }
     const perYear = new Map<number, number>()
     for (const r of own) perYear.set(r.year, (perYear.get(r.year) ?? 0) + r.rice_area_ha)
     const total = [...perYear.values()].reduce((s, v) => s + v, 0)
@@ -111,17 +125,18 @@ export interface MainSeasonDates { plant: number, harvest: number, seasons: numb
 // Typical main-season (MT1) dates for one desa, as day-of-year.
 // The median of the reliable seasons resists the odd year better than a mean.
 export function mainSeasonDates(rows: SeasonSlim[], minSeasons = 3): MainSeasonDates | null {
-  const ok = rows.filter(r => r.season === 'MT1' && r.rice_area_ha > 0 && r.harvest_median && isReliable(r))
+  const ok = rows.filter(hasReliableMainDates)
   if (ok.length < minSeasons) return null
   const median = (v: number[]) => {
     const s = [...v].sort((a, b) => a - b)
     const m = Math.floor(s.length / 2)
-    return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2
+    const middle = s[m] ?? NaN
+    return s.length % 2 ? middle : ((s[m - 1] ?? NaN) + middle) / 2
   }
   const back = (d: number) => Math.round((d + SEP1) % 365)
   return {
-    plant: back(median(ok.map(r => sinceSep(r.flood_median!)))),
-    harvest: back(median(ok.map(r => sinceSep(r.harvest_median!)))),
+    plant: back(median(ok.map(r => sinceSep(r.flood_median)))),
+    harvest: back(median(ok.map(r => sinceSep(r.harvest_median)))),
     seasons: ok.length
   }
 }
@@ -162,9 +177,9 @@ export interface SeasonYear { year: number, plant: number, harvest: number, ha: 
 export function seasonHistory(rows: SeasonSlim[]): SeasonYear[] {
   const md = (iso: string) => dayOfYear(`2001-${iso.slice(5, 10)}`)
   return rows
-    .filter(r => r.season === 'MT1' && r.rice_area_ha > 0 && r.flood_median && r.harvest_median && isReliable(r))
+    .filter(hasReliableMainDates)
     .sort((a, b) => a.year - b.year)
-    .map(r => ({ year: r.year, plant: md(r.flood_median!), harvest: md(r.harvest_median!), ha: r.rice_area_ha }))
+    .map(r => ({ year: r.year, plant: md(r.flood_median), harvest: md(r.harvest_median), ha: r.rice_area_ha }))
 }
 
 export interface OnsetShift { year: number, plant: number, mean: number, shift: number, priorSeasons: number }
@@ -173,14 +188,14 @@ export interface OnsetShift { year: number, plant: number, mean: number, shift: 
 // This is the Delayed Onset driver of GEOGLAM Crop Monitor. A positive shift means later, in days.
 export function onsetShift(rows: SeasonSlim[], baselineSeasons = 5, minPrior = 3): OnsetShift | null {
   const ok = rows
-    .filter(r => r.season === 'MT1' && r.rice_area_ha > 0 && r.flood_median && isReliable(r))
+    .filter(hasReliableMainPeak)
     .sort((a, b) => a.year - b.year)
   const latest = ok.at(-1)
   if (!latest) return null
   const prior = ok.slice(0, -1).slice(-baselineSeasons)
   if (prior.length < minPrior) return null
-  const mean = prior.reduce((s, r) => s + sinceSep(r.flood_median!), 0) / prior.length
-  const own = sinceSep(latest.flood_median!)
+  const mean = prior.reduce((s, r) => s + sinceSep(r.flood_median), 0) / prior.length
+  const own = sinceSep(latest.flood_median)
   const back = (d: number) => Math.round((d + SEP1) % 365)
   return { year: latest.year, plant: back(own), mean: back(mean), shift: Math.round(own - mean), priorSeasons: prior.length }
 }
@@ -194,16 +209,16 @@ export function desaOutlines(fc: FeatureCollection | null | undefined, width = 1
   const rings: { unit: string, rings: Position[][] }[] = fc.features.map((f) => {
     const g = f.geometry
     const polys = g.type === 'MultiPolygon' ? g.coordinates : g.type === 'Polygon' ? [g.coordinates] : []
-    return { unit: String(f.properties?.unit ?? ''), rings: polys.flat() }
+    return { unit: String(f.properties?.['unit'] ?? ''), rings: polys.flat() }
   })
   const all = rings.flatMap(r => r.rings.flat())
-  const lons = all.map(p => p[0]!)
-  const lats = all.map(p => p[1]!)
+  const lons = all.map(([x]) => x ?? NaN)
+  const lats = all.map(([, y]) => y ?? NaN)
   const [minX, maxX, minY, maxY] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
   const k = Math.cos(((minY + maxY) / 2) * Math.PI / 180)
   const scale = width / ((maxX - minX) * k)
   const height = (maxY - minY) * scale
-  const pt = (p: Position) => `${((p[0]! - minX) * k * scale).toFixed(1)},${((maxY - p[1]!) * scale).toFixed(1)}`
+  const pt = ([x = NaN, y = NaN]: Position) => `${((x - minX) * k * scale).toFixed(1)},${((maxY - y) * scale).toFixed(1)}`
   return {
     viewBox: `0 0 ${width} ${height.toFixed(1)}`,
     paths: rings.map(r => ({ unit: r.unit, d: r.rings.map(ring => `M${ring.map(pt).join('L')}Z`).join('') }))

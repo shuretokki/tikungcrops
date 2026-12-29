@@ -3,7 +3,7 @@ import type { NuxtError } from '#app'
 
 const props = defineProps<{ error: NuxtError }>()
 const t = COPY.site.recovery
-const isNotFound = computed(() => (props.error.status ?? props.error.statusCode) === 404)
+const isNotFound = computed(() => createError(props.error).status === 404)
 const title = computed(() => isNotFound.value ? t.notFound : t.unavailable)
 
 useSeoMeta({ title: () => `${title.value} - ${COPY.site.title}`, robots: 'noindex' })

@@ -4,6 +4,7 @@
  */
 
 /* Global rules for Nuxt UI 4. */
+
 /* Copy to app/assets/css/main.css. */
 
 @import "tailwindcss";
@@ -12,19 +13,21 @@
 @import "./density.css";
 
 /* Lexend is self-hosted through Fontsource, so no request leaves the site. */
+
 /* Only the weights that the theme below uses are loaded. */
 @import "@fontsource/lexend/500.css";
 @import "@fontsource/lexend/600.css";
 @import "@fontsource/lexend/700.css";
 @import "@fontsource/open-runde/latin-700.css";
 
-@font-face { font-family: "Lilex"; font-weight: 400; font-display: swap; src: url("/fonts/Lilex-Regular.ttf") format("truetype"); }
+@font-face { font-family: Lilex; font-weight: 400; font-display: swap; src: url("/fonts/Lilex-Regular.ttf") format("truetype"); }
 
 /* Each Tailwind weight step is moved one step up, because Lexend reads thin at body size. */
+
 /* To undo, delete the four --font-weight lines and the 500 import is no longer needed. */
 @theme {
   --font-sans: "Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Lilex", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  --font-mono: "Lilex", ui-monospace, "Cascadia Code", menlo, consolas, monospace;
   --font-weight-normal: 500;
   --font-weight-medium: 600;
   --font-weight-semibold: 700;
@@ -38,29 +41,31 @@
 }
 
 /* A tile is a full-width band that is at least one screen tall, as on the Apple pages. */
+
 /* Its padding keeps the content in line with the 80rem container, so only the color runs edge to edge. */
+
 /* Content is centered in the screen, and a taller tile simply grows. */
 .tile {
   min-height: calc(100svh - var(--ui-header-height));
   align-content: center;
-  padding-block: 4rem;
-  padding-inline: max(1rem, calc((100% - 80rem) / 2 + 1rem));
+  padding-block: var(--space-10);
+  padding-inline: max(var(--space-4), calc((100% - var(--frame-content)) / 2 + var(--space-4)));
 }
 
 .tile.flex-col {
   justify-content: center;
 }
 
-@media (min-width: 640px) {
+@media (width >= 40rem) {
   .tile {
-    padding-block: 5rem;
-    padding-inline: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem));
+    padding-block: var(--space-11);
+    padding-inline: max(var(--space-6), calc((100% - var(--frame-content)) / 2 + var(--space-6)));
   }
 }
 
 .tile-slim {
   min-height: 0;
-  padding-block: 3rem;
+  padding-block: var(--space-9);
 }
 
 /* The one alternate color. Plain tiles are white. */
@@ -70,14 +75,16 @@
 
 /* On an alternate tile, content sits open under a hairline instead of in a card, so cards stay for the explorers only. */
 .tile-box {
-  padding-top: 2rem;
-  border-top: 1px solid var(--ui-border-accented);
+  padding-top: var(--space-7);
+  border-top: var(--hairline-width) solid var(--ui-border-accented);
 }
 
 /* Apple tracks body text tighter by 0.374px at 17px, and headlines tighter still. */
 body {
   font-weight: var(--font-weight-normal);
   letter-spacing: -0.01em;
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
 }
 
 h1,
@@ -87,12 +94,8 @@ h3 {
 }
 
 /* No radius setting is needed. */
-/* Nuxt UI's default --ui-radius already gives the DESIGN.md steps. */
 
-body {
-  font-size: var(--body-size);
-  line-height: var(--body-lh);
-}
+/* Nuxt UI's default --ui-radius already gives the DESIGN.md steps. */
 
 ::selection {
   background: var(--selection);
@@ -100,12 +103,14 @@ body {
 
 html {
   scrollbar-color: var(--scrollbar-thumb) transparent;
+
   /* Controls have their own active state,
      so the grey tap flash is not needed. */
   -webkit-tap-highlight-color: transparent;
 }
 
 /* Stops double-tap zoom on controls. */
+
 /* Pinch zoom still works. */
 a,
 button,
@@ -118,21 +123,6 @@ summary {
   touch-action: manipulation;
 }
 
-/* Lucide icons have a stroke of 2 at 24px. */
-/* A stroke of 1.8 at 16px matches the 1.2px line in DESIGN.md. */
-/* This needs icon.mode: 'svg' in nuxt.config.ts. */
-svg.iconify * {
-  stroke-width: 1.8;
-}
-
-/* DESIGN.md requires instant state changes. */
-/* This also removes Nuxt's transition-colors. */
-*,
-::before,
-::after {
-  transition: none !important;
-}
-
 @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -140,17 +130,33 @@ svg.iconify * {
   }
 }
 
+/* DESIGN.md requires instant state changes. */
+
+/* This also removes Nuxt's transition-colors. */
+
 /* One focus ring everywhere (Nuxt UI 4.9+). */
+
 /* These rules must stay outside any @layer. */
 *,
 ::before,
 ::after {
+  transition: none !important;
+
   @apply outline-primary/25;
 }
 
 *:focus-visible,
 *:has(> a:focus-visible) {
   --tw-ring-color: var(--ui-primary);
+}
+
+/* Lucide icons have a stroke of 2 at 24px. */
+
+/* A stroke of 1.8 at 16px matches the 1.2px line in DESIGN.md. */
+
+/* This needs icon.mode: 'svg' in nuxt.config.ts. */
+svg.iconify * {
+  stroke-width: 1.8;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -163,6 +169,7 @@ svg.iconify * {
 }
 
 /* The site name uses Open Runde Bold, a rounded face, so it stands apart from the Lexend text. */
+
 /* To undo, remove the open-runde import and this rule, and the name falls back to Lexend. */
 .font-brand {
   font-family: "Open Runde", var(--font-sans);

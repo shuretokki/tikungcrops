@@ -12,6 +12,7 @@ extend-exclude = [
   "documents/",
   "LICENSES/",
   "site/app/utils/copy.ts",
+  "site/app/content/",
   "*.bib",
 ]
 

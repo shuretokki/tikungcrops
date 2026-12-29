@@ -23,15 +23,18 @@ function compare(m: RainMonth) {
   return diff > 0 ? COPY.tip.wetter(p) : COPY.tip.drier(p)
 }
 const triggers = {
-  [GroupedBar.selectors.bar]: (m: RainMonth) => tip({
-    title: label(m),
-    rows: [
-      { label: t.actual, value: `${fmt(m.mm)} mm`, color: 'var(--viz-1)' },
-      { label: t.normal, value: `${fmt(rainBaseline(m))} mm`, color: 'var(--viz-outline)' },
-      ...(m.lo !== undefined && m.hi !== undefined ? [{ label: COPY.tip.range, value: `${fmt(m.lo)} - ${fmt(m.hi)} mm`, color: 'var(--viz-neutral)' }] : [])
-    ],
-    note: compare(m)
-  })
+  [GroupedBar.selectors.bar]: (m: RainMonth) => {
+    const note = compare(m)
+    return tip({
+      title: label(m),
+      rows: [
+        { label: t.actual, value: `${fmt(m.mm)} mm`, color: 'var(--viz-1)' },
+        { label: t.normal, value: `${fmt(rainBaseline(m))} mm`, color: 'var(--viz-outline)' },
+        ...(m.lo !== undefined && m.hi !== undefined ? [{ label: COPY.tip.range, value: `${fmt(m.lo)} - ${fmt(m.hi)} mm`, color: 'var(--viz-neutral)' }] : [])
+      ],
+      ...(note === undefined ? {} : { note })
+    })
+  }
 }
 const latest = computed(() => props.months.at(-1))
 </script>
