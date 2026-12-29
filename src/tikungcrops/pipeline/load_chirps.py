@@ -58,6 +58,9 @@ MAX_LAT = 50
 # GDAL retries HTTP error codes, but not a tile body that arrives empty.
 # One such read lost a whole 549-month Lamongan fetch, so each month is retried here too.
 RETRY_WAIT_S = (5, 15, 45)
+LISTING_TIMEOUT_SEC = 30
+RASTER_CONNECT_TIMEOUT_SEC = 10
+RASTER_HTTP_TIMEOUT_SEC = 30
 
 BRONZE_SCHEMA = {"unit": pl.Utf8, "year": pl.Int64, "month": pl.Int64, "precip_mm": pl.Float64, "fetched_on": pl.Utf8}
 
@@ -78,7 +81,10 @@ def list_months() -> list[tuple[int, int]]:
     """
     for wait in (*RETRY_WAIT_S, None):
         try:
-            with urllib.request.urlopen(f"{BASE_URL}/", timeout=60) as resp:
+            with urllib.request.urlopen(
+                f"{BASE_URL}/",
+                timeout=LISTING_TIMEOUT_SEC,
+            ) as resp:
                 body = resp.read()
         except HTTPError as err:
             if wait is None or not (err.code == 429 or 500 <= err.code < 600):
@@ -109,7 +115,12 @@ def fetch_month(year: int, month: int, points: pl.DataFrame, names: list[str]) -
     """
     lon, lat = points["lon"].to_numpy(), points["lat"].to_numpy()
     url = f"/vsicurl/{BASE_URL}/chirps-v3.0.{year}.{month:02d}.cog"
-    with rasterio.Env(**GDAL_ENV), rasterio.open(url) as src:
+    opts = {
+        **GDAL_ENV,
+        "GDAL_HTTP_CONNECTTIMEOUT": str(RASTER_CONNECT_TIMEOUT_SEC),
+        "GDAL_HTTP_TIMEOUT": str(RASTER_HTTP_TIMEOUT_SEC),
+    }
+    with rasterio.Env(**opts), rasterio.open(url) as src:
         pad = abs(src.transform.a)
         bounds = (lon.min() - pad, lat.min() - pad, lon.max() + pad, lat.max() + pad)
         window = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
