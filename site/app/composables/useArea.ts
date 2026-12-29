@@ -29,12 +29,28 @@ export interface Meta {
   aoi: string
   as_of: string
   generated_at: string
-  units: { unit: string, cells: number, paddy_ha: number, lon: number, lat: number }[]
+  units: { unit: string; cells: number; paddy_ha: number; lon: number; lat: number }[]
   files: string[]
 }
-export interface Cell { cell_id: number, unit: string, lon: number, lat: number, paddy_frac: number, stage: Stage | null }
-export interface CurrentRow { unit: string, stage: Stage | null, paddy_ha: number }
-export interface OutlookRow { unit: string, week: string, expected_ha: number, cells: number }
+export interface Cell {
+  cell_id: number
+  unit: string
+  lon: number
+  lat: number
+  paddy_frac: number
+  stage: Stage | null
+}
+export interface CurrentRow {
+  unit: string
+  stage: Stage | null
+  paddy_ha: number
+}
+export interface OutlookRow {
+  unit: string
+  week: string
+  expected_ha: number
+  cells: number
+}
 export interface SeasonRow {
   unit: string
   year: number
@@ -49,15 +65,28 @@ export interface SeasonRow {
   harvest_median: string | null
   harvest_end: string | null
 }
-export interface IntensityRow { unit: string, year: number, paddy_ha: number, ip_all: number | null, ip_rice: number | null, share_3plus: number | null, complete: boolean }
-export interface RainRow { unit: string, year: number, month: number, precip_mm: number, normal_mm: number, anomaly_pct: number | null }
+export interface IntensityRow {
+  unit: string
+  year: number
+  paddy_ha: number
+  ip_all: number | null
+  ip_rice: number | null
+  share_3plus: number | null
+  complete: boolean
+}
+export interface RainRow {
+  unit: string
+  year: number
+  month: number
+  precip_mm: number
+  normal_mm: number
+  anomaly_pct: number | null
+}
 
 // read through the server route at build time, so the data lands in each page payload
 // a missing file (an area without that output) is null, not an error
 export function useAreaFile<T>(area: Area, file: string) {
-  return useAsyncData(`${area.slug}/${file}`, () =>
-    $fetch<T>(`/api/area/${area.slug}/${file}`).catch(() => null)
-  )
+  return useAsyncData(`${area.slug}/${file}`, () => $fetch<T>(`/api/area/${area.slug}/${file}`).catch(() => null))
 }
 
 // Seasons and rain are large, so the server trims them before they enter a page payload.
@@ -81,17 +110,17 @@ export function useAreaRainMonths(area: Area, unit?: MaybeRefOrGetter<string>) {
   return useAsyncData(`${area.slug}/rain.months/${toValue(unit) ?? 'all'}`, async () => {
     const rows = await $fetch<RainRow[]>(`/api/area/${area.slug}/rain.json`).catch(() => null)
     const only = toValue(unit)
-    return rows ? rainByMonth(only ? rows.filter(r => r.unit === only) : rows) : null
+    return rows ? rainByMonth(only ? rows.filter((r) => r.unit === only) : rows) : null
   })
 }
 
 // Large map-only files load in the browser from the static copy in public/json.
 // They stay out of the page payload, and every page shares one cached download.
 export function useAreaClientFile<T>(area: Area, file: string) {
-  return useAsyncData(`client:${area.slug}/${file}`, () =>
-    $fetch<T>(`/json/${area.slug}/${file}`).catch(() => null),
-  { server: false, lazy: true }
-  )
+  return useAsyncData(`client:${area.slug}/${file}`, () => $fetch<T>(`/json/${area.slug}/${file}`).catch(() => null), {
+    server: false,
+    lazy: true
+  })
 }
 
 /**
@@ -101,7 +130,10 @@ export function useAreaClientFile<T>(area: Area, file: string) {
  * @param options - Date display options. Formatting always uses UTC.
  * @returns Formatted date, or null for a missing or invalid date.
  */
-export function formatDate(date: string | null | undefined, options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }): string | null {
+export function formatDate(
+  date: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
+): string | null {
   return formatCalendarDate(date, options)
 }
 

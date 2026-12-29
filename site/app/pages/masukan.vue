@@ -15,11 +15,7 @@ useSeoMeta({ title: `${t.title} - ${COPY.site.title}`, description: t.descriptio
     <p>{{ t.access }}</p>
     <p>{{ t.details }}</p>
     <div>
-      <UButton
-        :label="t.action.label"
-        :to="t.action.to"
-        external
-      />
+      <UButton :label="t.action.label" :to="t.action.to" external />
     </div>
   </article>
 </template>

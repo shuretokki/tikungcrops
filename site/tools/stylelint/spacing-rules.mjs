@@ -2,13 +2,25 @@ import stylelint from 'stylelint'
 import { exceptions, isDensityBlock, parseValue } from './css-values.mjs'
 import { allowsSpacing, definitionPolicy, usePolicy } from './spacing-values.mjs'
 
-const spacingName = /^--(?!(?:.*-)?shadow(?:-|$))(?:(?:px|py|ps|pe|pt|pr|pb|pl)-|(?:.*-)?(?:space|spacing|gutter|inset|gap|pad|padding|margin)(?:-|$))/i
-const spacingProperty = /^(?:(?:scroll-)?(?:margin|padding)(?:-(?:top|right|bottom|left|(?:block|inline)(?:-(?:start|end))?))?|inset(?:-(?:block|inline)(?:-(?:start|end))?)?|top|right|bottom|left|(?:grid-)?(?:(?:row|column)-)?gap)$/i
+const spacingName =
+  /^--(?!(?:.*-)?shadow(?:-|$))(?:(?:px|py|ps|pe|pt|pr|pb|pl)-|(?:.*-)?(?:space|spacing|gutter|inset|gap|pad|padding|margin)(?:-|$))/i
+const spacingProperty =
+  /^(?:(?:scroll-)?(?:margin|padding)(?:-(?:top|right|bottom|left|(?:block|inline)(?:-(?:start|end))?))?|inset(?:-(?:block|inline)(?:-(?:start|end))?)?|top|right|bottom|left|(?:grid-)?(?:(?:row|column)-)?gap)$/i
 const { spacing: ledger } = exceptions
 
-if (!Array.isArray(ledger) || ledger.some(entry => !entry || typeof entry.name !== 'string'
-  || !spacingName.test(entry.name) || typeof entry.value !== 'string' || !entry.value.trim()
-  || typeof entry.reason !== 'string' || !entry.reason.trim())) {
+if (
+  !Array.isArray(ledger) ||
+  ledger.some(
+    entry =>
+      !entry ||
+      typeof entry.name !== 'string' ||
+      !spacingName.test(entry.name) ||
+      typeof entry.value !== 'string' ||
+      !entry.value.trim() ||
+      typeof entry.reason !== 'string' ||
+      !entry.reason.trim()
+  )
+) {
   throw new TypeError('Enter a spacing token name, exact value, and reason for each entry in exceptions.json.')
 }
 
@@ -24,8 +36,13 @@ export default [
       const parsed = parseValue(value)
       const inDensity = isDensityBlock(node.parent, root.source.input.file)
       if (!inDensity && /^var\(--space-[\w-]+\)$/.test(value)) return
-      if (inDensity && parsed && (allowsSpacing(parsed, definitionPolicy)
-        || ledger.some(entry => entry.name === node.prop && entry.value === value))) return
+      if (
+        inDensity &&
+        parsed &&
+        (allowsSpacing(parsed, definitionPolicy) ||
+          ledger.some(entry => entry.name === node.prop && entry.value === value))
+      )
+        return
 
       stylelint.utils.report({
         ruleName: scaleRule,

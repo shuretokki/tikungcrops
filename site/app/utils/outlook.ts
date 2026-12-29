@@ -10,7 +10,7 @@ const minForecastHa = 0.5
 
 interface HarvestOutlook {
   status: 'unavailable' | 'invalidDate' | 'pending' | 'future' | 'expired' | 'none' | 'belowThreshold' | 'available'
-  coverage: { from: string, to: string } | null
+  coverage: { from: string; to: string } | null
   weeks: OutlookRow[]
 }
 
@@ -54,6 +54,6 @@ export function harvestOutlook(
     return week !== null && week >= first && week <= last && week === mondayOf(week)
   })
   if (!valid.length) return { status: 'none', coverage, weeks: [] }
-  const weeks = valid.filter(row => row.expected_ha >= minForecastHa).sort((a, b) => a.week.localeCompare(b.week))
+  const weeks = valid.filter((row) => row.expected_ha >= minForecastHa).sort((a, b) => a.week.localeCompare(b.week))
   return { status: weeks.length ? 'available' : 'belowThreshold', coverage, weeks }
 }

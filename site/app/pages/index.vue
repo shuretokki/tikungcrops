@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import type { FeatureCollection } from 'geojson'
-import { AREAS, STAGES, formatHa, useAreaClientFile, useAreaFile, useAreaRainMonths, useAreaSeasons, type Cell, type CurrentRow, type Meta, type Stage } from '~/composables/useArea'
+import {
+  AREAS,
+  STAGES,
+  formatHa,
+  useAreaClientFile,
+  useAreaFile,
+  useAreaRainMonths,
+  useAreaSeasons,
+  type Cell,
+  type CurrentRow,
+  type Meta,
+  type Stage
+} from '~/composables/useArea'
 
 const t = COPY.landing
 const mine = useMyDesa()
@@ -21,28 +33,39 @@ const exported = computed(() => COPY.site.exported(formatExportDate(meta.value?.
 const stages = computed(() => stageTotals(current.value ?? []))
 const stageSum = computed(() => Object.values(stages.value).reduce((s, v) => s + v, 0))
 const STAGE_ORDER: Stage[] = ['planted', 'peaked', 'fallow', 'unknown']
-const stageRows = computed(() => STAGE_ORDER.map(k => [
-  STAGES[k].label,
-  formatHa(stages.value[k]),
-  pct(stageSum.value ? stages.value[k] / stageSum.value : 0)
-]))
+const stageRows = computed(() =>
+  STAGE_ORDER.map((k) => [
+    STAGES[k].label,
+    formatHa(stages.value[k]),
+    pct(stageSum.value ? stages.value[k] / stageSum.value : 0)
+  ])
+)
 
 const bands = computed(() => seasonBands(seasons.value ?? []))
-const main = computed(() => bands.value.find(b => b.season === 'MT1'))
+const main = computed(() => bands.value.find((b) => b.season === 'MT1'))
 const todayDay = useToday()
-const progress = computed(() => (main.value && todayDay.value !== null ? seasonProgress(main.value, todayDay.value) : null))
+const progress = computed(() =>
+  main.value && todayDay.value !== null ? seasonProgress(main.value, todayDay.value) : null
+)
 
-const desaCards = computed(() => units.value.map((u) => {
-  const own = stageTotals((current.value ?? []).filter(r => r.unit === u.unit))
-  const sum = STAGE_ORDER.reduce((s, k) => s + own[k], 0) || 1
-  return { unit: u.unit, paddy: u.paddy_ha, stage: dominantKnownStage(own), mix: STAGE_ORDER.map(k => ({ key: k, share: own[k] / sum })) }
-}))
+const desaCards = computed(() =>
+  units.value.map((u) => {
+    const own = stageTotals((current.value ?? []).filter((r) => r.unit === u.unit))
+    const sum = STAGE_ORDER.reduce((s, k) => s + own[k], 0) || 1
+    return {
+      unit: u.unit,
+      paddy: u.paddy_ha,
+      stage: dominantKnownStage(own),
+      mix: STAGE_ORDER.map((k) => ({ key: k, share: own[k] / sum }))
+    }
+  })
+)
 const outlines = computed(() => desaOutlines(desa.value))
-const labels = computed(() => units.value.map(u => ({ name: u.unit, lon: u.lon, lat: u.lat })))
+const labels = computed(() => units.value.map((u) => ({ name: u.unit, lon: u.lon, lat: u.lat })))
 const query = ref('')
 const shownDesa = computed(() => {
   const q = query.value.trim().toLowerCase()
-  return q ? desaCards.value.filter(d => d.unit.toLowerCase().includes(q)) : desaCards.value
+  return q ? desaCards.value.filter((d) => d.unit.toLowerCase().includes(q)) : desaCards.value
 })
 const STAGE_FILL: Record<Stage, string> = {
   planted: 'var(--viz-3)',
@@ -66,8 +89,20 @@ const seasonSnapshot = computed<SnapshotItem | undefined>(() => {
   const band = main.value
   if (!band) return undefined
   return progress.value === null
-    ? { key: 'season', value: monthName(band.start, 'short'), valueLabel: s.labels.seasonOutside, title: s.season.outside, body: s.season.outsideBody(monthName(band.start)) }
-    : { key: 'season', value: pct(progress.value), valueLabel: s.labels.seasonDuring, title: s.season.during(pct(progress.value)), body: s.season.duringBody(monthName(band.end)) }
+    ? {
+        key: 'season',
+        value: monthName(band.start, 'short'),
+        valueLabel: s.labels.seasonOutside,
+        title: s.season.outside,
+        body: s.season.outsideBody(monthName(band.start))
+      }
+    : {
+        key: 'season',
+        value: pct(progress.value),
+        valueLabel: s.labels.seasonDuring,
+        title: s.season.during(pct(progress.value)),
+        body: s.season.duringBody(monthName(band.end))
+      }
 })
 
 const fallowSnapshot = computed<SnapshotItem | undefined>(() => {
@@ -94,7 +129,11 @@ const rainSnapshot = computed<SnapshotItem | undefined>(() => {
   const v = rainVerdict(last.mm, base)
   const p = signedPercent(v.pct).replace('+', '')
   const word = v.kind === 'wetter' ? s.rain.wetter(p) : v.kind === 'drier' ? s.rain.drier(p) : s.rain[v.kind]
-  const month = new Date(Date.UTC(last.year, last.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const month = new Date(Date.UTC(last.year, last.month - 1, 1)).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  })
   const mm = Math.round(last.mm).toLocaleString('id-ID')
   const baseText = Math.round(base).toLocaleString('id-ID')
   const veryDry = v.kind === 'drier' && v.pct >= 0.9
@@ -108,7 +147,9 @@ const rainSnapshot = computed<SnapshotItem | undefined>(() => {
   }
 })
 
-const snapshot = computed(() => [seasonSnapshot.value, fallowSnapshot.value, rainSnapshot.value].filter(item => item !== undefined))
+const snapshot = computed(() =>
+  [seasonSnapshot.value, fallowSnapshot.value, rainSnapshot.value].filter((item) => item !== undefined)
+)
 
 definePageMeta({ layout: 'tiles' })
 
@@ -142,11 +183,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       </div>
       <ScopePicker class="w-full max-w-3xl text-left" />
       <ol class="grid w-full max-w-5xl gap-4 text-left sm:grid-cols-3">
-        <li
-          v-for="(s, i) in t.steps"
-          :key="s.title"
-          class="flex flex-col gap-2 border-t border-default pt-5"
-        >
+        <li v-for="(s, i) in t.steps" :key="s.title" class="flex flex-col gap-2 border-t border-default pt-5">
           <span class="text-sm font-semibold text-(--ui-primary) tabular-nums">{{ i + 1 }}</span>
           <span class="font-semibold">{{ s.title }}</span>
           <span class="text-sm text-muted">{{ s.body }}</span>
@@ -154,10 +191,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       </ol>
     </section>
 
-    <section
-      class="tile tile-parchment flex flex-col gap-12"
-      data-figure="ringkasan-singkat"
-    >
+    <section class="tile tile-parchment flex flex-col gap-12" data-figure="ringkasan-singkat">
       <header class="flex max-w-2xl flex-col gap-3">
         <p class="text-sm font-semibold text-(--ui-primary)">
           {{ t.snapshot.eyebrow }}
@@ -165,9 +199,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
         <h2 class="text-3xl/[1.1] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
           {{ t.snapshot.title }}
         </h2>
-        <p class="text-sm text-muted">
-          {{ observed }} {{ exported }}
-        </p>
+        <p class="text-sm text-muted">{{ observed }} {{ exported }}</p>
       </header>
       <ol class="grid gap-12 lg:grid-cols-3 lg:gap-0">
         <li
@@ -208,10 +240,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       </ol>
     </section>
 
-    <section
-      v-if="main"
-      class="tile flex flex-col gap-8"
-    >
+    <section v-if="main" class="tile flex flex-col gap-8">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex max-w-2xl flex-col gap-3">
           <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
@@ -222,10 +251,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           </p>
         </div>
       </header>
-      <SeasonCalendar
-        :bands="bands"
-        :today="todayDay"
-      />
+      <SeasonCalendar :bands="bands" :today="todayDay" />
       <UButton
         :label="t.calendar.link"
         to="/kalender"
@@ -236,11 +262,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
       />
     </section>
 
-    <section
-      id="desa"
-      data-figure="cari-desamu"
-      class="tile tile-parchment flex scroll-mt-20 flex-col gap-6"
-    >
+    <section id="desa" data-figure="cari-desamu" class="tile tile-parchment flex scroll-mt-20 flex-col gap-6">
       <header class="flex flex-wrap items-end justify-between gap-4">
         <div class="flex flex-col gap-2">
           <h2 class="text-3xl/[1.15] font-semibold sm:text-[2.5rem]/[1.1]">
@@ -265,10 +287,7 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           class="w-full sm:w-72"
         />
       </header>
-      <div
-        class="h-[26rem] overflow-hidden rounded-[18px] lg:h-[32rem]"
-        data-figure="peta-beranda"
-      >
+      <div class="h-[26rem] overflow-hidden rounded-[18px] lg:h-[32rem]" data-figure="peta-beranda">
         <ClientOnly>
           <AreaMap
             :outer="null"
@@ -285,24 +304,13 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
           </template>
         </ClientOnly>
       </div>
-      <ul
-        v-if="shownDesa.length"
-        class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
-      >
-        <li
-          v-for="d in shownDesa"
-          :key="d.unit"
-        >
+      <ul v-if="shownDesa.length" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <li v-for="d in shownDesa" :key="d.unit">
           <NuxtLink
             :to="`/desa/${encodeURIComponent(d.unit)}`"
             class="group flex h-full flex-col overflow-hidden rounded-md bg-default ring ring-default transition hover:ring-2 hover:ring-(--ui-primary) focus-visible:outline-2"
           >
-            <svg
-              v-if="outlines"
-              :viewBox="outlines.viewBox"
-              class="h-28 w-full bg-(--ui-bg) p-3"
-              aria-hidden="true"
-            >
+            <svg v-if="outlines" :viewBox="outlines.viewBox" class="h-28 w-full bg-(--ui-bg) p-3" aria-hidden="true">
               <path
                 v-for="p in outlines.paths"
                 :key="p.unit"
@@ -321,32 +329,23 @@ useSeoMeta({ title: t.seoTitle, description: () => t.description(units.value.len
                 />
               </span>
               <span class="text-sm text-muted tabular-nums">{{ t.desa.paddy(formatHa(d.paddy)) }}</span>
-              <span
-                class="flex h-1.5 w-full gap-px overflow-hidden rounded-full"
-                aria-hidden="true"
-              >
+              <span class="flex h-1.5 w-full gap-px overflow-hidden rounded-full" aria-hidden="true">
                 <span
-                  v-for="m in d.mix.filter(m => m.share > 0)"
+                  v-for="m in d.mix.filter((m) => m.share > 0)"
                   :key="m.key"
                   class="h-full"
                   :style="{ flexGrow: m.share, background: STAGE_FILL[m.key] }"
                 />
               </span>
               <span class="flex items-center gap-1.5 text-xs">
-                <span
-                  class="size-2 rounded-full"
-                  :style="{ background: STAGE_FILL[d.stage] }"
-                />
+                <span class="size-2 rounded-full" :style="{ background: STAGE_FILL[d.stage] }" />
                 {{ STAGES[d.stage].label }}
               </span>
             </span>
           </NuxtLink>
         </li>
       </ul>
-      <p
-        v-else
-        class="rounded-md bg-muted p-4 text-sm text-muted"
-      >
+      <p v-else class="rounded-md bg-muted p-4 text-sm text-muted">
         {{ t.desa.empty }}
       </p>
     </section>

@@ -18,7 +18,9 @@ describe('harvestOutlook', () => {
   it('keeps the final eligible week through Sunday and expires on Monday', () => {
     const rows = [row('2026-03-02'), row('2026-03-09')]
     expect(harvestOutlook(rows, 'A', observationDate, '2026-03-08')).toEqual({
-      status: 'available', coverage: { from: observationDate, to: '2026-03-08' }, weeks: [rows[0]]
+      status: 'available',
+      coverage: { from: observationDate, to: '2026-03-08' },
+      weeks: [rows[0]]
     })
     expect(harvestOutlook(rows, 'A', observationDate, '2026-03-09').status).toBe('expired')
   })

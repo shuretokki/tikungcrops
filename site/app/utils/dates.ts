@@ -6,7 +6,10 @@ const calendarDatePattern = /^\d{4}-\d{2}-\d{2}$/
 const exportTimestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
 const longDate = { day: 'numeric', month: 'long', year: 'numeric' } as const
 const tikungCalendar = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+  timeZone: 'Asia/Jakarta',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit'
 })
 
 /**
@@ -41,7 +44,7 @@ export function isoDay(day: number): string {
  */
 export function tikungDay(instant: Date): string {
   const parts = tikungCalendar.formatToParts(instant)
-  return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type)?.value).join('-')
+  return ['year', 'month', 'day'].map((type) => parts.find((part) => part.type === type)?.value).join('-')
 }
 
 /**
@@ -51,7 +54,10 @@ export function tikungDay(instant: Date): string {
  * @param options - Date display options. Formatting always uses UTC.
  * @returns Formatted date, or null for a missing or invalid date.
  */
-export function formatCalendarDate(date: string | null | undefined, options: Intl.DateTimeFormatOptions = longDate): string | null {
+export function formatCalendarDate(
+  date: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = longDate
+): string | null {
   const day = calendarDay(date)
   return day === null ? null : new Date(day * dayLengthMs).toLocaleDateString('id-ID', { ...options, timeZone: 'UTC' })
 }

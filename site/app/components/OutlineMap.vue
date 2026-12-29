@@ -39,7 +39,11 @@ const readout = computed(() => {
   const v = hovered.value ? props.values[hovered.value] : undefined
   return hovered.value && v !== undefined ? `${hovered.value}: ${props.format(v)}` : null
 })
-const ordered = computed(() => [...(props.outlines?.paths ?? [])].sort((a, b) => Number(a.unit === props.highlight) - Number(b.unit === props.highlight)))
+const ordered = computed(() =>
+  [...(props.outlines?.paths ?? [])].sort(
+    (a, b) => Number(a.unit === props.highlight) - Number(b.unit === props.highlight)
+  )
+)
 const ramp = computed(() => {
   const low = `color-mix(in srgb, var(--ui-primary) ${MIN_SHARE}%, var(--ui-bg))`
   const high = 'var(--ui-primary)'
@@ -49,19 +53,10 @@ const ramp = computed(() => {
 
 <template>
   <figure class="flex flex-col gap-4">
-    <p
-      class="min-h-6 text-sm tabular-nums"
-      :class="readout ? 'font-semibold' : 'text-muted'"
-    >
+    <p class="min-h-6 text-sm tabular-nums" :class="readout ? 'font-semibold' : 'text-muted'">
       {{ readout ?? hint }}
     </p>
-    <svg
-      v-if="outlines"
-      :viewBox="outlines.viewBox"
-      class="max-h-[55svh] w-full"
-      role="group"
-      :aria-label="label"
-    >
+    <svg v-if="outlines" :viewBox="outlines.viewBox" class="max-h-[55svh] w-full" role="group" :aria-label="label">
       <path
         v-for="p in ordered"
         :key="p.unit"
@@ -73,7 +68,7 @@ const ramp = computed(() => {
         role="graphics-symbol"
         tabindex="0"
         :aria-label="values[p.unit] === undefined ? p.unit : `${p.unit}: ${format(values[p.unit]!)}`"
-        class="outline-none transition-opacity focus-visible:stroke-(--ui-primary)"
+        class="transition-opacity outline-none focus-visible:stroke-(--ui-primary)"
         :class="hovered && hovered !== p.unit ? 'opacity-60' : ''"
         @mouseenter="hovered = p.unit"
         @mouseleave="hovered = null"
@@ -81,16 +76,9 @@ const ramp = computed(() => {
         @blur="hovered = null"
       />
     </svg>
-    <div
-      v-else
-      class="aspect-[4/3] rounded-lg bg-muted"
-    />
+    <div v-else class="aspect-[4/3] rounded-lg bg-muted" />
     <div class="flex flex-col gap-1">
-      <span
-        class="h-2 w-full rounded-full"
-        :style="{ background: ramp }"
-        aria-hidden="true"
-      />
+      <span class="h-2 w-full rounded-full" :style="{ background: ramp }" aria-hidden="true" />
       <span class="flex justify-between text-xs text-muted">
         <span>{{ minLabel }}</span>
         <span>{{ maxLabel }}</span>

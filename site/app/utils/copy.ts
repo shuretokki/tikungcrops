@@ -24,7 +24,8 @@ export const COPY = {
      * @param date - Formatted observation cutoff.
      * @returns Warning text for older observations.
      */
-    stale: (date: string) => `Batas pengamatan ${date}, lebih dari 30 hari yang lalu. Kondisi sawah mungkin sudah berubah.`,
+    stale: (date: string) =>
+      `Batas pengamatan ${date}, lebih dari 30 hari yang lalu. Kondisi sawah mungkin sudah berubah.`,
     advice:
       'Untuk keputusan tanam, tanyakan juga kepada penyuluh pertanian di kantor kecamatan. Informasi dalam web ini merupakan perkiraan dari foto satelit.',
     search: 'Cari Desa',
@@ -47,14 +48,15 @@ export const COPY = {
      * @param date - Formatted observation cutoff, or null when unavailable.
      * @returns Cutoff label or a message for an unavailable date.
      */
-    updated: (date: string | null) => date ? `Batas pengamatan ${date}.` : 'Tanggal batas pengamatan tidak tersedia.',
+    updated: (date: string | null) => (date ? `Batas pengamatan ${date}.` : 'Tanggal batas pengamatan tidak tersedia.'),
     /**
      * Label an export date in UTC.
      *
      * @param date - Formatted UTC export date, or null when unavailable.
      * @returns Export label or a message for an unavailable date.
      */
-    exported: (date: string | null) => date ? `Data diekspor pada ${date} (UTC).` : 'Tanggal ekspor data tidak tersedia.',
+    exported: (date: string | null) =>
+      date ? `Data diekspor pada ${date} (UTC).` : 'Tanggal ekspor data tidak tersedia.',
     footer: {
       pages: 'Halaman',
       data: 'Unduh Data',
@@ -75,24 +77,29 @@ export const COPY = {
     },
     privacy: {
       title: privacyLink.label,
-      description: 'Informasi tentang pilihan yang disimpan di peramban dan layanan yang menerima data saat tikungcrops digunakan.',
+      description:
+        'Informasi tentang pilihan yang disimpan di peramban dan layanan yang menerima data saat tikungcrops digunakan.',
       preferences: {
         title: 'Pilihan di Peramban',
-        village: 'Saat tombol “Jadikan Desa Saya” dipilih, peramban menyimpan pilihan desa dalam kuki selama satu tahun. Pilihan ini memudahkan membuka desa tersebut dari Beranda. Untuk menghapusnya, buka halaman desa yang tersimpan lalu tekan tombol “Desa Saya”.',
+        village:
+          'Saat tombol “Jadikan Desa Saya” dipilih, peramban menyimpan pilihan desa dalam kuki selama satu tahun. Pilihan ini memudahkan membuka desa tersebut dari Beranda. Untuk menghapusnya, buka halaman desa yang tersimpan lalu tekan tombol “Desa Saya”.',
         theme: 'Peramban menyimpan pilihan tema tampilan di penyimpanan lokal.'
       },
       services: {
         title: 'Layanan Lain',
-        cloudflare: 'Cloudflare melayani permintaan ke situs ini, termasuk permintaan yang membawa kuki pilihan desa. Pencatatan diaktifkan untuk permintaan yang menjalankan Cloudflare Worker.',
+        cloudflare:
+          'Cloudflare melayani permintaan ke situs ini, termasuk permintaan yang membawa kuki pilihan desa. Pencatatan diaktifkan untuk permintaan yang menjalankan Cloudflare Worker.',
         map: 'Saat peta interaktif dimuat, peramban meminta data peta dari OpenFreeMap. Layanan itu menerima permintaan tersebut beserta alamat IP koneksi.',
-        share: 'Saat tombol “Bagikan lewat WhatsApp” dipilih, situs membuka WhatsApp dengan tautan halaman desa dan teks yang sudah disiapkan.'
+        share:
+          'Saat tombol “Bagikan lewat WhatsApp” dipilih, situs membuka WhatsApp dengan tautan halaman desa dan teks yang sudah disiapkan.'
       }
     },
     feedback: {
       title: feedbackLink.label,
       description: 'Sampaikan saran atau laporkan masalah di tikungcrops melalui GitHub Issues.',
       access: 'Laporan dan komentar di GitHub Issues dapat dibaca siapa saja.',
-      details: 'Sebutkan halaman dan masalah yang ditemukan. Hindari mencantumkan nomor telepon, alamat, atau informasi pribadi lain.',
+      details:
+        'Sebutkan halaman dan masalah yang ditemukan. Hindari mencantumkan nomor telepon, alamat, atau informasi pribadi lain.',
       action: { label: 'Buka GitHub Issues', to: 'https://github.com/shuretokki/tikungcrops/issues' }
     }
   },
@@ -251,8 +258,7 @@ export const COPY = {
   faq: {
     seoTitle: 'Tanya Jawab - tikungcrops',
     title: 'Tanya Jawab',
-    description:
-      'Jawaban singkat untuk pertanyaan yang sering muncul tentang tikungcrops.',
+    description: 'Jawaban singkat untuk pertanyaan yang sering muncul tentang tikungcrops.',
     items: [
       {
         q: 'Apa itu tikungcrops?',
@@ -298,9 +304,7 @@ export const COPY = {
       },
       {
         q: 'Mengapa sebagian sawah tidak diketahui?',
-        a: [
-          'Awan menutupi sawah sehingga satelit tidak dapat melihatnya. Sawah itu tidak dihitung dalam angka persen.'
-        ]
+        a: ['Awan menutupi sawah sehingga satelit tidak dapat melihatnya. Sawah itu tidak dihitung dalam angka persen.']
       },
       {
         q: 'Seberapa tepat jadwal tanam dan panen?',
@@ -370,15 +374,10 @@ export const COPY = {
     title: 'Mulai Tanam Dibanding Rata-rata 5 Musim',
     body: 'Mulai tanam musim tanam utama terakhir yang tercatat di setiap desa, dibandingkan dengan rata-rata musim-musim sebelumnya di desa itu.',
     value: (d: number) =>
-      d === 0
-        ? 'Sama dengan rata-rata'
-        : d > 0
-          ? `${d} hari lebih lambat`
-          : `${-d} hari lebih awal`,
+      d === 0 ? 'Sama dengan rata-rata' : d > 0 ? `${d} hari lebih lambat` : `${-d} hari lebih awal`,
     card: 'Mulai Tanam',
     seasonOf: (year: number) => `musim ${year}`,
-    short: (d: number) =>
-      d >= 7 ? 'Lebih Lambat' : d <= -7 ? 'Lebih Awal' : 'Sama Saja',
+    short: (d: number) => (d >= 7 ? 'Lebih Lambat' : d <= -7 ? 'Lebih Awal' : 'Sama Saja'),
     cardDetail: (year: number, shift: number, plant: string, mean: string) =>
       `Dibandingkan musim-musim sebelumnya di desa ini, bukan dengan desa lain. Tahun ${year}: ${shift === 0 ? 'sama dengan rata-rata' : shift > 0 ? `${shift} hari lebih lambat dari rata-rata` : `${-shift} hari lebih awal dari rata-rata`}. Mulai tanam ${plant}, rata-rata sebelumnya ${mean}.`,
     late: 'Lebih Lambat',
@@ -395,8 +394,7 @@ export const COPY = {
 
   stageHelp: {
     planted: 'Padi sudah ditanam dan sedang tumbuh.',
-    peaked:
-      'Tanaman berada pada hijau terbanyak. Panen biasanya tinggal beberapa minggu lagi.',
+    peaked: 'Tanaman berada pada hijau terbanyak. Panen biasanya tinggal beberapa minggu lagi.',
     fallow: 'Lahan setelah panen dan belum ditanami kembali.',
     unknown: 'Satelit tidak dapat membaca kondisi lahan.'
   },

@@ -24,49 +24,29 @@ const SWATCH: Record<Stage, Record<string, string>> = {
 }
 
 const sum = computed(() => ORDER.reduce((s, k) => s + props.totals[k], 0))
-const parts = computed(() => ORDER.map(k => ({
-  key: k,
-  label: STAGES[k].label,
-  ha: props.totals[k]
-})))
+const parts = computed(() =>
+  ORDER.map((k) => ({
+    key: k,
+    label: STAGES[k].label,
+    ha: props.totals[k]
+  }))
+)
 
-const colors = ORDER.map(k => FILL[k])
-const accessors = computed(() => ORDER.map(k => () => props.totals[k]))
+const colors = ORDER.map((k) => FILL[k])
+const accessors = computed(() => ORDER.map((k) => () => props.totals[k]))
 </script>
 
 <template>
   <figure class="flex flex-col gap-3">
-    <svg
-      width="0"
-      height="0"
-      class="absolute"
-      aria-hidden="true"
-    >
+    <svg width="0" height="0" class="absolute" aria-hidden="true">
       <defs>
-        <pattern
-          id="stage-hatch"
-          width="6"
-          height="6"
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <rect
-            width="6"
-            height="6"
-            fill="transparent"
-          />
-          <rect
-            width="2"
-            height="6"
-            fill="var(--viz-neutral)"
-          />
+        <pattern id="stage-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="transparent" />
+          <rect width="2" height="6" fill="var(--viz-neutral)" />
         </pattern>
       </defs>
     </svg>
-    <div
-      role="img"
-      :aria-label="parts.map(p => `${p.label} ${formatHa(p.ha)}`).join(', ')"
-    >
+    <div role="img" :aria-label="parts.map((p) => `${p.label} ${formatHa(p.ha)}`).join(', ')">
       <ClientOnly>
         <VisXYContainer
           :data="[{ row: 0 }]"
@@ -91,22 +71,13 @@ const accessors = computed(() => ORDER.map(k => () => props.totals[k]))
       </ClientOnly>
     </div>
     <ul class="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-4">
-      <li
-        v-for="p in parts"
-        :key="p.key"
-      >
-        <UTooltip
-          :text="COPY.stageHelp[p.key]"
-          :content="{ side: 'top' }"
-        >
+      <li v-for="p in parts" :key="p.key">
+        <UTooltip :text="COPY.stageHelp[p.key]" :content="{ side: 'top' }">
           <button
             type="button"
             class="flex cursor-help items-start gap-2 rounded-md text-left focus-visible:outline-2 focus-visible:outline-(--focus-ring)"
           >
-            <span
-              class="mt-1 size-3 shrink-0 rounded-sm"
-              :style="SWATCH[p.key]"
-            />
+            <span class="mt-1 size-3 shrink-0 rounded-sm" :style="SWATCH[p.key]" />
             <span class="flex flex-col">
               <span class="text-sm">{{ p.label }}</span>
               <span class="text-xs text-muted tabular-nums">{{ formatHa(p.ha) }}</span>

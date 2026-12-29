@@ -6,7 +6,14 @@ import { compareValues, comparisonBarPercent, growingShare, latestIntensity, pla
 import type { CurrentRow, IntensityRow } from '../app/composables/useArea'
 
 const row = (over: Partial<IntensityRow>): IntensityRow => ({
-  unit: 'A', year: 2024, paddy_ha: 100, ip_all: 2, ip_rice: 1.5, share_3plus: 0, complete: true, ...over
+  unit: 'A',
+  year: 2024,
+  paddy_ha: 100,
+  ip_all: 2,
+  ip_rice: 1.5,
+  share_3plus: 0,
+  complete: true,
+  ...over
 })
 
 describe('latestIntensity', () => {
@@ -61,8 +68,11 @@ describe('growingShare', () => {
 describe('comparison values', () => {
   it('sorts missing values last in both directions and keeps zero numeric', () => {
     const vals = [undefined, 0.5, 0, undefined, 1]
-    const sort = (desc: boolean) => vals.map(val => ({ val }))
-      .sort((a, b) => compareValues(a.val, b.val, desc)).map(({ val }) => val)
+    const sort = (desc: boolean) =>
+      vals
+        .map((val) => ({ val }))
+        .sort((a, b) => compareValues(a.val, b.val, desc))
+        .map(({ val }) => val)
     expect(sort(false)).toEqual([0, 0.5, 1, undefined, undefined])
     expect(sort(true)).toEqual([1, 0.5, 0, undefined, undefined])
     expect(compareValues(undefined, undefined, true)).toBe(0)
@@ -77,7 +87,11 @@ describe('comparison values', () => {
 })
 
 describe('placeOf', () => {
-  const entries = [{ unit: 'A', value: 1 }, { unit: 'B', value: 3 }, { unit: 'C', value: 2 }]
+  const entries = [
+    { unit: 'A', value: 1 },
+    { unit: 'B', value: 3 },
+    { unit: 'C', value: 2 }
+  ]
 
   it('gives the position and the number of ranked units', () => {
     expect(placeOf(entries, 'C')).toEqual({ place: 2, total: 3 })
@@ -91,12 +105,19 @@ describe('placeOf', () => {
 
 describe('rank', () => {
   it('sorts from high to low and breaks ties by name', () => {
-    const out = rank([{ unit: 'B', value: 1 }, { unit: 'C', value: 3 }, { unit: 'A', value: 1 }])
-    expect(out.map(e => e.unit)).toEqual(['C', 'A', 'B'])
+    const out = rank([
+      { unit: 'B', value: 1 },
+      { unit: 'C', value: 3 },
+      { unit: 'A', value: 1 }
+    ])
+    expect(out.map((e) => e.unit)).toEqual(['C', 'A', 'B'])
   })
 
   it('does not change the input array', () => {
-    const input = [{ unit: 'B', value: 1 }, { unit: 'A', value: 2 }]
+    const input = [
+      { unit: 'B', value: 1 },
+      { unit: 'A', value: 2 }
+    ]
     rank(input)
     expect(input[0]?.unit).toBe('B')
   })

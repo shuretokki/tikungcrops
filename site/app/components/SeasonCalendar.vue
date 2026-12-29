@@ -2,10 +2,16 @@
 import { VisAxis, VisTimeline, VisTooltip, VisXYContainer } from '@unovis/vue'
 import { Timeline } from '@unovis/ts'
 
-const props = defineProps<{ bands: SeasonBand[], today: number | null }>()
+const props = defineProps<{ bands: SeasonBand[]; today: number | null }>()
 const t = COPY.landing.calendar
 
-interface Item { row: string, start: number, length: number, color: string, tip: string }
+interface Item {
+  row: string
+  start: number
+  length: number
+  color: string
+  tip: string
+}
 
 const PHASE_COLOR: Record<Phase, string> = {
   sow: 'color-mix(in srgb, var(--viz-3) 45%, transparent)',
@@ -23,7 +29,7 @@ const MONTH_STARTS = Array.from({ length: 12 }, (_, m) => dayOfYear(`2001-${Stri
 const items = computed<Item[]>(() => {
   const out = props.bands.flatMap((b) => {
     const row = t.seasons[b.season]
-    return seasonSegments(b).map(s => ({
+    return seasonSegments(b).map((s) => ({
       row,
       start: s.start,
       length: s.length,
@@ -42,8 +48,18 @@ const items = computed<Item[]>(() => {
     }))
   })
   if (props.today !== null) {
-    const date = new Date(Date.UTC(2001, 0, 1 + props.today)).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' })
-    out.push({ row: t.today, start: props.today, length: 3, color: 'var(--ui-primary)', tip: tip({ title: t.today, subtitle: date }) })
+    const date = new Date(Date.UTC(2001, 0, 1 + props.today)).toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'long',
+      timeZone: 'UTC'
+    })
+    out.push({
+      row: t.today,
+      start: props.today,
+      length: 3,
+      color: 'var(--ui-primary)',
+      tip: tip({ title: t.today, subtitle: date })
+    })
   }
   return out
 })
@@ -56,7 +72,7 @@ onMounted(() => {
     narrow.value = e.matches
   })
 })
-const ticks = computed(() => narrow.value ? MONTH_STARTS.filter((_, m) => m % 3 === 0) : MONTH_STARTS)
+const ticks = computed(() => (narrow.value ? MONTH_STARTS.filter((_, m) => m % 3 === 0) : MONTH_STARTS))
 
 const ROW = 40
 const height = computed(() => (props.bands.length + (props.today === null ? 0 : 1)) * ROW + 36)
@@ -91,31 +107,16 @@ const legend = [
           :show-row-labels="true"
           :row-label-width="narrow ? 104 : 140"
         />
-        <VisAxis
-          type="x"
-          :tick-values="ticks"
-          :tick-format="tick"
-          :grid-line="true"
-        />
+        <VisAxis type="x" :tick-values="ticks" :tick-format="tick" :grid-line="true" />
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>
-        <div
-          class="rounded-md bg-muted"
-          :style="{ height: `${height}px` }"
-        />
+        <div class="rounded-md bg-muted" :style="{ height: `${height}px` }" />
       </template>
     </ClientOnly>
     <figcaption class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
-      <span
-        v-for="l in legend"
-        :key="l.key"
-        class="flex items-center gap-1.5"
-      >
-        <span
-          class="size-3 rounded-sm"
-          :style="{ background: l.color }"
-        />{{ l.label }}
+      <span v-for="l in legend" :key="l.key" class="flex items-center gap-1.5">
+        <span class="size-3 rounded-sm" :style="{ background: l.color }" />{{ l.label }}
       </span>
     </figcaption>
   </figure>

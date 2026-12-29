@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const props = defineProps<{ asOf?: string | undefined, label: string | null }>()
+const props = defineProps<{ asOf?: string | undefined; label: string | null }>()
 
 const today = ref<number | null>(null)
 onMounted(() => {
@@ -12,16 +12,9 @@ const old = computed(() => {
 </script>
 
 <template>
-  <div
-    v-if="old && label"
-    role="status"
-    class="border-b border-default bg-(--ui-warning)/15 py-2 text-sm"
-  >
+  <div v-if="old && label" role="status" class="border-b border-default bg-(--ui-warning)/15 py-2 text-sm">
     <UContainer class="flex items-center gap-2">
-      <UIcon
-        name="i-lucide-alarm-clock"
-        class="size-4 shrink-0 text-(--ui-warning)"
-      />
+      <UIcon name="i-lucide-alarm-clock" class="size-4 shrink-0 text-(--ui-warning)" />
       <span>{{ COPY.site.stale(label) }}</span>
     </UContainer>
   </div>

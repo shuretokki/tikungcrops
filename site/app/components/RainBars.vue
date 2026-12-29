@@ -6,8 +6,14 @@ const props = defineProps<{ months: RainMonth[] }>()
 const t = COPY.landing.rain
 
 const fmt = (v: number) => Math.round(v).toLocaleString('id-ID')
-const label = (m: RainMonth) => new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const short = (m: RainMonth) => new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'short', timeZone: 'UTC' })
+const label = (m: RainMonth) =>
+  new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  })
+const short = (m: RainMonth) =>
+  new Date(Date.UTC(m.year, m.month - 1, 1)).toLocaleDateString('id-ID', { month: 'short', timeZone: 'UTC' })
 
 const ticks = computed(() => props.months.map((_, i) => i))
 const tick = (v: number | Date) => {
@@ -30,7 +36,9 @@ const triggers = {
       rows: [
         { label: t.actual, value: `${fmt(m.mm)} mm`, color: 'var(--viz-1)' },
         { label: t.normal, value: `${fmt(rainBaseline(m))} mm`, color: 'var(--viz-outline)' },
-        ...(m.lo !== undefined && m.hi !== undefined ? [{ label: COPY.tip.range, value: `${fmt(m.lo)} - ${fmt(m.hi)} mm`, color: 'var(--viz-neutral)' }] : [])
+        ...(m.lo !== undefined && m.hi !== undefined
+          ? [{ label: COPY.tip.range, value: `${fmt(m.lo)} - ${fmt(m.hi)} mm`, color: 'var(--viz-neutral)' }]
+          : [])
       ],
       ...(note === undefined ? {} : { note })
     })
@@ -49,18 +57,14 @@ const latest = computed(() => props.months.at(-1))
       </p>
       <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
         <span class="flex items-center gap-1.5"><span class="size-3 rounded-sm bg-(--viz-1)" />{{ t.actual }}</span>
-        <span class="flex items-center gap-1.5"><span class="size-3 rounded-sm bg-(--viz-neutral) opacity-40" />{{ t.band }}</span>
+        <span class="flex items-center gap-1.5"
+          ><span class="size-3 rounded-sm bg-(--viz-neutral) opacity-40" />{{ t.band }}</span
+        >
         <span class="flex items-center gap-1.5"><span class="h-0.5 w-4 bg-(--viz-outline)" />{{ t.normal }}</span>
       </div>
     </div>
     <ClientOnly>
-      <VisXYContainer
-        :data="months"
-        :height="192"
-        class="vis-chart"
-        role="img"
-        :aria-label="t.title"
-      >
+      <VisXYContainer :data="months" :height="192" class="vis-chart" role="img" :aria-label="t.title">
         <VisArea
           :x="(_: RainMonth, i: number) => i"
           :y="(m: RainMonth) => m.hi ?? m.mm"
@@ -80,16 +84,8 @@ const latest = computed(() => props.months.at(-1))
           color="var(--viz-outline)"
           :line-width="2"
         />
-        <VisAxis
-          type="x"
-          :tick-values="ticks"
-          :tick-format="tick"
-          :grid-line="false"
-        />
-        <VisAxis
-          type="y"
-          :num-ticks="4"
-        />
+        <VisAxis type="x" :tick-values="ticks" :tick-format="tick" :grid-line="false" />
+        <VisAxis type="y" :num-ticks="4" />
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>

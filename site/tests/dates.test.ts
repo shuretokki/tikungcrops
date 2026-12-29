@@ -6,7 +6,9 @@ import { calendarDay, formatCalendarDate, formatExportDate, tikungDay } from '..
 
 describe('site dates', () => {
   it('keeps observation dates stable and formats the separate export instant in UTC', () => {
-    expect(formatCalendarDate('2026-01-04', { day: 'numeric', month: 'long', timeZone: 'America/Los_Angeles' })).toBe('4 Januari')
+    expect(formatCalendarDate('2026-01-04', { day: 'numeric', month: 'long', timeZone: 'America/Los_Angeles' })).toBe(
+      '4 Januari'
+    )
     expect(formatExportDate('2026-01-05T06:00:00+07:00')).toBe('4 Januari 2026')
     expect(formatExportDate('2026-01-05T06:00:00+00:00')).toBe('5 Januari 2026')
   })

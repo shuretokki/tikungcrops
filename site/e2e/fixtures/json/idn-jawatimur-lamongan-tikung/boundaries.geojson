@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "unit": "Bakalanpule" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [112.405, -7.165],
+            [112.415, -7.165],
+            [112.415, -7.155],
+            [112.405, -7.155],
+            [112.405, -7.165]
+          ]
+        ]
+      }
+    }
+  ]
+}

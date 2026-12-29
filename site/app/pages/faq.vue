@@ -11,10 +11,14 @@ const items = t.items.map((it, i) => ({
 
 definePageMeta({ layout: 'tiles' })
 useSeoMeta({ title: t.seoTitle, description: t.description })
-useSchemaOrg(items.map(it => defineQuestion({
-  question: it.label,
-  answer: [...it.paragraphs, ...(it.link ? [it.link.label] : [])].join('\n\n')
-})))
+useSchemaOrg(
+  items.map((it) =>
+    defineQuestion({
+      question: it.label,
+      answer: [...it.paragraphs, ...(it.link ? [it.link.label] : [])].join('\n\n')
+    })
+  )
+)
 </script>
 
 <template>
@@ -28,25 +32,16 @@ useSchemaOrg(items.map(it => defineQuestion({
           {{ t.description }}
         </p>
       </header>
-      <UAccordion
-        :items="items"
-        type="multiple"
-        :default-value="items.map(i => i.value)"
-        class="max-w-3xl"
-      >
+      <UAccordion :items="items" type="multiple" :default-value="items.map((i) => i.value)" class="max-w-3xl">
         <template #body="{ item }">
           <div class="flex flex-col gap-3 pb-2 text-muted">
-            <p
-              v-for="p in item.paragraphs"
-              :key="p"
-            >
+            <p v-for="p in item.paragraphs" :key="p">
               {{ p }}
             </p>
             <p v-if="item.link">
-              <NuxtLink
-                :to="item.link.to"
-                class="text-default underline underline-offset-4"
-              >{{ item.link.label }}</NuxtLink>
+              <NuxtLink :to="item.link.to" class="text-default underline underline-offset-4">{{
+                item.link.label
+              }}</NuxtLink>
             </p>
           </div>
         </template>

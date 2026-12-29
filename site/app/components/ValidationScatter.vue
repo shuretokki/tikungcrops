@@ -6,17 +6,23 @@ import { formatHa } from '~/composables/useArea'
 const props = defineProps<{ points: ValidationUnit[] }>()
 const t = COPY.bandingkan.accuracy
 
-const max = computed(() => Math.ceil(Math.max(...props.points.flatMap(p => [p.reference_ha, p.satellite_ha])) / 500) * 500)
+const max = computed(
+  () => Math.ceil(Math.max(...props.points.flatMap((p) => [p.reference_ha, p.satellite_ha])) / 500) * 500
+)
 const diagonal = computed(() => [0, max.value])
 const triggers = {
-  [Scatter.selectors.point]: (p: ValidationUnit) => tip({
-    title: `Desa ${p.unit}`,
-    rows: [
-      { label: COPY.tip.reference, value: formatHa(p.reference_ha) },
-      { label: COPY.tip.satellite, value: formatHa(p.satellite_ha), color: 'var(--viz-1)' },
-      { label: COPY.tip.diff, value: p.reference_ha > 0 ? signedPercent((p.satellite_ha - p.reference_ha) / p.reference_ha) : '-' }
-    ]
-  })
+  [Scatter.selectors.point]: (p: ValidationUnit) =>
+    tip({
+      title: `Desa ${p.unit}`,
+      rows: [
+        { label: COPY.tip.reference, value: formatHa(p.reference_ha) },
+        { label: COPY.tip.satellite, value: formatHa(p.satellite_ha), color: 'var(--viz-1)' },
+        {
+          label: COPY.tip.diff,
+          value: p.reference_ha > 0 ? signedPercent((p.satellite_ha - p.reference_ha) / p.reference_ha) : '-'
+        }
+      ]
+    })
 }
 const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
 </script>
@@ -52,17 +58,8 @@ const grid = (v: number | Date) => Number(v).toLocaleString('id-ID')
           color="var(--viz-1)"
           :stroke-color="'var(--ui-bg)'"
         />
-        <VisAxis
-          type="x"
-          :label="t.x"
-          :tick-format="grid"
-          :grid-line="false"
-        />
-        <VisAxis
-          type="y"
-          :label="t.y"
-          :tick-format="grid"
-        />
+        <VisAxis type="x" :label="t.x" :tick-format="grid" :grid-line="false" />
+        <VisAxis type="y" :label="t.y" :tick-format="grid" />
         <VisTooltip :triggers="triggers" />
       </VisXYContainer>
       <template #fallback>
