@@ -1,21 +1,39 @@
 <script setup lang="ts">
-import { formatDate, formatHa } from '~/composables/useArea'
-import type { OutlookRow } from '~/composables/useArea'
-import type { SeasonYear } from '~/utils/landing'
+import { formatHa } from '~/composables/useArea'
+import type { MainSeasonDates, SeasonYear } from '~/utils/landing'
+import type { harvestOutlook } from '~/utils/outlook'
 
 const props = defineProps<{
   unit: string
   today: number | null
   history: SeasonYear[]
-  weeks: OutlookRow[]
-  harvestLine: string | null
-  harvestDay: number | null
+  forecast: ReturnType<typeof harvestOutlook>
+  typicalSeason: MainSeasonDates | null
   formatDay: (day: number) => string
 }>()
 
 const t = COPY.desa
 const historyRows = computed(() => props.history.map(h => ({ unit: props.unit, plant: h.plant, harvest: h.harvest, label: COPY.history.label(h.year) })))
-const weekMax = computed(() => Math.max(1, ...props.weeks.map(w => w.expected_ha)))
+const coverage = computed(() => {
+  const from = formatCalendarDate(props.forecast.coverage?.from)
+  const to = formatCalendarDate(props.forecast.coverage?.to)
+  return from && to ? t.harvest.coverage(from, to) : null
+})
+const weeks = computed(() => props.forecast.weeks)
+const weekMax = computed(() => Math.max(1, ...weeks.value.map(w => w.expected_ha)))
+const weekLabel = (date: string) => formatCalendarDate(date, { day: 'numeric', month: 'long' }) ?? ''
+const forecastHa = (ha: number) => `${ha.toLocaleString('id-ID', { maximumFractionDigits: 3 })} ha`
+
+// The range comes from the calibrated weekly curve. A desa with fewer than three forecast cells shows no sentence, because the range would be too thin to trust.
+const minCells = 3
+const harvestLine = computed(() => {
+  const w = weeks.value
+  const first = w[0]
+  const last = w.at(-1)
+  if (!first || !last || Math.max(...w.map(x => x.cells)) < minCells) return null
+  const peak = w.reduce((a, b) => (b.expected_ha > a.expected_ha ? b : a))
+  return t.harvest.summary(weekLabel(peak.week), weekLabel(first.week), weekLabel(last.week))
+})
 </script>
 
 <template>
@@ -54,6 +72,12 @@ const weekMax = computed(() => Math.max(1, ...props.weeks.map(w => w.expected_ha
           {{ t.harvest.title }}
         </h3>
         <p
+          v-if="coverage"
+          class="text-sm text-muted"
+        >
+          {{ coverage }}
+        </p>
+        <p
           v-if="harvestLine"
           class="font-semibold"
         >
@@ -74,7 +98,7 @@ const weekMax = computed(() => Math.max(1, ...props.weeks.map(w => w.expected_ha
                 :style="{ width: `${(w.expected_ha / weekMax) * 100}%` }"
               />
             </span>
-            <span class="text-sm text-muted tabular-nums">{{ t.harvest.row(formatDate(w.week, { day: 'numeric', month: 'short' }), formatHa(w.expected_ha)) }}</span>
+            <span class="text-sm text-muted tabular-nums">{{ t.harvest.row(weekLabel(w.week), forecastHa(w.expected_ha)) }}</span>
           </li>
         </ul>
         <p
@@ -85,7 +109,13 @@ const weekMax = computed(() => Math.max(1, ...props.weeks.map(w => w.expected_ha
             name="i-lucide-calendar-clock"
             class="size-5 shrink-0 text-(--ui-primary)"
           />
-          {{ t.harvest.empty(harvestDay === null ? null : formatDay(harvestDay)) }}
+          {{ t.harvest.status[forecast.status] }}
+        </p>
+        <p
+          v-if="!weeks.length && typicalSeason"
+          class="text-sm text-muted"
+        >
+          {{ t.summary.usual(formatDay(typicalSeason.plant), formatDay(typicalSeason.harvest)) }}
         </p>
       </div>
     </div>

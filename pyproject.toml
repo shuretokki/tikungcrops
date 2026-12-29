@@ -45,8 +45,9 @@ dev = [
 ]
 
 [tool.ruff]
-line-length = 120
+line-length = 72
 target-version = "py313"
+include = ["*.py", "*.pyi", "*.pyw"]
 extend-exclude = ["typings"]
 
 [tool.ruff.lint]
@@ -60,12 +61,25 @@ select = [
     "UP",
     "SIM",
     "D",
+    "TC",
+    "ARG",
+    "PERF",
+    "PT",
+    "ASYNC",
+    "FAST",
+    "S",
+    "G",
+    "N",
+    "LOG",
+    "RUF",
 ]
-ignore = ["E501"]
 
 [tool.ruff.lint.per-file-ignores]
 # test names say what they check
-"tests/**" = ["D103"]
+"tests/**" = ["D103", "S101"]
+"**/tests/**" = ["S101"]
+"test_*.py" = ["S101"]
+"*_test.py" = ["S101"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

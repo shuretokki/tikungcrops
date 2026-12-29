@@ -258,6 +258,36 @@ export function stageTotals(rows: CurrentRow[]) {
   return totals
 }
 
+/**
+ * Select a stage from positive observed area.
+ *
+ * @param totals - Area in hectares for each stage.
+ * @returns Largest known stage by area, or unknown if no known stage has positive area.
+ */
+export function dominantKnownStage(totals: Record<Stage, number>): Stage {
+  let top: Stage = 'unknown'
+  let max = 0
+  for (const stage of ['planted', 'peaked', 'fallow'] as const) {
+    if (totals[stage] > max) {
+      top = stage
+      max = totals[stage]
+    }
+  }
+  return top
+}
+
+/**
+ * Identify which current observations can support a village chart.
+ *
+ * @param rows - Current stage rows for one village.
+ * @returns Area by stage and status. Missing means no rows. Unknown means no positive known area.
+ */
+export function villageStage(rows: CurrentRow[]): { totals: Record<Stage, number>, status: 'missing' | 'unknown' | 'known' } {
+  const sums = stageTotals(rows)
+  if (!rows.length) return { totals: sums, status: 'missing' }
+  return { totals: sums, status: dominantKnownStage(sums) === 'unknown' ? 'unknown' : 'known' }
+}
+
 export function monthName(day: number, style: 'long' | 'short' = 'long') {
   return new Date(Date.UTC(2001, 0, 1 + day)).toLocaleDateString('id-ID', { month: style, timeZone: 'UTC' })
 }

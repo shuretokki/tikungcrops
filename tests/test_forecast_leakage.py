@@ -1,10 +1,12 @@
 # SPDX-FileCopyrightText: Copyright © 2026 Tri Rianto Utomo
 # SPDX-License-Identifier: Apache-2.0
 
-"""Leakage and conservation checks for the forecast table and the weekly outlook.
+"""Check forecast leakage and weekly area conservation.
 
-The leakage tests follow the anti-pattern idea in temporalcv's testing strategy: change only
-information from after the issue date and require the features to stay the same.
+The leakage tests follow the anti-pattern idea in temporalcv's testing
+strategy: change only
+information from after the issue date and require the features to stay
+the same.
 """
 
 from __future__ import annotations
@@ -14,7 +16,10 @@ from datetime import date, timedelta
 import polars as pl
 import pytest
 
-from tikungcrops.pipeline.forecast_harvest import FEATURES, training_table
+from tikungcrops.pipeline.forecast_harvest import (
+    FEATURES,
+    training_table,
+)
 from tikungcrops.pipeline.harvest_outlook import weekly
 
 
@@ -57,14 +62,27 @@ def rain() -> pl.DataFrame:
 
 def test_planting_features_ignore_peak_and_harvest(seasons, rain):
     base = training_table(seasons, rain).select(FEATURES["planting"])
-    later = seasons.with_columns(pl.col("peak_date") + timedelta(days=20), pl.col("harvest_date") + timedelta(days=40))
-    assert training_table(later, rain).select(FEATURES["planting"]).equals(base)
+    later = seasons.with_columns(
+        pl.col("peak_date") + timedelta(days=20),
+        pl.col("harvest_date") + timedelta(days=40),
+    )
+    assert (
+        training_table(later, rain)
+        .select(FEATURES["planting"])
+        .equals(base)
+    )
 
 
 def test_peak_features_ignore_harvest(seasons, rain):
     base = training_table(seasons, rain).select(FEATURES["peak"])
-    later = seasons.with_columns(pl.col("harvest_date") + timedelta(days=40))
-    assert training_table(later, rain).select(FEATURES["peak"]).equals(base)
+    later = seasons.with_columns(
+        pl.col("harvest_date") + timedelta(days=40)
+    )
+    assert (
+        training_table(later, rain)
+        .select(FEATURES["peak"])
+        .equals(base)
+    )
 
 
 def test_rain_comes_from_the_flooding_month(seasons, rain):
@@ -73,8 +91,13 @@ def test_rain_comes_from_the_flooding_month(seasons, rain):
     assert table["rain_mm"].to_list() == [110.0, 50.0]
 
 
-def test_unreliable_and_cut_seasons_are_not_training_rows(seasons, rain):
-    bad = seasons.with_columns(pl.Series("greenup_reliable", [False, True]), pl.Series("end_truncated", [False, True]))
+def test_unreliable_and_cut_seasons_are_not_training_rows(
+    seasons, rain
+):
+    bad = seasons.with_columns(
+        pl.Series("greenup_reliable", [False, True]),
+        pl.Series("end_truncated", [False, True]),
+    )
     assert training_table(bad, rain).height == 0
 
 
@@ -84,12 +107,24 @@ def test_weekly_outlook_conserves_area():
             "cell_id": [1, 2, 3],
             "unit": ["A", "A", "B"],
             "w": [1.0, 0.5, 0.8],
-            "harvest_low": [date(2026, 11, 2), date(2026, 11, 10), date(2026, 11, 20)],
-            "harvest_high": [date(2026, 11, 22), date(2026, 11, 10), date(2026, 12, 5)],
+            "harvest_low": [
+                date(2026, 11, 2),
+                date(2026, 11, 10),
+                date(2026, 11, 20),
+            ],
+            "harvest_high": [
+                date(2026, 11, 22),
+                date(2026, 11, 10),
+                date(2026, 12, 5),
+            ],
         }
     )
     out = weekly(cells)
-    totals = dict(out.group_by("unit").agg(pl.col("expected_ha").sum()).iter_rows())
+    totals = dict(
+        out.group_by("unit")
+        .agg(pl.col("expected_ha").sum())
+        .iter_rows()
+    )
     assert totals == pytest.approx({"A": 1.5, "B": 0.8})
     # each week starts on a Monday
     assert all(w.weekday() == 0 for w in out["week"])
