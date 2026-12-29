@@ -4,6 +4,7 @@
 import { assert, describe, expect, it } from 'vitest'
 import {
   dayOfYear,
+  dominantKnownStage,
   mainSeasonDates,
   onsetShift,
   rainBaseline,
@@ -12,7 +13,8 @@ import {
   seasonBands,
   seasonHistory,
   seasonProgress,
-  stageTotals
+  stageTotals,
+  villageStage
 } from '../app/utils/landing'
 import type { CurrentRow, RainRow, SeasonRow } from '../app/composables/useArea'
 
@@ -210,5 +212,25 @@ describe('stageTotals', () => {
       { unit: 'C', stage: null, paddy_ha: 2 }
     ] as unknown as CurrentRow[]
     expect(stageTotals(rows)).toEqual({ planted: 15, peaked: 0, fallow: 0, unknown: 2 })
+  })
+})
+
+describe('village stage', () => {
+  const row = (stage: CurrentRow['stage'], ha: number): CurrentRow => ({ unit: 'A', stage, paddy_ha: ha })
+
+  it.each([
+    { name: 'missing rows', rows: [] },
+    { name: 'unknown-only rows', rows: [row('unknown', 5), row(null, 3)] },
+    { name: 'zero-area rows', rows: [row('planted', 0), row('fallow', 0)] }
+  ])('reports unknown on a card with $name', ({ rows }) => {
+    expect(dominantKnownStage(stageTotals(rows))).toBe('unknown')
+  })
+
+  it('distinguishes missing, unreadable and observed fallow on a detail page', () => {
+    expect(villageStage([]).status).toBe('missing')
+    expect(villageStage([row(null, 5)]).status).toBe('unknown')
+    const state = villageStage([row('fallow', 5), row('unknown', 10)])
+    expect(state.status).toBe('known')
+    expect(dominantKnownStage(state.totals)).toBe('fallow')
   })
 })

@@ -67,6 +67,8 @@ export default defineNuxtConfig({
     theme: { colors: ['primary', 'info', 'success', 'warning', 'error'] }
   },
 
+  experimental: { prerenderErrorPages: true },
+
   compatibilityDate: '2026-06-30',
 
   nitro: {
@@ -115,7 +117,20 @@ export default defineNuxtConfig({
   },
 
   // inline SVG icons let CSS set the stroke width
-  icon: { mode: 'svg' },
+  icon: {
+    mode: 'svg',
+    fallbackToApi: false,
+    clientBundle: {
+      icons: [
+        'lucide:alarm-clock',
+        'lucide:map-pin-plus',
+        'lucide:map-pin-check',
+        'lucide:arrow-down',
+        'lucide:arrow-up',
+        'lucide:arrow-up-down'
+      ]
+    }
+  },
 
   image: {
     format: ['webp'],

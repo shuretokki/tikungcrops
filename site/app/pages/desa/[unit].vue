@@ -2,7 +2,6 @@
 import type { FeatureCollection } from 'geojson'
 import {
   AREAS,
-  formatDate,
   formatHa,
   useAreaClientFile,
   useAreaFile,
@@ -44,7 +43,8 @@ const today = useToday()
 const day = (d: number) =>
   new Date(Date.UTC(2001, 0, 1 + d)).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', timeZone: 'UTC' })
 
-const stages = computed(() => stageTotals((current.value ?? []).filter((r) => r.unit === unit.value)))
+const observed = computed(() => COPY.site.updated(formatCalendarDate(meta.value?.as_of)))
+const stage = computed(() => villageStage((current.value ?? []).filter((r) => r.unit === unit.value)))
 const mt1 = computed(() => mainSeasonDates((seasons.value ?? []).filter((s) => s.unit === unit.value)))
 const schedule = computed(() =>
   mt1.value ? [{ unit: unit.value, plant: mt1.value.plant, harvest: mt1.value.harvest }] : []
@@ -63,8 +63,8 @@ const lastRain = computed(() => rainMonths.value?.at(-1))
 // The percentage of growing sawah says how many hectares it is out of, so a small number of hectares is not mistaken for a large desa.
 function basisOf(key: string) {
   if (key !== 'tumbuh') return ''
-  const known = stages.value.planted + stages.value.peaked + stages.value.fallow
-  return t.compare.basisTumbuh(formatHa(stages.value.planted + stages.value.peaked), formatHa(known))
+  const { planted, peaked, fallow } = stage.value.totals
+  return t.compare.basisTumbuh(formatHa(planted + peaked), formatHa(planted + peaked + fallow))
 }
 // The harvest weeks and the timing line depend on today's date, so they are set in the browser once the page has loaded.
 const todayMs = ref<number | null>(null)
@@ -100,38 +100,13 @@ function share() {
   window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
 }
 
-// Same eight-week window as the Beranda page, so both pages agree.
-const HORIZON_DAYS = 56
-const weeks = computed(() => {
-  const asOf = meta.value?.as_of ? new Date(meta.value.as_of).getTime() : 0
-  return (outlook.value ?? [])
-    .filter((o) => {
-      const dt = new Date(o.week).getTime() - asOf
-      const notPast = todayMs.value === null || new Date(o.week).getTime() >= todayMs.value - 6 * 86_400_000
-      return (
-        o.unit === unit.value &&
-        o.expected_ha >= 0.5 &&
-        notPast &&
-        dt >= -6 * 86_400_000 &&
-        dt <= HORIZON_DAYS * 86_400_000
-      )
-    })
-    .sort((a, b) => a.week.localeCompare(b.week))
+const forecast = computed(() => {
+  const files = meta.value?.files
+  const rows = files && !files.includes('outlook.json') ? null : outlook.value
+  const date = todayMs.value === null ? null : tikungDay(new Date(todayMs.value))
+  return harvestOutlook(rows, unit.value, meta.value?.as_of, date)
 })
 
-// The range comes from the calibrated weekly curve. A desa with fewer than three forecast cells shows no sentence, because the range would be too thin to trust.
-const MIN_CELLS = 3
-const harvestLine = computed(() => {
-  const w = weeks.value
-  const first = w[0]
-  const last = w.at(-1)
-  if (!first || !last || Math.max(...w.map((x) => x.cells)) < MIN_CELLS) return null
-  const peak = w.reduce((a, b) => (b.expected_ha > a.expected_ha ? b : a))
-  const label = (d: string) => formatDate(d, { day: 'numeric', month: 'long' })
-  return t.harvest.summary(label(peak.week), label(first.week), label(last.week))
-})
-
-// The place of this desa among the desa of Tikung, for the same three measures as the comparison page.
 const places = computed(() => {
   const sets: Record<'intensitas' | 'tumbuh', Entry[]> = {
     intensitas: latestIntensity(intensity.value ?? []).entries,
@@ -240,11 +215,12 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
           <div class="tile-box flex flex-col gap-6">
             <h3 class="text-xl font-semibold">
               {{ t.now.title }}
-              <span class="block text-sm font-normal text-muted">{{
-                t.now.asOf(formatDate(meta?.as_of, { day: 'numeric', month: 'long', year: 'numeric' }))
-              }}</span>
+              <span class="block text-sm font-normal text-muted">{{ observed }}</span>
             </h3>
-            <StageBar :totals="stages" />
+            <StageBar v-if="stage.status === 'known'" :totals="stage.totals" />
+            <p v-else class="text-muted">
+              {{ t.now[stage.status] }}
+            </p>
           </div>
           <div class="tile-box flex flex-col gap-6">
             <h3 class="text-xl font-semibold">
@@ -293,9 +269,8 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         :unit="unit"
         :today="today"
         :history="history"
-        :weeks="weeks"
-        :harvest-line="harvestLine"
-        :harvest-day="mt1?.harvest ?? null"
+        :forecast="forecast"
+        :typical-season="mt1"
         :format-day="day"
       />
 
@@ -311,6 +286,9 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
               </h3>
               <p class="text-muted">
                 {{ t.compare.body }}
+              </p>
+              <p v-if="places.some((p) => p.key === 'tumbuh')" class="text-sm text-muted">
+                {{ COPY.bandingkan.observation(formatCalendarDate(meta?.as_of)) }}
               </p>
             </div>
             <dl class="grid gap-3">
@@ -371,6 +349,9 @@ useSeoMeta({ title: () => t.seoTitle(unit.value) })
         <h2 class="text-3xl/[1.15] font-semibold text-balance sm:text-[2.5rem]/[1.1]">
           {{ t.map.title }}
         </h2>
+        <p class="text-sm text-muted">
+          {{ observed }}
+        </p>
         <div class="h-[62svh] overflow-hidden rounded-lg">
           <ClientOnly>
             <AreaMap

@@ -39,8 +39,39 @@ export function growingShare(rows: CurrentRow[]): Entry[] {
   return [...sums.entries()].filter(([, s]) => s.known > 0).map(([unit, s]) => ({ unit, value: s.growing / s.known }))
 }
 
+/**
+ * Compare numbers with missing values last in each direction.
+ *
+ * @param left - First value to compare, or undefined when missing.
+ * @param right - Second value to compare, or undefined when missing.
+ * @param descending - True to put larger values first.
+ * @returns Negative if left comes first. Positive if right comes first. Zero for a tie.
+ */
+export function compareValues(left: number | undefined, right: number | undefined, descending: boolean): number {
+  if (left === undefined) return right === undefined ? 0 : 1
+  if (right === undefined) return -1
+  return descending ? right - left : left - right
+}
+
+/**
+ * Scale a comparison bar with a minimum visible width for positive values.
+ *
+ * @param value - Metric value for one unit.
+ * @param maximum - Largest value for this metric.
+ * @returns Width as a percentage. If value or maximum is nonpositive, width is zero.
+ */
+export function comparisonBarPercent(value: number, maximum: number): number {
+  return value > 0 && maximum > 0 ? Math.max(3, (value / maximum) * 100) : 0
+}
+
+/**
+ * Sort units by descending metric value and break ties by unit name.
+ *
+ * @param entries - Units with numeric values.
+ * @returns A sorted copy, or an empty array when no entries exist.
+ */
 export function rank(entries: Entry[]): Entry[] {
-  return [...entries].sort((a, b) => b.value - a.value || a.unit.localeCompare(b.unit))
+  return [...entries].sort((a, b) => compareValues(a.value, b.value, true) || a.unit.localeCompare(b.unit))
 }
 
 // Position of one unit in the ranking, with the number of ranked units. Null when the unit has no value.

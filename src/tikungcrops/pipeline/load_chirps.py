@@ -3,24 +3,35 @@
 
 """CHIRPS v3.0 monthly rainfall per unit of an AOI (bronze and silver).
 
-Source: Climate Hazards Center, UCSB. CHIRPS v3.0 global monthly (final, not prelim),
-0.05 deg (~5.5 km), 1981-now, public domain. Final data for a month is typically
+Source: Climate Hazards Center, UCSB. CHIRPS v3.0 global monthly (final,
+not prelim),
+0.05 deg (~5.5 km), 1981-now, public domain. Final data for a month is
+typically
 complete in the third week of the following month.
 
-Each monthly file is a Cloud-Optimized GeoTIFF, so only the window over the AOI is
-range-read over HTTP. The raster is sampled at the centre of every monitored 100 m cell
-and averaged per unit, so a desa spanning two CHIRPS pixels gets their area-weighted
-mean. CHIRPS covers 50S-50N only, so an AOI outside that band is rejected.
+Each monthly file is a Cloud-Optimized GeoTIFF, so only the window over
+the AOI is
+range-read over HTTP. The raster is sampled at the centre of every
+monitored 100 m cell
+and averaged per unit, so a desa spanning two CHIRPS pixels gets their
+area-weighted
+mean. CHIRPS covers 50S-50N only, so an AOI outside that band is
+rejected.
 
-Incremental batch: the bronze parquet is the cache. A run fetches months not yet in
-bronze, plus the last `REFETCH_LAST` months in case CHC revised them. --refresh
+Incremental batch: the bronze parquet is the cache. A run fetches months
+not yet in
+bronze, plus the last `REFETCH_LAST` months in case CHC revised them.
+--refresh
 refetches everything.
 
 Outputs:
-    - data/bronze/chirps/<aoi-slug>_monthly.parquet: unit x month, mm as read.
-    - data/silver/chirps/<aoi-slug>_monthly.parquet: plus days in month, mm/day, the
+    - data/bronze/chirps/<aoi-slug>_monthly.parquet: unit x month, mm as
+      read.
+    - data/silver/chirps/<aoi-slug>_monthly.parquet: plus days in month,
+      mm/day, the
       1991-2020 normal and anomaly.
-    - data/silver/chirps/<aoi-slug>_annual.parquet: yearly totals (complete years only).
+    - data/silver/chirps/<aoi-slug>_annual.parquet: yearly totals
+      (complete years only).
 Usage: `python -m tikungcrops.pipeline.load_chirps [AOI] [--refresh]`.
 """
 
@@ -34,6 +45,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
 
 import numpy as np
 import polars as pl
@@ -46,29 +58,79 @@ from tikungcrops.pipeline import save
 from tikungcrops.pipeline.aoi import resolve
 from tikungcrops.pipeline.load_sentinel import DEFAULT_AOI, GDAL_ENV
 
-BASE_URL = "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/cogs"
+BASE_URL = (
+    "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/cogs"
+)
 FILE_RE = re.compile(r"chirps-v3\.0\.(\d{4})\.(\d{2})\.cog")
 
 NORMAL_YEARS = (1991, 2020)  # WMO standard normal period
 REFETCH_LAST = 2
-# Four parallel readers over a full 549-month backfill got the host blocked (HTTP 403) on 2026-10-28.
+# Four parallel readers over a full 549-month backfill got the host
+# blocked (HTTP 403) on 2026-10-28.
 WORKERS = 2
 MAX_LAT = 50
 # GDAL retries HTTP error codes, but not a tile body that arrives empty.
-# One such read lost a whole 549-month Lamongan fetch, so each month is retried here too.
+# One such read lost a whole 549-month Lamongan fetch, so each month is
+# retried here too.
 RETRY_WAIT_S = (5, 15, 45)
+LISTING_TIMEOUT_SEC = 30
+RASTER_CONNECT_TIMEOUT_SEC = 10
+RASTER_HTTP_TIMEOUT_SEC = 30
 
-BRONZE_SCHEMA = {"unit": pl.Utf8, "year": pl.Int64, "month": pl.Int64, "precip_mm": pl.Float64, "fetched_on": pl.Utf8}
+BRONZE_SCHEMA = {
+    "unit": pl.Utf8,
+    "year": pl.Int64,
+    "month": pl.Int64,
+    "precip_mm": pl.Float64,
+    "fetched_on": pl.Utf8,
+}
 
 
 def list_months() -> list[tuple[int, int]]:
-    """List the (year, month) pairs published on the CHIRPS server."""
-    with urllib.request.urlopen(f"{BASE_URL}/", timeout=60) as resp:
-        html = resp.read().decode()
-    return sorted({(int(y), int(m)) for y, m in FILE_RE.findall(html)})
+    """Read published CHIRPS months with retries for transient errors.
+
+    Returns:
+        Unique (year, month) pairs appear in chronological order.
+        An empty list means no filenames matched.
+
+    Raises:
+        HTTPError: If an HTTP error is permanent or retries run out.
+        URLError: If a request fails with a permanent error or times out
+            after all retries.
+        TimeoutError: If retries end with a direct timeout.
+        UnicodeDecodeError: If response text cannot be decoded.
+    """
+    for wait in (*RETRY_WAIT_S, None):
+        try:
+            with urllib.request.urlopen(  # noqa: S310 -- fixed HTTPS
+                f"{BASE_URL}/", timeout=LISTING_TIMEOUT_SEC
+            ) as resp:
+                body = resp.read()
+        except HTTPError as err:
+            if wait is None or not (
+                err.code == 429 or 500 <= err.code < 600
+            ):
+                raise
+            err.close()
+        except (URLError, TimeoutError) as err:
+            if wait is None or (
+                isinstance(err, URLError)
+                and not isinstance(err.reason, TimeoutError)
+            ):
+                raise
+        else:
+            html = body.decode()
+            return sorted(
+                {(int(y), int(m)) for y, m in FILE_RE.findall(html)}
+            )
+        print(f"[chirps] month listing failed, retrying in {wait} s")
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
-def fetch_month(year: int, month: int, points: pl.DataFrame, names: list[str]) -> list[dict[str, Any]]:
+def fetch_month(
+    year: int, month: int, points: pl.DataFrame, names: list[str]
+) -> list[dict[str, Any]]:
     """Mean rainfall per unit for one month.
 
     Args:
@@ -78,44 +140,91 @@ def fetch_month(year: int, month: int, points: pl.DataFrame, names: list[str]) -
         names: Unit names, each gets a row.
 
     Returns:
-        One bronze row per unit. `precip_mm` is None when the unit has no cell with data.
+        One bronze row per unit. `precip_mm` is None when the unit has
+        no cell with data.
     """
     lon, lat = points["lon"].to_numpy(), points["lat"].to_numpy()
     url = f"/vsicurl/{BASE_URL}/chirps-v3.0.{year}.{month:02d}.cog"
-    with rasterio.Env(**GDAL_ENV), rasterio.open(url) as src:
+    opts = {
+        **GDAL_ENV,
+        "GDAL_HTTP_CONNECTTIMEOUT": str(RASTER_CONNECT_TIMEOUT_SEC),
+        "GDAL_HTTP_TIMEOUT": str(RASTER_HTTP_TIMEOUT_SEC),
+    }
+    with rasterio.Env(**opts), rasterio.open(url) as src:
         pad = abs(src.transform.a)
-        bounds = (lon.min() - pad, lat.min() - pad, lon.max() + pad, lat.max() + pad)
-        window = from_bounds(*bounds, transform=src.transform).round_offsets().round_lengths()
-        data = src.read(1, window=window, boundless=True, fill_value=-9999)
+        bounds = (
+            lon.min() - pad,
+            lat.min() - pad,
+            lon.max() + pad,
+            lat.max() + pad,
+        )
+        window = (
+            from_bounds(*bounds, transform=src.transform)
+            .round_offsets()
+            .round_lengths()
+        )
+        data = src.read(
+            1, window=window, boundless=True, fill_value=-9999
+        )
         rows, cols = rowcol(src.window_transform(window), lon, lat)
     values = data[np.asarray(rows), np.asarray(cols)].astype("float64")
     # ocean/no-data pixels are negative (-9999)
-    frame = points.select("unit").with_columns(pl.Series("v", np.where(values >= 0, values, np.nan)).fill_nan(None))
-    means = dict(frame.group_by("unit").agg(pl.col("v").mean()).iter_rows())
+    frame = points.select("unit").with_columns(
+        pl.Series("v", np.where(values >= 0, values, np.nan)).fill_nan(
+            None
+        )
+    )
+    means = dict(
+        frame.group_by("unit").agg(pl.col("v").mean()).iter_rows()
+    )
     fetched_on = date.today().isoformat()
     return [
-        {"unit": name, "year": year, "month": month, "precip_mm": means.get(name), "fetched_on": fetched_on}
+        {
+            "unit": name,
+            "year": year,
+            "month": month,
+            "precip_mm": means.get(name),
+            "fetched_on": fetched_on,
+        }
         for name in names
     ]
 
 
-def fetch_month_retrying(year: int, month: int, points: pl.DataFrame, names: list[str]) -> list[dict[str, Any]]:
-    """`fetch_month`, tried again after a failed remote read with a growing wait."""
+def fetch_month_retrying(
+    year: int, month: int, points: pl.DataFrame, names: list[str]
+) -> list[dict[str, Any]]:
+    """Retry failed monthly CHIRPS reads with backoff.
+
+    `fetch_month`, tried again after a failed remote read with a
+    growing wait.
+    """
     for wait in (*RETRY_WAIT_S, None):
         try:
             return fetch_month(year, month, points, names)
         except RasterioIOError:
             if wait is None:
                 raise
-            print(f"[chirps] {year}-{month:02d} read failed, retrying in {wait} s")
+            print(
+                f"[chirps] {year}-{month:02d} read failed, "
+                f"retrying in {wait} s"
+            )
             time.sleep(wait)
     raise AssertionError("unreachable")
 
 
-def load_bronze(bronze_path: Path, points: pl.DataFrame, names: list[str], refresh: bool = False) -> pl.DataFrame:
-    """Return the full bronze table, fetching only months missing from the cache.
+def load_bronze(
+    bronze_path: Path,
+    points: pl.DataFrame,
+    names: list[str],
+    refresh: bool = False,
+) -> pl.DataFrame:
+    """Refresh missing and recent months in rainfall data.
 
-    The last `REFETCH_LAST` published months are always refetched, since CHC may
+    Return the full bronze table, fetching only months missing from
+    the cache.
+
+    The last `REFETCH_LAST` published months are always refetched, since
+    CHC may
     revise them.
 
     Args:
@@ -130,31 +239,53 @@ def load_bronze(bronze_path: Path, points: pl.DataFrame, names: list[str], refre
     available = list_months()
     cached = pl.DataFrame(schema=BRONZE_SCHEMA)
     if bronze_path.exists() and not refresh:
-        stale = pl.DataFrame(available[-REFETCH_LAST:], schema=["year", "month"], orient="row")
-        cached = pl.read_parquet(bronze_path).join(stale, on=["year", "month"], how="anti")
+        stale = pl.DataFrame(
+            available[-REFETCH_LAST:],
+            schema=["year", "month"],
+            orient="row",
+        )
+        cached = pl.read_parquet(bronze_path).join(
+            stale, on=["year", "month"], how="anti"
+        )
     done = set(cached.select("year", "month").unique().iter_rows())
     todo = [ym for ym in available if ym not in done]
 
     rows: list[dict[str, Any]] = []
     if todo:
-        print(f"[chirps] fetching {len(todo)} months ({todo[0]} .. {todo[-1]})")
+        print(
+            f"[chirps] fetching {len(todo)} months "
+            f"({todo[0]} .. {todo[-1]})"
+        )
         with ThreadPoolExecutor(WORKERS) as pool:
-            for batch in pool.map(lambda ym: fetch_month_retrying(ym[0], ym[1], points, names), todo):
+            for batch in pool.map(
+                lambda ym: fetch_month_retrying(
+                    ym[0], ym[1], points, names
+                ),
+                todo,
+            ):
                 rows.extend(batch)
     fresh = pl.DataFrame(rows, schema=BRONZE_SCHEMA)
     return pl.concat([cached, fresh]).sort("unit", "year", "month")
 
 
-def to_silver(bronze: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """Derive the monthly series with 1991-2020 normals and anomalies, and annual totals.
+def to_silver(
+    bronze: pl.DataFrame,
+) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Derive monthly normals, anomalies, and annual totals.
 
     Returns:
-        (monthly, annual). Annual keeps complete years only, since a partial year would
+        (monthly, annual). Annual keeps complete years only, since a
+        partial year would
         understate the total.
     """
     monthly = bronze.with_columns(
-        pl.date(pl.col("year"), pl.col("month"), 1).dt.month_end().dt.day().alias("n_days"),
-    ).with_columns((pl.col("precip_mm") / pl.col("n_days")).alias("mm_per_day"))
+        pl.date(pl.col("year"), pl.col("month"), 1)
+        .dt.month_end()
+        .dt.day()
+        .alias("n_days"),
+    ).with_columns(
+        (pl.col("precip_mm") / pl.col("n_days")).alias("mm_per_day")
+    )
 
     lo, hi = NORMAL_YEARS
     normal = (
@@ -165,12 +296,24 @@ def to_silver(bronze: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     monthly = (
         monthly.join(normal, on=["unit", "month"], how="left")
         .with_columns(
-            (pl.col("precip_mm") - pl.col("normal_mm")).alias("anomaly_mm"),
+            (pl.col("precip_mm") - pl.col("normal_mm")).alias(
+                "anomaly_mm"
+            ),
             pl.when(pl.col("normal_mm") > 0)
             .then((pl.col("precip_mm") / pl.col("normal_mm") - 1) * 100)
             .alias("anomaly_pct"),
         )
-        .select("unit", "year", "month", "n_days", "precip_mm", "mm_per_day", "normal_mm", "anomaly_mm", "anomaly_pct")
+        .select(
+            "unit",
+            "year",
+            "month",
+            "n_days",
+            "precip_mm",
+            "mm_per_day",
+            "normal_mm",
+            "anomaly_mm",
+            "anomaly_pct",
+        )
         .sort("unit", "year", "month")
     )
     annual = (
@@ -187,9 +330,11 @@ def to_silver(bronze: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
 
 
 def run_chirps_pipeline(
-    aoi_spec: str = DEFAULT_AOI, data_dir: str | Path = "data", refresh: bool = False
+    aoi_spec: str = DEFAULT_AOI,
+    data_dir: str | Path = "data",
+    refresh: bool = False,
 ) -> dict[str, Any]:
-    """Update bronze for an AOI and write the silver monthly and annual tables.
+    """Update AOI rainfall bronze and save silver tables.
 
     Returns:
         Row counts, null count, covered range and output paths.
@@ -200,29 +345,56 @@ def run_chirps_pipeline(
     aoi = resolve(aoi_spec)
     _, south, _, north = aoi.bounds()
     if north > MAX_LAT or south < -MAX_LAT:
-        raise ValueError(f"{aoi.slug}: CHIRPS covers {MAX_LAT}S-{MAX_LAT}N only (AOI spans {south:.1f}..{north:.1f})")
-    points = pl.read_parquet(Path(data_dir) / "bronze" / "sentinel" / aoi.slug / "cells.parquet")
+        raise ValueError(
+            f"{aoi.slug}: CHIRPS covers {MAX_LAT}S-{MAX_LAT}N only "
+            f"(AOI spans {south:.1f}..{north:.1f})"
+        )
+    points = pl.read_parquet(
+        Path(data_dir)
+        / "bronze"
+        / "sentinel"
+        / aoi.slug
+        / "cells.parquet"
+    )
     names = [name for name, _ in aoi.units]
 
-    bronze_path = Path(data_dir) / "bronze" / "chirps" / f"{aoi.slug}_monthly.parquet"
+    bronze_path = (
+        Path(data_dir)
+        / "bronze"
+        / "chirps"
+        / f"{aoi.slug}_monthly.parquet"
+    )
     bronze = load_bronze(bronze_path, points, names, refresh=refresh)
     save(bronze, bronze_path)
     monthly, annual = to_silver(bronze)
 
     silver_dir = Path(data_dir) / "silver" / "chirps"
-    first, last = monthly.row(0, named=True), monthly.row(-1, named=True)
+    first, last = (
+        monthly.row(0, named=True),
+        monthly.row(-1, named=True),
+    )
     return {
         "units": monthly["unit"].n_unique(),
         "rows_bronze": bronze.height,
         "rows_silver_annual": annual.height,
         "null_values": monthly["precip_mm"].null_count(),
-        "range": f"{first['year']}-{first['month']:02d}..{last['year']}-{last['month']:02d}",
+        "range": f"{first['year']}-{first['month']:02d}.."
+        f"{last['year']}-{last['month']:02d}",
         "bronze_path": str(bronze_path),
-        "silver_monthly_path": save(monthly, silver_dir / f"{aoi.slug}_monthly.parquet"),
-        "silver_annual_path": save(annual, silver_dir / f"{aoi.slug}_annual.parquet"),
+        "silver_monthly_path": save(
+            monthly, silver_dir / f"{aoi.slug}_monthly.parquet"
+        ),
+        "silver_annual_path": save(
+            annual, silver_dir / f"{aoi.slug}_annual.parquet"
+        ),
     }
 
 
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "--refresh"]
-    print(run_chirps_pipeline(args[0] if args else DEFAULT_AOI, refresh="--refresh" in sys.argv))
+    print(
+        run_chirps_pipeline(
+            args[0] if args else DEFAULT_AOI,
+            refresh="--refresh" in sys.argv,
+        )
+    )

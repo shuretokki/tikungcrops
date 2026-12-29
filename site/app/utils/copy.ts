@@ -9,13 +9,23 @@
 
 import { pageCopy } from '../content/copy-pages'
 
+const privacyLink = { label: 'Privasi', to: '/privasi' }
+const feedbackLink = { label: 'Saran dan Laporan', to: '/masukan' }
+
 export const COPY = {
   site: {
     title: 'tikungcrops',
     subtitle: 'Kalender Tanam Kecamatan Tikung',
     detail: 'Lihat penjelasan',
     skip: 'Lewati ke Konten Utama',
-    stale: (date: string) => `Data per ${date}. Perkiraan dapat berubah.`,
+    /**
+     * Warn visitors when observations are more than 30 days old.
+     *
+     * @param date - Formatted observation cutoff.
+     * @returns Warning text for older observations.
+     */
+    stale: (date: string) =>
+      `Batas pengamatan ${date}, lebih dari 30 hari yang lalu. Kondisi sawah mungkin sudah berubah.`,
     advice:
       'Untuk keputusan tanam, tanyakan juga kepada penyuluh pertanian di kantor kecamatan. Informasi dalam web ini merupakan perkiraan dari foto satelit.',
     search: 'Cari Desa',
@@ -32,7 +42,21 @@ export const COPY = {
         { label: 'Batas desa', file: 'boundaries.geojson' }
       ]
     },
-    updated: (asOf: string) => `Data per ${asOf}.`,
+    /**
+     * Label an observation cutoff for current figures.
+     *
+     * @param date - Formatted observation cutoff, or null when unavailable.
+     * @returns Cutoff label or a message for an unavailable date.
+     */
+    updated: (date: string | null) => (date ? `Batas pengamatan ${date}.` : 'Tanggal batas pengamatan tidak tersedia.'),
+    /**
+     * Label an export date in UTC.
+     *
+     * @param date - Formatted UTC export date, or null when unavailable.
+     * @returns Export label or a message for an unavailable date.
+     */
+    exported: (date: string | null) =>
+      date ? `Data diekspor pada ${date} (UTC).` : 'Tanggal ekspor data tidak tersedia.',
     footer: {
       pages: 'Halaman',
       data: 'Unduh Data',
@@ -43,7 +67,40 @@ export const COPY = {
         { label: 'Penggunaan Data', to: '/tentang#catatan' },
         { label: 'Tanya Jawab (FAQ)', to: '/faq' }
       ],
+      visitorLinks: [privacyLink, feedbackLink],
       copyright: 'Copyright © 2026 Tri Rianto Utomo'
+    },
+    recovery: {
+      notFound: 'Halaman Tidak Ditemukan',
+      unavailable: 'Halaman Tidak Dapat Dibuka',
+      detail: 'Buka Beranda untuk melanjutkan.'
+    },
+    privacy: {
+      title: privacyLink.label,
+      description:
+        'Informasi tentang pilihan yang disimpan di peramban dan layanan yang menerima data saat tikungcrops digunakan.',
+      preferences: {
+        title: 'Pilihan di Peramban',
+        village:
+          'Saat tombol “Jadikan Desa Saya” dipilih, peramban menyimpan pilihan desa dalam kuki selama satu tahun. Pilihan ini memudahkan membuka desa tersebut dari Beranda. Untuk menghapusnya, buka halaman desa yang tersimpan lalu tekan tombol “Desa Saya”.',
+        theme: 'Peramban menyimpan pilihan tema tampilan di penyimpanan lokal.'
+      },
+      services: {
+        title: 'Layanan Lain',
+        cloudflare:
+          'Cloudflare melayani permintaan ke situs ini, termasuk permintaan yang membawa kuki pilihan desa. Pencatatan diaktifkan untuk permintaan yang menjalankan Cloudflare Worker.',
+        map: 'Saat peta interaktif dimuat, peramban meminta data peta dari OpenFreeMap. Layanan itu menerima permintaan tersebut beserta alamat IP koneksi.',
+        share:
+          'Saat tombol “Bagikan lewat WhatsApp” dipilih, situs membuka WhatsApp dengan tautan halaman desa dan teks yang sudah disiapkan.'
+      }
+    },
+    feedback: {
+      title: feedbackLink.label,
+      description: 'Sampaikan saran atau laporkan masalah di tikungcrops melalui GitHub Issues.',
+      access: 'Laporan dan komentar di GitHub Issues dapat dibaca siapa saja.',
+      details:
+        'Sebutkan halaman dan masalah yang ditemukan. Hindari mencantumkan nomor telepon, alamat, atau informasi pribadi lain.',
+      action: { label: 'Buka GitHub Issues', to: 'https://github.com/shuretokki/tikungcrops/issues' }
     }
   },
 
@@ -287,7 +344,8 @@ export const COPY = {
       },
       {
         q: 'Bagaimana menghubungi pengelola?',
-        a: ['Informasi kontak akan dicantumkan saat situs diterbitkan.']
+        a: ['Saran dan laporan masalah dapat disampaikan melalui GitHub Issues.'],
+        link: feedbackLink
       }
     ]
   },

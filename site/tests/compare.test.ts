@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import { describe, expect, it } from 'vitest'
-import { growingShare, latestIntensity, placeOf, rank } from '../app/utils/compare'
+import { compareValues, comparisonBarPercent, growingShare, latestIntensity, placeOf, rank } from '../app/utils/compare'
 import type { CurrentRow, IntensityRow } from '../app/composables/useArea'
 
 const row = (over: Partial<IntensityRow>): IntensityRow => ({
@@ -55,6 +55,34 @@ describe('growingShare', () => {
 
   it('drops a unit with no readable paddy', () => {
     expect(growingShare([cur('A', 'unknown', 50)])).toEqual([])
+  })
+
+  it('ranks observed fallow as zero and excludes unknown villages from the denominator', () => {
+    const rows = [cur('A', 'fallow', 50), cur('B', 'planted', 50), cur('C', 'unknown', 50)]
+    const vals = growingShare(rows)
+    expect(vals).toContainEqual({ unit: 'A', value: 0 })
+    expect(placeOf(vals, 'A')).toEqual({ place: 2, total: 2 })
+  })
+})
+
+describe('comparison values', () => {
+  it('sorts missing values last in both directions and keeps zero numeric', () => {
+    const vals = [undefined, 0.5, 0, undefined, 1]
+    const sort = (desc: boolean) =>
+      vals
+        .map((val) => ({ val }))
+        .sort((a, b) => compareValues(a.val, b.val, desc))
+        .map(({ val }) => val)
+    expect(sort(false)).toEqual([0, 0.5, 1, undefined, undefined])
+    expect(sort(true)).toEqual([1, 0.5, 0, undefined, undefined])
+    expect(compareValues(undefined, undefined, true)).toBe(0)
+  })
+
+  it('gives zero a zero-width bar and keeps positive values visible', () => {
+    expect(comparisonBarPercent(0, 100)).toBe(0)
+    expect(comparisonBarPercent(0, 0)).toBe(0)
+    expect(comparisonBarPercent(1, 100)).toBe(3)
+    expect(comparisonBarPercent(100, 100)).toBe(100)
   })
 })
 

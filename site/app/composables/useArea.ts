@@ -4,6 +4,7 @@
 // Areas the site shows, and loaders for the JSON that `just web` exports per area, copied to public/json.
 
 import type { FeatureCollection } from 'geojson'
+import { formatCalendarDate } from '~/utils/dates'
 
 export interface Area {
   slug: string
@@ -122,11 +123,18 @@ export function useAreaClientFile<T>(area: Area, file: string) {
   })
 }
 
+/**
+ * Display a site date in Indonesian with a short month by default.
+ *
+ * @param date - Calendar date in YYYY-MM-DD format.
+ * @param options - Date display options. Formatting always uses UTC.
+ * @returns Formatted date, or null for a missing or invalid date.
+ */
 export function formatDate(
-  iso: string | null | undefined,
-  opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
-) {
-  return iso ? new Date(iso).toLocaleDateString('id-ID', opts) : '-'
+  date: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
+): string | null {
+  return formatCalendarDate(date, options)
 }
 
 export function formatHa(ha: number) {

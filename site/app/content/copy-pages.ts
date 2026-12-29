@@ -48,7 +48,6 @@ export const pageCopy = {
       },
       fallow: {
         title: (pct: string) => `${pct} sawah belum ditanami`,
-        offSeason: (date: string) => `Pada ${date} belum musim tanam, jadi sawah belum ditanami.`,
         body: (bera: string, readable: string, unknown: string) =>
           `Sebanyak ${bera} dari ${readable} sawah belum ditanami. Sawah seluas ${unknown} belum diketahui.`
       },
@@ -237,6 +236,16 @@ export const pageCopy = {
     },
     tableBody: 'Klik judul kolom untuk mengurutkan.',
     tableDetail: 'Garis tipis di bawah angka menunjukkan besarnya dibanding desa lain.',
+    /**
+     * Label when observations end for planted fields in a comparison.
+     *
+     * @param date - Formatted observation cutoff, or null when unavailable.
+     * @returns Cutoff text for planted fields, or a message for an unavailable date.
+     */
+    observation: (date: string | null) =>
+      date
+        ? `Angka sawah yang ada tanamannya memakai pengamatan hingga ${date}.`
+        : 'Tanggal pengamatan untuk angka sawah yang ada tanamannya tidak tersedia.',
     search: 'Cari desa…',
     metricLabel: 'Ukuran',
     metrics: {
@@ -302,7 +311,15 @@ export const pageCopy = {
     title: (unit: string) => `Desa ${unit}`,
     description: (unit: string) => `Kondisi sawah padi, jadwal tanam, dan perkiraan panen Desa ${unit}.`,
     summary: {
-      usual: (plant: string, harvest: string) => `Biasanya mulai tanam sekitar ${plant} dan panen sekitar ${harvest}.`,
+      /**
+       * Describe planting and harvest dates from past growing seasons.
+       *
+       * @param plant - Formatted typical planting date.
+       * @param harvest - Formatted typical harvest date.
+       * @returns Planting and harvest summary for historical context.
+       */
+      usual: (plant: string, harvest: string) =>
+        `Menurut pola musim sebelumnya, tanam biasanya dimulai sekitar ${plant} dan panen sekitar ${harvest}.`,
       onset: (d: number, year: number) =>
         d >= 7
           ? `Pada musim tanam terakhir yang tercatat (${year}), mulai tanamnya ${d} hari lebih lambat dari rata-rata.`
@@ -321,10 +338,30 @@ export const pageCopy = {
     back: 'Daftar Desa',
     rainOwn: (mm: string) => `Rata-rata 5 tahun di desa ini ${mm} mm.`,
     timing: {
-      before: (plant: string) => `Belum waktunya tanam. Biasanya mulai sekitar ${plant}.`,
-      near: (days: number, plant: string) => `Mulai tanam sudah dekat, sekitar ${plant} (${days} hari lagi).`,
-      during: 'Musim tanam sedang berjalan.',
-      harvestSoon: (harvest: string) => `Mendekati panen, sekitar ${harvest}.`
+      /**
+       * Describe a typical planting date before planting season begins.
+       *
+       * @param plant - Formatted typical planting date.
+       * @returns Planting text based on past seasons.
+       */
+      before: (plant: string) => `Menurut pola musim sebelumnya, tanam biasanya dimulai sekitar ${plant}.`,
+      /**
+       * Describe a typical planting date and how many days remain until planting.
+       *
+       * @param days - Days remaining until typical planting.
+       * @param plant - Formatted typical planting date.
+       * @returns Planting text with days remaining.
+       */
+      near: (days: number, plant: string) =>
+        `Menurut pola musim sebelumnya, tanam biasanya dimulai sekitar ${plant} (${days} hari lagi).`,
+      during: 'Menurut pola musim sebelumnya, masa ini biasanya termasuk musim tanam utama.',
+      /**
+       * Describe a typical harvest date near harvest time.
+       *
+       * @param harvest - Formatted typical harvest date.
+       * @returns Harvest text based on past seasons.
+       */
+      harvestSoon: (harvest: string) => `Menurut pola musim sebelumnya, panen biasanya sekitar ${harvest}.`
     },
     mine: 'Jadikan Desa Saya',
     isMine: 'Desa Saya',
@@ -335,7 +372,8 @@ export const pageCopy = {
     notFound: 'Desa tidak ditemukan.',
     now: {
       title: 'Kondisi Terkini',
-      asOf: (date: string) => `Data per ${date}`
+      missing: 'Data kondisi sawah di desa ini tidak tersedia.',
+      unknown: 'Kondisi sawah di desa ini belum diketahui dari data satelit.'
     },
     schedule: {
       title: 'Jadwal Musim Tanam Utama',
@@ -345,18 +383,49 @@ export const pageCopy = {
       none: 'Data musim tanam sebelumnya di desa ini belum cukup untuk menyusun jadwal.'
     },
     harvest: {
-      title: 'Perkiraan Panen 8 Minggu ke Depan',
-      row: (week: string, ha: string) => `Minggu ${week}: sekitar ${ha}`,
+      title: 'Perkiraan Panen Mingguan',
+      /**
+       * Describe forecast coverage from observation cutoff to final display date.
+       *
+       * @param cutoff - Formatted observation cutoff.
+       * @param end - Formatted final day in forecast coverage.
+       * @returns Coverage text with both dates.
+       */
+      coverage: (cutoff: string, end: string) =>
+        `Batas pengamatan ${cutoff}. Batas akhir penayangan perkiraan panen di situs ini adalah ${end}.`,
+      /**
+       * Describe estimated harvest area for one Monday-start week.
+       *
+       * @param week - Formatted date of Monday at start of forecast week.
+       * @param hectares - Formatted estimate with hectares as unit.
+       * @returns Display text for a weekly estimate.
+       */
+      row: (week: string, hectares: string) => `Pekan mulai ${week}, sekitar ${hectares}`,
+      /**
+       * Describe peak harvest and dates for displayed forecast weeks.
+       *
+       * @param peak - Formatted Monday date for week with highest estimated harvest.
+       * @param first - Formatted Monday date for first displayed week.
+       * @param last - Formatted Monday date for last displayed week.
+       * @returns Forecast text with peak harvest week and display dates.
+       */
       summary: (peak: string, first: string, last: string) =>
-        `Panen paling banyak diperkirakan pada minggu ${peak}. Panen berlangsung kira-kira dari minggu ${first} sampai minggu ${last}.`,
-      empty: (date: string | null) =>
-        date
-          ? `Belum terdapat perkiraan panen dalam 8 minggu ke depan. Panen musim tanam utama umumnya paling banyak sekitar ${date}.`
-          : 'Belum terdapat perkiraan panen dalam 8 minggu ke depan.'
+        `Perkiraan panen tertinggi ada pada pekan yang dimulai ${peak}. Pekan yang ditampilkan mulai ${first} hingga ${last}.`,
+      status: {
+        unavailable: 'Berkas perkiraan panen tidak tersedia.',
+        invalidDate: 'Tanggal acuan perkiraan panen tidak tersedia atau tidak sah.',
+        pending: 'Tanggal hari ini digunakan untuk memilih pekan yang masih dapat ditampilkan di situs ini.',
+        future: 'Tanggal batas pengamatan masih di masa depan. Perkiraan belum dapat ditampilkan.',
+        expired: 'Batas waktu penayangan perkiraan panen di situs ini sudah lewat.',
+        none: 'Tidak ada perkiraan panen untuk desa ini pada pekan yang tersisa dalam cakupan data.',
+        belowThreshold:
+          'Semua perkiraan panen yang tersedia untuk pekan yang tersisa kurang dari 0,5 ha, batas minimum untuk ditampilkan.',
+        available: ''
+      }
     },
     compare: {
       title: 'Perbandingan dengan Desa Lain',
-      body: 'Nomor desa ini di antara 13 desa di Kecamatan Tikung. Nomor 1 berarti angkanya paling besar, belum tentu paling baik. Berapa Kali Tanam adalah rata-rata berapa kali satu petak sawah ditanami dalam setahun.',
+      body: 'Setiap peringkat mencakup desa di Kecamatan Tikung yang memiliki data untuk ukuran tersebut. Nomor 1 berarti angkanya paling besar. Berapa Kali Tanam adalah rata-rata berapa kali satu petak sawah ditanami dalam setahun.',
       place: (place: number, total: number) => `Nomor ${place} dari ${total} desa`,
       basisTumbuh: (growing: string, known: string) => ` (${growing} dari ${known} sawah yang diketahui)`,
       link: 'Lihat Perbandingan Seluruh Desa'

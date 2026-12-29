@@ -318,7 +318,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
               class="flex items-center gap-1.5 text-sm tabular-nums"
               :class="o.shift >= COPY.onset.lateAfter ? 'font-semibold text-(--ui-warning)' : 'text-muted'"
             >
-              <UIcon v-if="o.shift >= COPY.onset.lateAfter" name="i-lucide-clock-alert" class="size-4 shrink-0" />
+              <UIcon v-if="o.shift >= COPY.onset.lateAfter" name="i-lucide-alarm-clock" class="size-4 shrink-0" />
               <span v-if="o.shift >= COPY.onset.lateAfter" class="sr-only">{{ COPY.onset.late }}:</span>
               {{ COPY.onset.value(o.shift) }}, {{ COPY.onset.seasonOf(o.year) }}
             </span>

@@ -63,7 +63,7 @@ const tableRows = computed(() => {
   const key = sortKey.value
   return [...byUnit.values()].sort((a, b) => {
     if (key === 'unit') return dir * a.unit.localeCompare(b.unit)
-    return dir * ((a[key] ?? -Infinity) - (b[key] ?? -Infinity)) || a.unit.localeCompare(b.unit)
+    return compareValues(a[key], b[key], sortDesc.value) || a.unit.localeCompare(b.unit)
   })
 })
 const ariaSort = (key: SortKey) => (sortKey.value === key ? (sortDesc.value ? 'descending' : 'ascending') : 'none')
@@ -77,7 +77,7 @@ const tableShown = computed(() => {
 // The thin bar under each value is scaled to the largest value of its own column.
 const maxOf = computed(
   () =>
-    Object.fromEntries(metricKeys.map((m) => [m, Math.max(1e-9, ...tableRows.value.map((r) => r[m] ?? 0))])) as Record<
+    Object.fromEntries(metricKeys.map((m) => [m, Math.max(0, ...tableRows.value.map((r) => r[m] ?? 0))])) as Record<
       Metric,
       number
     >
@@ -164,6 +164,9 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
           <p class="flex h-8 items-center gap-1 text-sm text-muted">
             {{ sub.short }}
             <InfoTip v-if="sub.detail" :text="sub.detail" />
+          </p>
+          <p v-if="view === 'tabel' || metric === 'tumbuh'" class="text-sm text-muted">
+            {{ t.observation(formatCalendarDate(meta?.as_of)) }}
           </p>
         </header>
 
@@ -270,7 +273,7 @@ useSeoMeta({ title: t.seoTitle, description: t.description })
                       {{ t.metrics[m].value(r[m]) }}
                       <span
                         class="mt-1 ml-auto block h-1 rounded-full bg-(--ui-primary)/60"
-                        :style="{ width: `${Math.max(3, (r[m] / maxOf[m]) * 100)}%`, maxWidth: '6rem' }"
+                        :style="{ width: `${comparisonBarPercent(r[m], maxOf[m])}%`, maxWidth: '6rem' }"
                         aria-hidden="true"
                       />
                     </template>
