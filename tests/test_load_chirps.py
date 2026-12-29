@@ -201,11 +201,11 @@ def test_pipeline_preserves_rainfall_files_after_failed_retries(
     )
     bronze = pl.DataFrame(ROW, schema=load_chirps.BRONZE_SCHEMA)
     monthly, annual = load_chirps.to_silver(bronze)
-    silver = tmp_path / "silver" / "chirps"
+    out = tmp_path / "silver" / "chirps"
     files = {
         tmp_path / "bronze" / "chirps" / "test_monthly.parquet": bronze,
-        silver / "test_monthly.parquet": monthly,
-        silver / "test_annual.parquet": annual,
+        out / "test_monthly.parquet": monthly,
+        out / "test_annual.parquet": annual,
     }
     for path, df in files.items():
         load_chirps.save(df, path)
