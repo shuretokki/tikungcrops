@@ -3,16 +3,22 @@
 
 """Paddy share per cell from the official Lahan Baku Sawah (LBS) map.
 
-WorldCover's cropland class mixes rice, maize and dry fields. The national paddy field
-map (Peta Lahan Baku Sawah, scale 1:50,000 or finer) is published by BIG as an open
-ArcGIS REST layer with GeoJSON output. Its polygons are rasterized onto the Sentinel grid
+WorldCover's cropland class mixes rice, maize and dry fields. The
+national paddy field
+map (Peta Lahan Baku Sawah, scale 1:50,000 or finer) is published by BIG
+as an open
+ArcGIS REST layer with GeoJSON output. Its polygons are rasterized onto
+the Sentinel grid
 of an AOI and summarised per 100 m cell.
 
-The polygons are cached under data/external/lbs/ (not tracked: redistribution terms are
+The polygons are cached under data/external/lbs/ (not tracked:
+redistribution terms are
 not stated by the service).
 
-Output: data/bronze/sentinel/<aoi-slug>/paddy.parquet with `cell_id` and `paddy_frac`
-(share of the cell's pixels inside LBS paddy), for every cell in cells.parquet.
+Output: data/bronze/sentinel/<aoi-slug>/paddy.parquet with `cell_id` and
+`paddy_frac`
+(share of the cell's pixels inside LBS paddy), for every cell in
+cells.parquet.
 Usage: `python -m tikungcrops.pipeline.load_paddy [AOI]`.
 """
 
@@ -35,38 +41,69 @@ from rasterio.warp import transform_geom
 
 from tikungcrops.pipeline import save
 from tikungcrops.pipeline.aoi import Aoi, resolve
-from tikungcrops.pipeline.load_sentinel import CELL_PX, DEFAULT_AOI, cell_ids, make_grid, unit_raster
+from tikungcrops.pipeline.load_sentinel import (
+    CELL_PX,
+    DEFAULT_AOI,
+    cell_ids,
+    make_grid,
+    unit_raster,
+)
 
 LBS_URL = (
-    "https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/36/query"
+    "https://kspservices.big.go.id/satupeta/rest/services/PUBLIK/"
+    "SUMBER_DAYA_ALAM_DAN_LINGKUNGAN/MapServer/36/query"
 )
 LBS_DIR = Path("data/external/lbs")
 PAGE_SIZE = 1000  # service's MaxRecordCount
-# The service times out (HTTP 500 after about 60 s) on a kabupaten-sized envelope,
-# while a 0.1 degree envelope answers in about 2 s, so large AOIs are queried tile by tile.
+# The service times out (HTTP 500 after about 60 s) on a kabupaten-sized
+# envelope,
+# while a 0.1 degree envelope answers in about 2 s, so large AOIs are
+# queried tile by tile.
 TILE_DEG = 0.1
 RETRY_WAIT_S = (5, 15, 45)
 
 
-def _tiles(west: float, south: float, east: float, north: float, step: float = TILE_DEG) -> list[tuple[float, ...]]:
-    """Envelopes of at most `step` degrees that cover the bounds, row by row from the south-west."""
+def _tiles(
+    west: float,
+    south: float,
+    east: float,
+    north: float,
+    step: float = TILE_DEG,
+) -> list[tuple[float, ...]]:
+    """Tile bounds in degree steps from southwest.
+
+    Envelopes of at most `step` degrees that cover the bounds, row by
+    row from the south-west.
+    """
     nx = max(1, math.ceil((east - west) / step))
     ny = max(1, math.ceil((north - south) / step))
     dx, dy = (east - west) / nx, (north - south) / ny
     return [
-        (west + i * dx, south + j * dy, west + (i + 1) * dx, south + (j + 1) * dy) for j in range(ny) for i in range(nx)
+        (
+            west + i * dx,
+            south + j * dy,
+            west + (i + 1) * dx,
+            south + (j + 1) * dy,
+        )
+        for j in range(ny)
+        for i in range(nx)
     ]
 
 
 def _get(params: dict[str, str]) -> list[dict[str, Any]]:
-    """One query page, retried on server errors and timeouts with a growing wait."""
+    """Fetch one query page with backoff on errors or timeout."""
     url = f"{LBS_URL}?{urllib.parse.urlencode(params)}"
     for wait in (*RETRY_WAIT_S, None):
         try:
-            with urllib.request.urlopen(url, timeout=120) as resp:
+            with urllib.request.urlopen(  # noqa: S310 -- fixed https
+                url, timeout=120
+            ) as resp:
                 return json.load(resp)["features"]
         except (urllib.error.URLError, TimeoutError) as err:
-            client_error = isinstance(err, urllib.error.HTTPError) and err.code < 500
+            client_error = (
+                isinstance(err, urllib.error.HTTPError)
+                and err.code < 500
+            )
             if client_error or wait is None:
                 raise
             time.sleep(wait)
@@ -74,9 +111,13 @@ def _get(params: dict[str, str]) -> list[dict[str, Any]]:
 
 
 def fetch_lbs(aoi: Aoi) -> list[dict[str, Any]]:
-    """LBS paddy polygons (GeoJSON features, lon/lat) intersecting the AOI bounds, cached per AOI.
+    """Fetch and cache LBS paddy polygons in AOI bounds.
 
-    A polygon that crosses a tile edge comes back from both tiles, so features are kept once by
+    LBS paddy polygons (GeoJSON features, lon/lat) intersecting the
+    AOI bounds, cached per AOI.
+
+    A polygon that crosses a tile edge comes back from both tiles, so
+    features are kept once by
     `objectid`.
     """
     cached = LBS_DIR / f"{aoi.slug}.geojson"
@@ -101,21 +142,28 @@ def fetch_lbs(aoi: Aoi) -> list[dict[str, Any]]:
                 }
             )
             for f in page:
-                by_id.setdefault(f.get("properties", {}).get("objectid", id(f)), f)
+                by_id.setdefault(
+                    f.get("properties", {}).get("objectid", id(f)), f
+                )
             offset += len(page)
             if len(page) < PAGE_SIZE:
                 break
     features = list(by_id.values())
     LBS_DIR.mkdir(parents=True, exist_ok=True)
-    cached.write_text(json.dumps({"type": "FeatureCollection", "features": features}))
+    cached.write_text(
+        json.dumps({"type": "FeatureCollection", "features": features})
+    )
     return features
 
 
-def run_paddy(aoi_spec: str = DEFAULT_AOI, data_dir: str | Path = "data") -> dict[str, Any]:
-    """Write per-cell paddy shares for an AOI whose bronze cells already exist.
+def run_paddy(
+    aoi_spec: str = DEFAULT_AOI, data_dir: str | Path = "data"
+) -> dict[str, Any]:
+    """Write AOI paddy shares for existing bronze cells.
 
     Returns:
-        Polygon and cell counts, the paddy area inside and outside the monitored cells,
+        Polygon and cell counts, the paddy area inside and outside the
+        monitored cells,
         and the output path.
     """
     aoi = resolve(aoi_spec)
@@ -129,7 +177,10 @@ def run_paddy(aoi_spec: str = DEFAULT_AOI, data_dir: str | Path = "data") -> dic
         # gold then weights cells by 1
         out.unlink(missing_ok=True)
         return {"polygons": 0, "cells": cells.height, "path": None}
-    shapes = [(transform_geom("EPSG:4326", full.crs, f["geometry"]), 1) for f in features]
+    shapes = [
+        (transform_geom("EPSG:4326", full.crs, f["geometry"]), 1)
+        for f in features
+    ]
 
     wanted = cells["cell_id"].to_numpy()
     counts: dict[int, int] = {}
@@ -138,7 +189,15 @@ def run_paddy(aoi_spec: str = DEFAULT_AOI, data_dir: str | Path = "data") -> dic
         units = unit_raster(aoi, grid)
         if not units.any():
             continue
-        paddy = np.asarray(rasterize(shapes, out_shape=grid.shape, transform=grid.transform, dtype="uint8"), dtype=bool)
+        paddy = np.asarray(
+            rasterize(
+                shapes,
+                out_shape=grid.shape,
+                transform=grid.transform,
+                dtype="uint8",
+            ),
+            dtype=bool,
+        )
         paddy &= units > 0
         ids = cell_ids(grid, paddy)
         monitored = np.isin(ids, wanted)
@@ -150,7 +209,9 @@ def run_paddy(aoi_spec: str = DEFAULT_AOI, data_dir: str | Path = "data") -> dic
         counts.update(zip(cell.tolist(), n.tolist(), strict=True))
 
     frac = [counts.get(int(c), 0) / CELL_PX**2 for c in wanted]
-    table = cells.select("cell_id").with_columns(pl.Series("paddy_frac", frac, dtype=pl.Float64))
+    table = cells.select("cell_id").with_columns(
+        pl.Series("paddy_frac", frac, dtype=pl.Float64)
+    )
     pixel_ha = (full.transform.a**2) / 10_000
     return {
         "polygons": len(shapes),

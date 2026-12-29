@@ -7,8 +7,8 @@ from __future__ import annotations
 
 from email.message import Message
 from io import BytesIO
-from pathlib import Path
 from types import SimpleNamespace
+from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, Mock, call
 from urllib.error import HTTPError, URLError
 
@@ -21,8 +21,21 @@ from rasterio.errors import RasterioIOError
 
 from tikungcrops.pipeline import load_chirps
 
-POINTS = pl.DataFrame({"unit": ["Alpha"], "lon": [112.3], "lat": [-7.1]})
-ROW = [{"unit": "Alpha", "year": 2020, "month": 1, "precip_mm": 300.0, "fetched_on": "2026-10-28"}]
+if TYPE_CHECKING:
+    from pathlib import Path
+
+POINTS = pl.DataFrame(
+    {"unit": ["Alpha"], "lon": [112.3], "lat": [-7.1]}
+)
+ROW = [
+    {
+        "unit": "Alpha",
+        "year": 2020,
+        "month": 1,
+        "precip_mm": 300.0,
+        "fetched_on": "2026-10-28",
+    }
+]
 
 
 @pytest.fixture
@@ -35,7 +48,7 @@ def no_wait(monkeypatch):
 def flaky(fails: int):
     calls = {"n": 0}
 
-    def fetch(year, month, points, names):
+    def fetch(_year, _month, _points, _names):
         calls["n"] += 1
         if calls["n"] <= fails:
             raise RasterioIOError("Read failed")
@@ -47,7 +60,10 @@ def flaky(fails: int):
 def test_a_failed_read_is_retried(monkeypatch, no_wait):
     fetch, calls = flaky(2)
     monkeypatch.setattr(load_chirps, "fetch_month", fetch)
-    assert load_chirps.fetch_month_retrying(2020, 1, POINTS, ["Alpha"]) == ROW
+    assert (
+        load_chirps.fetch_month_retrying(2020, 1, POINTS, ["Alpha"])
+        == ROW
+    )
     assert calls["n"] == 3
     assert no_wait == [5, 15]
 
@@ -58,6 +74,7 @@ def test_gives_up_after_the_last_wait(monkeypatch, no_wait):
     with pytest.raises(RasterioIOError):
         load_chirps.fetch_month_retrying(2020, 1, POINTS, ["Alpha"])
     assert calls["n"] == len(load_chirps.RETRY_WAIT_S) + 1
+    assert no_wait == list(load_chirps.RETRY_WAIT_S)
 
 
 def test_list_months_recovers(
@@ -65,12 +82,16 @@ def test_list_months_recovers(
     no_wait: list[float],
 ) -> None:
     res = MagicMock()
-    res.__enter__.return_value.read.side_effect = TimeoutError("read timed out")
+    res.__enter__.return_value.read.side_effect = TimeoutError(
+        "read timed out"
+    )
     url = f"{load_chirps.BASE_URL}/"
     mock = Mock(
         side_effect=[
             URLError(TimeoutError("connection timed out")),
-            HTTPError(url, 429, "Too Many Requests", Message(), BytesIO()),
+            HTTPError(
+                url, 429, "Too Many Requests", Message(), BytesIO()
+            ),
             res,
             BytesIO(b"chirps-v3.0.2020.02.cog chirps-v3.0.2020.01.cog"),
         ],
@@ -87,7 +108,10 @@ def test_list_months_exhausts_retries(
     no_wait: list[float],
 ) -> None:
     url = f"{load_chirps.BASE_URL}/"
-    errs = [HTTPError(url, 503, "Service Unavailable", Message(), BytesIO()) for _ in range(4)]
+    errs = [
+        HTTPError(url, 503, "Service Unavailable", Message(), BytesIO())
+        for _ in range(4)
+    ]
     mock = Mock(side_effect=errs)
     monkeypatch.setattr(load_chirps.urllib.request, "urlopen", mock)
 
@@ -128,7 +152,9 @@ def test_fetch_month_applies_scoped_http_timeouts(
     src = MagicMock()
     src.__enter__.return_value = src
     src.transform = Affine(0.5, 0, 112, 0, -0.5, -7)
-    src.window_transform.return_value = Affine(0.5, 0, 111.5, 0, -0.5, -6.5)
+    src.window_transform.return_value = Affine(
+        0.5, 0, 111.5, 0, -0.5, -6.5
+    )
 
     def capture_options() -> None:
         opts = getenv()
@@ -175,10 +201,11 @@ def test_pipeline_preserves_rainfall_files_after_failed_retries(
     )
     bronze = pl.DataFrame(ROW, schema=load_chirps.BRONZE_SCHEMA)
     monthly, annual = load_chirps.to_silver(bronze)
+    out = tmp_path / "silver" / "chirps"
     files = {
         tmp_path / "bronze" / "chirps" / "test_monthly.parquet": bronze,
-        tmp_path / "silver" / "chirps" / "test_monthly.parquet": monthly,
-        tmp_path / "silver" / "chirps" / "test_annual.parquet": annual,
+        out / "test_monthly.parquet": monthly,
+        out / "test_annual.parquet": annual,
     }
     for path, df in files.items():
         load_chirps.save(df, path)
