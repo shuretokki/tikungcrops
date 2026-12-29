@@ -326,7 +326,7 @@ useSeoMeta({ title: k.seoTitle, description: k.description })
             >
               <UIcon
                 v-if="o.shift >= COPY.onset.lateAfter"
-                name="i-lucide-clock-alert"
+                name="i-lucide-alarm-clock"
                 class="size-4 shrink-0"
               />
               <span

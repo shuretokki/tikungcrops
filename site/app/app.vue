@@ -132,7 +132,7 @@ const links = computed(() => [
             {{ COPY.site.footer.info }}
           </p>
           <NuxtLink
-            v-for="l in COPY.site.footer.infoLinks"
+            v-for="l in [...COPY.site.footer.infoLinks, ...COPY.site.footer.visitorLinks]"
             :key="l.to"
             :to="l.to"
             class="rounded-sm py-1 text-sm text-muted hover:text-default focus-visible:outline-2 focus-visible:outline-(--focus-ring)"

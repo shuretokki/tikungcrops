@@ -46,6 +46,7 @@ const { crop } = useScope()
         :key="o.value"
         type="button"
         role="radio"
+        :aria-label="o.ready ? o.label : `${o.label} ${t.soon}`"
         :aria-checked="crop === o.value"
         :disabled="!o.ready"
         class="group relative isolate flex aspect-[4/5] flex-col justify-end overflow-hidden rounded-[18px] p-4 text-left text-white outline-offset-2 transition focus-visible:outline-2 focus-visible:outline-(--ui-primary) disabled:cursor-not-allowed"

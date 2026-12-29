@@ -45,6 +45,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
 
 import numpy as np
 import polars as pl
@@ -72,6 +73,9 @@ MAX_LAT = 50
 # One such read lost a whole 549-month Lamongan fetch, so each month is
 # retried here too.
 RETRY_WAIT_S = (5, 15, 45)
+LISTING_TIMEOUT_SEC = 30
+RASTER_CONNECT_TIMEOUT_SEC = 10
+RASTER_HTTP_TIMEOUT_SEC = 30
 
 BRONZE_SCHEMA = {
     "unit": pl.Utf8,
@@ -83,12 +87,45 @@ BRONZE_SCHEMA = {
 
 
 def list_months() -> list[tuple[int, int]]:
-    """List the (year, month) pairs published on the CHIRPS server."""
-    with urllib.request.urlopen(  # noqa: S310 -- fixed https directory
-        f"{BASE_URL}/", timeout=60
-    ) as resp:
-        html = resp.read().decode()
-    return sorted({(int(y), int(m)) for y, m in FILE_RE.findall(html)})
+    """Read published CHIRPS months with retries for transient errors.
+
+    Returns:
+        Unique (year, month) pairs appear in chronological order.
+        An empty list means no filenames matched.
+
+    Raises:
+        HTTPError: If an HTTP error is permanent or retries run out.
+        URLError: If a request fails with a permanent error or times out
+            after all retries.
+        TimeoutError: If retries end with a direct timeout.
+        UnicodeDecodeError: If response text cannot be decoded.
+    """
+    for wait in (*RETRY_WAIT_S, None):
+        try:
+            with urllib.request.urlopen(  # noqa: S310 -- fixed HTTPS
+                f"{BASE_URL}/", timeout=LISTING_TIMEOUT_SEC
+            ) as resp:
+                body = resp.read()
+        except HTTPError as err:
+            if wait is None or not (
+                err.code == 429 or 500 <= err.code < 600
+            ):
+                raise
+            err.close()
+        except (URLError, TimeoutError) as err:
+            if wait is None or (
+                isinstance(err, URLError)
+                and not isinstance(err.reason, TimeoutError)
+            ):
+                raise
+        else:
+            html = body.decode()
+            return sorted(
+                {(int(y), int(m)) for y, m in FILE_RE.findall(html)}
+            )
+        print(f"[chirps] month listing failed, retrying in {wait} s")
+        time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def fetch_month(
@@ -108,7 +145,12 @@ def fetch_month(
     """
     lon, lat = points["lon"].to_numpy(), points["lat"].to_numpy()
     url = f"/vsicurl/{BASE_URL}/chirps-v3.0.{year}.{month:02d}.cog"
-    with rasterio.Env(**GDAL_ENV), rasterio.open(url) as src:
+    opts = {
+        **GDAL_ENV,
+        "GDAL_HTTP_CONNECTTIMEOUT": str(RASTER_CONNECT_TIMEOUT_SEC),
+        "GDAL_HTTP_TIMEOUT": str(RASTER_HTTP_TIMEOUT_SEC),
+    }
+    with rasterio.Env(**opts), rasterio.open(url) as src:
         pad = abs(src.transform.a)
         bounds = (
             lon.min() - pad,
